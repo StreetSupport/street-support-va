@@ -499,9 +499,15 @@ export function buildGeneralSAExit(session: SessionState): RoutingResult {
 function crisisUnclearHelp(session: SessionState): RoutingResult {
   const self = audienceOf(session) === 'SELF';
   const text = [
-    self ? `If you're in immediate danger, call 999.` : `If they're in immediate danger, call 999.`,
+    // Can't-speak lines, as at the immediate danger exit: someone who could not
+    // make themselves understood twice may not be able to talk safely
+    // (technical lead's review of #93, 29 November 2026).
+    self
+      ? `If you're in immediate danger, call 999. If you can't speak, call 999 and cough or tap if you can. On a mobile, press 55 when you're asked.`
+      : `If they're in immediate danger, call 999. If they can't speak, call 999 and cough or tap if they can. On a mobile, press 55 when asked.`,
     `I'm not sure I've understood, so here is who can help right now. ${self ? 'You' : 'They'} can choose who to contact.`,
-    `DOMESTIC ABUSE\nNational Domestic Violence Helpline\nFor women\n0808 2000 247 (24/7, free, confidential)\n\nManKind Initiative\nFor men\n0808 800 1170 (Monday to Friday, 10am to 4pm, not bank holidays)`,
+    // The same lines as the general domestic abuse exit, Galop included.
+    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
     `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
     self ? `IF YOU'RE THINKING ABOUT HARMING YOURSELF\nSamaritans\n116 123 (free, 24/7)` : `IF THEY'RE THINKING ABOUT HARMING THEMSELVES\nSamaritans\n116 123 (free, 24/7)`,
     self ? `IF YOU'RE UNDER 16\nChildline\n0800 1111` : `IF THEY'RE UNDER 16\nChildline\n0800 1111`,

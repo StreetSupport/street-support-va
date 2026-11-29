@@ -217,8 +217,16 @@ export async function POST(request: NextRequest) {
       || session.currentGate === 'C3Q11A_CARE_COUNCIL';
 
     // Try to parse user input
-    // "Carry on" after the crisis help: any reply carries on (#93).
+    // "Carry on" after the crisis help: only "Carry on" or 1 carries on.
+    // Anything else brings the crisis question back, so someone who types "4"
+    // or "domestic abuse" is not taken on to location (technical lead's review
+    // of #93, 29 November 2026).
     const isCarryOn = session.currentGate === 'CRISIS_UNCLEAR_HELP';
+    if (isCarryOn && parseStrictChoice(message, ['Carry on']) !== 1) {
+      const again = getPhrase('GATE0_CRISIS_DANGER', session.isSupporter);
+      session = { ...session, currentGate: 'GATE0_CRISIS_DANGER', unclearCount: 0 };
+      return NextResponse.json({ s: encodeState(session), m: `I didn't quite catch that. Please choose one of the options.\n\n${again?.text ?? ''}`, o: again?.options, e: false });
+    }
     let parsed = isRawGate
       ? 0
       : isCarryOn

@@ -94,11 +94,33 @@ describe('A second unclear answer shows help at once', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  test('crisis help, then carry on: where "None of these apply" goes', async () => {
+  test.each(['Carry on', '1', 'carry on'])('crisis help, then "%s": where "None of these apply" goes', async carry => {
     const help = await twice('hard to say', sessionAt('GATE0_CRISIS_DANGER'));
-    const next = await send('ok', decode(help.s));
+    const next = await send(carry, decode(help.s));
     const none = processInput(sessionAt('GATE0_CRISIS_DANGER'), '7');
     expect(decode(next.s).currentGate).toBe(none.stateUpdates.currentGate);
+  });
+
+  // Technical lead's review of #93: only "Carry on" or 1 carries on.
+  test.each(['4', 'domestic abuse', 'ok', 'help'])('crisis help, then "%s": the crisis question again, not location', async typed => {
+    const help = await twice('hard to say', sessionAt('GATE0_CRISIS_DANGER'));
+    const next = await send(typed, decode(help.s));
+    const s = decode(next.s);
+    expect(s.currentGate).toBe('GATE0_CRISIS_DANGER');
+    expect(s.unclearCount).toBe(0);
+    expect(next.m!.startsWith("I didn't quite catch that. Please choose one of the options.")).toBe(true);
+    expect(next.o!.length).toBeGreaterThan(1);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  test('crisis help: the can\'t-speak lines and Galop, as at the other crisis exits', async () => {
+    for (const [extra, cough] of [[{}, "If you can't speak, call 999 and cough or tap if you can. On a mobile, press 55 when you're asked."],
+      [{ isSupporter: true, userType: 'SUPPORTER' }, "If they can't speak, call 999 and cough or tap if they can. On a mobile, press 55 when asked."]] as const) {
+      const body = await twice('hard to say', sessionAt('GATE0_CRISIS_DANGER', extra as Partial<SessionState>));
+      expect(body.m).toContain(cough);
+      expect(body.m).toContain('Galop');
+      expect(body.m).toContain('0800 999 5428');
+    }
   });
 
   test('crisis help for a supporter speaks about them', async () => {
