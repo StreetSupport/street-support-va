@@ -235,6 +235,9 @@ export interface SessionState {
   // Safety from harm route: the one type of harm the person chose. Not shown
   // back, not logged; it only selects the exit.
   safetyHarm?: 'DOMESTIC_ABUSE' | 'SEXUAL_VIOLENCE' | 'MODERN_SLAVERY' | 'OTHER' | null;
+  // Forced marriage or FGM chosen on the Safety route: the matching national
+  // line is added to the domestic abuse exits (29 November 2026).
+  safetyHarmDetail?: 'FORCED_MARRIAGE' | 'FGM' | null;
   // Safety disclosure check (design note v1.0, sections 3 and 7). Held in the
   // conversation's own state only, never logged: the families a clear No has
   // used up, the families the message being asked about matched, and the
@@ -246,6 +249,8 @@ export interface SessionState {
   // own wording: the session-end record keeps this, so the check changes
   // nothing recorded (Managing Director, 26 November 2026).
   safetyCheckCameAs?: 'SUPPORTER' | 'PROFESSIONAL' | null;
+  // The check has been asked once more after an unclear answer (#95 review).
+  safetyCheckAskedAgain?: boolean;
   dvGender: string | null;
   dvChildren: boolean | null;
   saGender: string | null;

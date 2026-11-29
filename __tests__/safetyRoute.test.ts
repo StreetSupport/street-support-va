@@ -152,10 +152,43 @@ describe('Safety from harm route', () => {
     const { result, session } = walk(7, 1);
     expect(result.sessionEnded).toBe(true);
     expect(session.safeguardingType).toBe('SAFETY_GENERAL');
-    for (const l of ['National Domestic Violence Helpline', 'Rape Crisis', 'Modern Slavery & Exploitation Helpline', 'Salvation Army']) {
+    for (const l of ['National Domestic Violence Helpline', 'Rape Crisis', 'Modern Slavery & Exploitation Helpline', 'Salvation Army', 'Forced Marriage Unit', 'NSPCC FGM Helpline']) {
       expect(result.text).toContain(l);
     }
     expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Violence Helpline'));
+  });
+
+  // Forced marriage and FGM: the matching national line with the domestic abuse
+  // lines (Managing Director, 29 November 2026).
+  test.each([[2, 'Forced Marriage Unit', '020 7008 0151'], [3, 'NSPCC FGM Helpline', '0800 028 3550']])(
+    'option %s, help now and through the tailored flow: the matching line is shown', (opt, name, phone) => {
+      const extra = { v4Option: 'safety' as const, localAuthority: 'Wolverhampton' };
+      const now = walk(opt, 2, extra).result;
+      expect(now.text).toContain(name);
+      expect(now.text).toContain(phone);
+      expect(now.text.indexOf('National Domestic Violence Helpline')).toBeLessThan(now.text.indexOf(name));
+      // Every gender answer, through to its exit.
+      for (const gender of ['1', '2', '3', '4']) {
+        let { session } = walk(opt, 1, extra);
+        let ended = false;
+        for (const a of [gender, '2']) {
+          const r = processInput(session, a);
+          session = { ...session, ...r.stateUpdates };
+          if (r.sessionEnded) { expect([gender, r.text.includes(name), r.text.includes(phone)]).toEqual([gender, true, true]); ended = true; break; }
+        }
+        expect([gender, ended]).toEqual([gender, true]);
+      }
+    });
+
+  test('option 1 (someone close hurting them): no forced marriage or FGM line', () => {
+    const r = walk(1, 2, { v4Option: 'safety', localAuthority: 'Wolverhampton' }).result;
+    expect(r.text).not.toContain('Forced Marriage Unit');
+    expect(r.text).not.toContain('NSPCC FGM Helpline');
+  });
+
+  test('the Forced Marriage Unit shows its email', () => {
+    expect(walk(2, 2, { v4Option: 'safety', localAuthority: 'Wolverhampton' }).result.text).toContain('fmu@fcdo.gov.uk');
+    expect(walk(7, 1).result.text).toContain('fmu@fcdo.gov.uk');
   });
 
   test('an unclear answer asks again rather than guessing', () => {
