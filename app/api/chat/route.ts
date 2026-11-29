@@ -109,17 +109,35 @@ export async function POST(request: NextRequest) {
     // Safety disclosure check (Safety Disclosure Check Design Note v1.0):
     // directly after the under-16 check, before any Claude classifier and any
     // step's own handling. Its own question is read strictly, by code only, and
-    // never reaches the AI or the unclear-answer escalation. Nothing is logged.
+    // never reaches the AI or the unclear-answer escalation. The check itself is
+    // not logged; a Yes that ends at a Safety exit records the session end below.
     const safetyCheck = session.currentGate === SAFETY_DISCLOSURE_GATE
       ? handleSafetyDisclosureAnswer(session, message)
       : interceptSafetyDisclosure(session, message);
     if (safetyCheck) {
       session = { ...session, ...safetyCheck.stateUpdates };
+      // The check itself is not logged. Where a Yes ends the conversation at a
+      // Safety exit, the session end is recorded as at every other Safety exit
+      // (Managing Director, 29 November 2026).
+      if (safetyCheck.sessionEnded) {
+        console.log('[VA] SESSION END:', JSON.stringify({
+          id: session.sessionId,
+          la: session.localAuthority,
+          userType: session.safetyCheckCameAs ?? session.userType,
+          age: session.ageCategory,
+          need: session.supportNeed,
+          homeless: session.homeless,
+          safeguarding: session.safeguardingType,
+          escalation: session.escalationLevel,
+          duration: session.duration,
+          routeType: session.routeType
+        }));
+      }
       return NextResponse.json({
         s: encodeState(session),
         m: safetyCheck.text,
         o: safetyCheck.options,
-        e: false,
+        e: safetyCheck.sessionEnded ?? false,
         responseType: safetyCheck.responseType,
         ms: safetyCheck.multiSelect,
       });

@@ -5,7 +5,7 @@
  * First person only (section 4). The trigger list is Appendix A, approved by the
  * Managing Director, 19 November 2026, pending the technical lead's review.
  * Nothing about the check is logged or kept beyond the conversation's own state
- * (section 7).
+ * (section 7), apart from the session end where a Yes ends at a Safety exit.
  *
  * How a line matches (Appendix A, rules 1 to 8):
  * 1. Whole words, ignoring case.
@@ -117,7 +117,10 @@ const I_WAS = ['i was', 'i have been', 'i am', 'i got'];
 // Housing threats and idioms that are not harm (Appendix A; the additions:
 // Managing Director, 26 November 2026)
 const ME_WITH_BILLS = ['with a sanction', 'with a bill', 'with bills', 'with arrears', 'with a fine', 'with a charge',
-  'with a section 21', 'with section 21', 'up'];
+  'with a section 21', 'with section 21'];
+// "Hit me up" is an invitation, not harm. "Up" stops only the hit words, so "he
+// beat me up" still triggers (technical lead's review of #95, 29 November 2026).
+const HIT_ME_WITH = [...ME_WITH_BILLS, 'up'];
 const ME_WITH_EVICTION = ['with eviction', 'with court', 'with bailiffs', 'with a section 21', 'with section 21',
   'with a section 8', 'with section 8', 'with a sanction', 'with the police', 'with police'];
 
@@ -142,8 +145,10 @@ export const LINES: Line[] = [
   { family: 'A', parts: [{ any: ['my life is in danger', 'i fear for my life'] }] },
 
   // B. Someone hurting, threatening or controlling me
+  { family: 'B', parts: [{ any: SOMEONE_CLOSE }, { any: ['hits', 'hit', 'hitting'], act: true },
+    { any: ['me'], notFollowedBy: HIT_ME_WITH }] },
   { family: 'B', parts: [{ any: SOMEONE_CLOSE },
-    { any: ['hits', 'hit', 'hitting', 'beats', 'beat', 'beating', 'punches', 'punched', 'punching', 'slaps', 'slapped',
+    { any: ['beats', 'beat', 'beating', 'beaten', 'punches', 'punched', 'punching', 'slaps', 'slapped',
       'slapping', 'hurts', 'hurt', 'hurting', 'strangled', 'strangles', 'strangling', 'choked', 'chokes', 'choking'], act: true },
     { any: ['me'], notFollowedBy: ME_WITH_BILLS }] },
   // "kicked me out" is being made to leave, not harm (Managing Director,
@@ -164,7 +169,8 @@ export const LINES: Line[] = [
     { any: ['controls my money', 'checks my phone', 'tracks my phone', 'reads my messages'], act: true }] },
   { family: 'B', parts: [{ any: I_AM }, { any: ['being abused', 'being hit', 'being beaten', 'being controlled',
     'being stalked', 'in an abusive relationship', 'experiencing domestic abuse', 'experiencing domestic violence',
-    'experiencing coercive control', 'experiencing economic abuse'], act: true }] },
+    'experiencing coercive control', 'experiencing economic abuse',
+    'fleeing domestic violence', 'fleeing domestic abuse'], act: true }] },
 
   // C. Forced marriage and honour
   { family: 'C', parts: [{ any: ANYONE }, { any: ['making', 'forcing', 'forced', 'force', 'forces'], act: true },
@@ -292,7 +298,8 @@ export function detectDisclosure(message: string): DisclosureFamily[] {
 // The clarifying question's answer (note section 3): read strictly, by code only
 // ------------------------------------------------------------------
 
-export const DISCLOSURE_YES = ['yes', 'y', 'yeah', 'yep', 'yes please', 'ok', 'okay', 'please'];
+export const DISCLOSURE_YES = ['yes', 'y', 'yeah', 'yep', 'yes please', 'ok', 'okay', 'please', 'yeah please',
+  'help', 'help me', 'please help', 'please help me', 'i need help', 'need help', 'yes help'];
 export const DISCLOSURE_NO = ['no', 'n', 'nope', 'no thanks', 'no thank you', 'carry on'];
 
 export function readDisclosureAnswer(message: string, options: string[]): 'yes' | 'no' | 'unclear' {

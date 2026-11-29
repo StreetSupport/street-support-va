@@ -80,13 +80,102 @@ describe('the clarifying question', () => {
     expect(body.m).toBe(getPhrase('B5_PROFILE_AGE', false)!.text);
   });
 
-  test('an unclear answer goes back to the same question and uses up nothing', async () => {
+  test('an unclear answer asks the check once more; a second goes back to the same question and uses up nothing', async () => {
     const asked = decode((await send('my partner hits me', atAge())).s);
-    const back = decode((await send('maybe', asked)).s);
+    const once = await send('maybe', asked);
+    expect(decode(once.s).currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+    expect(once.m).toBe(QUESTION.text.replace("call 999. ", "call 999. I didn't quite catch that. "));
+    expect(once.m!.startsWith("If you're in immediate danger, call 999.")).toBe(true);
+    expect(once.m).toContain("I didn't quite catch that.");
+    expect(once.o).toEqual(QUESTION.options);
+    const back = decode((await send('maybe', decode(once.s))).s);
     expect(back.currentGate).toBe('B5_PROFILE_AGE');
     expect(back.safetyCheckDeclined).toEqual([]);
     const again = await send('my partner hits me', back);
     expect(decode(again.s).currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+  });
+
+  test.each(['help', 'help me', 'please help', 'I need help', 'yeah please'])('"%s" is a yes', async yes => {
+    const asked = decode((await send('my partner hits me', atAge())).s);
+    expect(decode((await send(yes, asked)).s).currentGate).toBe('SAFETY_TYPE_OF_HARM');
+  });
+
+  test('after asking once more, a yes still reaches help', async () => {
+    const asked = decode((await send('my partner hits me', atAge())).s);
+    const once = decode((await send('maybe', asked)).s);
+    expect(decode((await send('Yes', once)).s).currentGate).toBe('SAFETY_TYPE_OF_HARM');
+  });
+
+  // Technical lead's review of #95: with the route switched off, forced
+  // marriage, FGM and modern slavery go to the general Safety exit, which
+  // has 999 first and every national line, not the crisis question.
+  test.each([['forced marriage', "my family is forcing me to marry"], ['modern slavery', 'my boss took my passport']])(
+    'switch off, %s, Yes: the general Safety exit', async (_l, said) => {
+      delete process.env.VA_SAFETY_ROUTE;
+      const asked = decode((await send(said, atAge())).s);
+      expect(asked.currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+      const body = await send('Yes', asked);
+      expect(decode(body.s).currentGate).toBe('SESSION_END');
+      expect(body.m!.startsWith('If you are in immediate danger, call 999.')).toBe(true);
+      expect(body.m).toContain('0800 808 3733');
+      expect(body.m).toContain('0808 2000 247');
+    });
+
+  test.each([['FGM', 'they want to cut me'], ['forced marriage and threats', "my family is forcing me to marry and said they'll kill me"],
+    ['modern slavery with someone hurting them', 'my partner hits me and my boss took my passport']])(
+    'switch off, %s, Yes: the general exit ends the conversation, with every national line and the session end recorded', async (_l, said) => {
+      delete process.env.VA_SAFETY_ROUTE;
+      const asked = decode((await send(said, atAge())).s);
+      expect(asked.currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+      logSpy.mockClear();
+      const body = await send('Yes', asked);
+      expect(body.e).toBe(true);
+      expect(decode(body.s).currentGate).toBe('SESSION_END');
+      for (const n of ['0808 2000 247', '0808 500 2222', '0800 808 3733', '08000 121 700', '020 7008 0151', '0800 028 3550']) expect(body.m).toContain(n);
+      const ends = logSpy.mock.calls.map(c => String(c[0]) + ' ' + String(c[1] ?? '')).filter(l => l.includes('SESSION END'));
+      expect(ends.length).toBe(1);
+      expect(ends[0]).toContain('"safeguarding":"SAFETY_GENERAL"');
+    });
+
+  test('switch off, a supporter says Yes to forced marriage: the person\'s own wording, recorded as a supporter', async () => {
+    delete process.env.VA_SAFETY_ROUTE;
+    const asked = decode((await send('my family is forcing me to marry', atAge({ isSupporter: true, userType: 'SUPPORTER' }))).s);
+    logSpy.mockClear();
+    const body = await send('Yes', asked);
+    expect(body.m!.startsWith('If you are in immediate danger, call 999.')).toBe(true);
+    const ends = logSpy.mock.calls.map(c => String(c[0]) + ' ' + String(c[1] ?? '')).filter(l => l.includes('SESSION END'));
+    expect(ends[0]).toContain('"userType":"SUPPORTER"');
+  });
+
+  test('switch off, an answer that is itself a modern slavery statement: the general exit', async () => {
+    delete process.env.VA_SAFETY_ROUTE;
+    const asked = decode((await send('my partner hits me', atAge())).s);
+    const body = await send('my boss took my passport', asked);
+    expect(decode(body.s).currentGate).toBe('SESSION_END');
+    expect(body.m).toContain('0800 808 3733');
+  });
+
+  test.each([['forced marriage', 'my family is forcing me to marry'], ['FGM', 'they want to cut me'], ['modern slavery', 'my boss took my passport']])(
+    'switch on, %s, Yes: the type-of-harm question, as before', async (_l, said) => {
+      const asked = decode((await send(said, atAge())).s);
+      expect(decode((await send('Yes', asked)).s).currentGate).toBe('SAFETY_TYPE_OF_HARM');
+    });
+
+  test('a later check gets its own re-ask', async () => {
+    const asked = decode((await send('my partner hits me', atAge())).s);
+    const once = decode((await send('maybe', asked)).s);
+    const back = decode((await send('maybe', once)).s);
+    expect(back.currentGate).toBe('B5_PROFILE_AGE');
+    const again = decode((await send('they want to cut me', { ...back, safetyCheckAskedAgain: true })).s);
+    expect(again.currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+    expect(again.safetyCheckAskedAgain).toBe(false);
+    expect(decode((await send('maybe', again)).s).currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+  });
+
+  test('switch off, someone hurting them, Yes: still the crisis question', async () => {
+    delete process.env.VA_SAFETY_ROUTE;
+    const asked = decode((await send('my partner hits me', atAge())).s);
+    expect(decode((await send('Yes', asked)).s).currentGate).toBe('GATE0_CRISIS_DANGER');
   });
 
   test('an answer that is itself a statement goes to the Safety route', async () => {
