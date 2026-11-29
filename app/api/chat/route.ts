@@ -219,8 +219,12 @@ export async function POST(request: NextRequest) {
     
     // If parsing failed and we have options, try Claude interpretation, except
     // on the Safety route, at the crisis question and the questions it leads
-    // to, where only buttons, numbers and close matches count
-    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !strictGate) {
+    // to, where only buttons, numbers and close matches count, and at the
+    // gender questions, where an unclear answer is asked again so only a
+    // clearly stated Male can hide women-only services (Managing Director,
+    // 29 November 2026, on James Cross's review of #81)
+    const genderGate = GENDER_GATES.has(session.currentGate);
+    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !strictGate && !genderGate) {
       parsed = await interpretWithClaude(message, currentPhrase.options);
     }
     
