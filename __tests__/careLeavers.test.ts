@@ -190,11 +190,33 @@ describe('16 and 17', () => {
   });
 
   test.each([['somewhere else', ELSEWHERE], ['not sure which council', NOT_SURE_COUNCIL], ['prefer not to say which council', PREFER_NOT_COUNCIL]])(
-    'in care or left, %s: their worker, ask the council that looked after them, then Children\'s Services where they are now', (_l, council) => {
-      for (const inCare of ['1', '2']) {
-        const text = results(sixteen(), [inCare, council]);
-        inOrder(text, E1, E3, FIND, "Wolverhampton Children's Services", WOLVERHAMPTON_CS, WOLVERHAMPTON_HO, NAVIGATOR, SHELTER);
+    'left care, %s: their worker, ask the council that looked after them, then Children\'s Services where they are now', (_l, council) => {
+      const text = results(sixteen(), ['2', council]);
+      inOrder(text, E1, E3, FIND, "Wolverhampton Children's Services", WOLVERHAMPTON_CS, WOLVERHAMPTON_HO, NAVIGATOR, SHELTER);
+      expect(text).not.toContain('0121 303 1888');
+    });
+
+  // Technical lead's review of #82, 29 November 2026: someone still in care is
+  // not sent to "the council that looked after you" for a leaving care team.
+  test.each([['somewhere else', ELSEWHERE], ['not sure which council', NOT_SURE_COUNCIL], ['prefer not to say which council', PREFER_NOT_COUNCIL]])(
+    'in care now, %s: their worker, then Children\'s Services where they are now, with no leaving care team', (_l, council) => {
+      for (const isSupporter of [false, true]) {
+        const text = results(sixteen({ isSupporter }), ['1', council]);
+        inOrder(text, E1, "Wolverhampton Children's Services", WOLVERHAMPTON_CS, WOLVERHAMPTON_HO, NAVIGATOR, SHELTER);
+        expect(text).not.toContain('LEAVING CARE TEAM');
+        expect(text).not.toContain(E3);
         expect(text).not.toContain('0121 303 1888');
+      }
+    });
+
+  // Technical lead's review of #82: the #80 staff line is kept on the care route.
+  test.each([['prison', 'LEAVING_PRISON'], ['hospital', 'LEAVING_HOSPITAL']] as const)(
+    'on the care route, still in %s: the staff line to their social worker or Children\'s Services is shown, before Housing Options', (place, situation) => {
+      for (const [answers, label] of [[['1', BIRMINGHAM], 'in care'], [['2', BIRMINGHAM], 'left care'], [['1', ELSEWHERE], 'in care, elsewhere']] as const) {
+        const text = results(sixteen({ housingSituation: situation }), [...answers]);
+        const line = `If you're still in ${place}, the staff there can contact your social worker or Children's Services for you.`;
+        expect([label, text.includes(line)]).toEqual([label, true]);
+        inOrder(text, E1, line, WOLVERHAMPTON_HO);
       }
     });
 
@@ -348,9 +370,9 @@ describe('18 to 24', () => {
     });
   });
 
-  test('16-17 in care, prefer not to say which council: their worker, E3 with its link, then Children\'s Services where they are now, and no other council\'s number', () => {
+  test('16-17 left care, prefer not to say which council: their worker, E3 with its link, then Children\'s Services where they are now, and no other council\'s number', () => {
     for (const isSupporter of [false, true]) {
-      const text = results(sixteen({ isSupporter }), ['1', PREFER_NOT_COUNCIL]);
+      const text = results(sixteen({ isSupporter }), ['2', PREFER_NOT_COUNCIL]);
       inOrder(text, 'YOUR SOCIAL WORKER OR PERSONAL ADVISER', 'LEAVING CARE TEAM', FIND, "Wolverhampton Children's Services", WOLVERHAMPTON_HO, SHELTER);
       for (const phone of CHILDREN_PHONES.filter(p => p !== '01902 555392')) expect(text).not.toContain(phone);
     }

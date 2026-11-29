@@ -165,7 +165,15 @@ export function careSections(session: SessionState): CareSections {
       const e4Here = leavingCareFor(council) ? e4(here, supporter) : '';
       return { first: e1Block(supporter) + e2OrFallback(session, council, supporter, true) + e4Here };
     }
-    if (answer === 'IN_CARE_NOW' || answer === 'LEFT_CARE') {
+    if (answer === 'IN_CARE_NOW') {
+      // In care now, council somewhere else, not sure or not stated: their
+      // social worker, then Children's Services where they are now. Not E3: its
+      // "the council that looked after you" and the leaving care team are for
+      // someone who has left care (technical lead's review of #82, 29 November
+      // 2026).
+      return { first: e1Block(supporter) + e4(here, supporter) };
+    }
+    if (answer === 'LEFT_CARE') {
       // Somewhere else, not sure, or council not stated (prefer not to say):
       // E3, then Children's Services where they are now, as for every 16 and
       // 17 year old. Nothing is selected on the strength of a council.
