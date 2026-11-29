@@ -159,6 +159,12 @@ describe('matching rules', () => {
   });
 });
 
+describe('technical lead\'s review of #95', () => {
+  test.each(['he beat me up', 'my dad beats me up', "he's beaten me", "I'm fleeing domestic violence", "I'm fleeing domestic abuse"])(
+    '"%s" triggers B', said => expect(detectDisclosure(said)).toContain('B'));
+  test.each(['hit me up later', 'my mate hit me up about the flat'])('"%s" stays silent', said => expect(detectDisclosure(said)).toEqual([]));
+});
+
 describe('reading the answer to the clarifying question (section 3)', () => {
   const options = ['Yes, show me help with staying safe', 'No, carry on'];
   test.each(['1', 'Yes, show me help with staying safe', 'yes', 'Y', 'yeah', 'yep', 'yes please', 'yes, please', 'ok', 'okay', 'please', 'Yes.'])(

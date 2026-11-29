@@ -7,7 +7,8 @@
  * check and before the scope and advice checks and any step's own handling.
  * Its own step is read strictly, by code only: never by interpretWithClaude,
  * checkScope, detectAdviceQuestion or the unclear-answer escalation (section 5).
- * Nothing about it is logged (section 7).
+ * Nothing about it is logged (section 7); a Yes that ends at a Safety exit
+ * records the session end, as every Safety exit does (chat route).
  *
  * Changes require safeguarding test coverage.
  */
@@ -15,7 +16,7 @@
 import type { GateType, RoutingResult, SessionState } from '../types';
 import { getPhrase } from '../phrasebank';
 import { phrase } from './shared';
-import { startSafetyRoute } from './safety';
+import { generalSafetyExit, startSafetyRoute } from './safety';
 import { isSafetyRouteEnabled } from '../safetyRouteSwitch';
 import { secondScreenPhraseKey } from '../stateMachine';
 import { HOUSING_OFFER_OPTIONS, housingOfferText, noticingMultiSelect, noticingOptions, noticingText, notSureMultiSelect, notSureOptions, notSureText } from '../noticing';
@@ -58,6 +59,7 @@ export function interceptSafetyDisclosure(session: SessionState, message: string
       currentGate: SAFETY_DISCLOSURE_GATE,
       safetyCheckPending: matched,
       safetyCheckReturnGate: session.currentGate,
+      safetyCheckAskedAgain: false,
     },
   };
 }
@@ -106,7 +108,7 @@ export function questionAgain(session: SessionState, gate: GateType): RoutingRes
 export function handleSafetyDisclosureAnswer(session: SessionState, message: string): RoutingResult {
   const options = getPhrase('SAFETY_DISCLOSURE_CHECK', false)?.options ?? [];
   const answer = readDisclosureAnswer(message, options);
-  const done = { safetyCheckPending: [], safetyCheckReturnGate: null };
+  const done = { safetyCheckPending: [], safetyCheckReturnGate: null, safetyCheckAskedAgain: false };
 
   if (answer === 'yes') {
     // The person's own wording from here, also where they came in as a
@@ -117,6 +119,15 @@ export function handleSafetyDisclosureAnswer(session: SessionState, message: str
     // While the Safety route's switch is off, the crisis question, as for
     // "Feeling unsafe" at the noticing step (James Cross's review of #73).
     if (!isSafetyRouteEnabled()) {
+      // Forced marriage, FGM and modern slavery have no option at the crisis
+      // question: the general Safety exit, with every national line on the
+      // route, 999 first (technical lead's review of #95, 29 November 2026).
+      // The families of the first message and of an answer that is itself a statement.
+      const families = [...(session.safetyCheckPending ?? []), ...detectDisclosure(message)];
+      if (families.some(f => f === 'C' || f === 'D' || f === 'F')) {
+        const exit = generalSafetyExit({ ...session, ...own });
+        return { ...exit, stateUpdates: { ...exit.stateUpdates, ...own, ...done, unclearCount: 0 } };
+      }
       const crisis = phrase('GATE0_CRISIS_DANGER', false);
       return { ...crisis, stateUpdates: { ...crisis.stateUpdates, ...own, ...done, unclearCount: 0 } };
     }
@@ -124,6 +135,18 @@ export function handleSafetyDisclosureAnswer(session: SessionState, message: str
     return {
       ...r,
       stateUpdates: { ...r.stateUpdates, ...own, ...done, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', unclearCount: 0 },
+    };
+  }
+
+  // An unclear answer is asked once more before going back (technical lead's
+  // review of #95, 29 November 2026).
+  if (answer === 'unclear' && !session.safetyCheckAskedAgain) {
+    const again = phrase('SAFETY_DISCLOSURE_CHECK', false);
+    return {
+      ...again,
+      // 999 stays first; the "didn't catch that" line follows it.
+      text: again.text.replace("If you're in immediate danger, call 999. ", "If you're in immediate danger, call 999. I didn't quite catch that. "),
+      stateUpdates: { ...again.stateUpdates, currentGate: SAFETY_DISCLOSURE_GATE, safetyCheckAskedAgain: true },
     };
   }
 
