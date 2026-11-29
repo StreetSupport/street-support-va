@@ -606,7 +606,7 @@ describe('typed gender answers: one-word trans forms, "not trans" and no loose m
 
     test(`${who}: "1.", "2)" and "2 please" are read as numbers at every gender question`, () => {
       for (const gate of ALL) {
-        const opts = getPhrase(gate, isSupporter)?.options!;
+        const opts = getPhrase(gate, isSupporter)?.options ?? [];
         expect([gate, named('1.', gate), named('2)', gate), named('2 please', gate)]).toEqual([gate, opts[0], opts[1], opts[1]]);
       }
     });
