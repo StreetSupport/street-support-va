@@ -475,6 +475,10 @@ describe('a gender answer lifts services designed for that gender', () => {
 });
 
 describe('an ethnicity answer lifts services for ethnic minority communities', () => {
+  // The lift runs only while the ethnicity switch is on (lib/ethnicitySwitch.ts).
+  const savedEthnicity = process.env.VA_ETHNICITY;
+  beforeAll(() => { process.env.VA_ETHNICITY = 'on'; });
+  afterAll(() => { if (savedEthnicity === undefined) delete process.env.VA_ETHNICITY; else process.env.VA_ETHNICITY = savedEthnicity; });
   const LIFTS: [string, string][] = [
     ['White (Other)', '2'], ['Black (African)', '3'], ['Black (Caribbean)', '4'], ['Asian', '5'], ['Mixed or Multiethnic Groups', '6'],
   ];
@@ -500,6 +504,114 @@ describe('an ethnicity answer lifts services for ethnic minority communities', (
       const s = answered('C3Q6_ETHNICITY', '5', isSupporter);
       expect(s.ethnicity).toBe('Asian');
       expect(s.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+    });
+  }
+});
+
+describe('the ethnicity switch (29 November 2026)', () => {
+  const saved = process.env.VA_ETHNICITY;
+  afterEach(() => { if (saved === undefined) delete process.env.VA_ETHNICITY; else process.env.VA_ETHNICITY = saved; });
+
+  for (const isSupporter of [false, true]) {
+    const who = isSupporter ? 'a supporter' : 'the person';
+
+    test(`${who}, switch off: the ethnicity question is not asked after gender or pregnancy`, () => {
+      delete process.env.VA_ETHNICITY;
+      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+    });
+
+    test(`${who}, switch off: a stored ethnicity answer lifts nothing`, () => {
+      delete process.env.VA_ETHNICITY;
+      expect(shownFor(answered('C3Q6_ETHNICITY', '5', isSupporter))).toEqual(['org-plain', 'org-men', 'org-women', 'org-ethnic']);
+    });
+
+    test(`${who}, switch on: the ethnicity question follows gender and pregnancy`, () => {
+      process.env.VA_ETHNICITY = 'on';
+      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q6_ETHNICITY');
+      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q6_ETHNICITY');
+    });
+
+    test(`${who}: the question no longer says the answer is used to check reach`, () => {
+      expect(getPhrase('C3Q6_ETHNICITY', isSupporter)?.text).not.toMatch(/reaching every community/);
+    });
+  }
+});
+
+describe('typed gender answers: one-word trans forms, "not trans" and no loose match (James Cross, #81)', () => {
+  for (const isSupporter of [false, true]) {
+    const who = isSupporter ? 'a supporter' : 'the person';
+    const c3 = getPhrase('C3Q4_GENDER', isSupporter)?.options;
+    const b4 = getPhrase('B4_GENDER', isSupporter)?.options;
+
+    for (const typed of ['transmasc', 'transfem', 'transfemme']) {
+      test(`${who}: "${typed}" is read as trans: held at B4, asked again at C3Q4`, () => {
+        expect(heldTransAnswer('B4_GENDER', typed)).toBe(true);
+        expect(parseGenderInput(typed, c3, 'C3Q4_GENDER')).toBeNull();
+      });
+    }
+
+    test(`${who}: "transguy" is Trans Male at C3Q4`, () => {
+      expect(answered('C3Q4_GENDER', 'transguy', isSupporter).detailedGender).toBe('Trans Male');
+    });
+
+    test(`${who}: "I'm not trans, I'm a woman" is Female at B4, not held as trans`, () => {
+      expect(heldTransAnswer('B4_GENDER', "I'm not trans, I'm a woman")).toBe(false);
+      expect(answered('B4_GENDER', "I'm not trans, I'm a woman", isSupporter).gender).toBe('Female');
+    });
+
+    test(`${who}: "not trans, female" is Female at C3Q4, not Trans Female`, () => {
+      expect(answered('C3Q4_GENDER', 'not trans, female', isSupporter).detailedGender).toBe('Female');
+    });
+
+    for (const typed of ['a', 'l', 'm', 'no']) {
+      test(`${who}: "${typed}" names no option at B4 or C3Q4`, () => {
+        expect(parseGenderInput(typed, b4, 'B4_GENDER')).toBeNull();
+        expect(parseGenderInput(typed, c3, 'C3Q4_GENDER')).toBeNull();
+      });
+    }
+
+    const ALL = ['B4_GENDER', 'B5_PROFILE_GENDER', 'C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK'];
+    const named = (typed: string, gate: string) => {
+      const opts = getPhrase(gate, isSupporter)?.options;
+      const r = parseGenderInput(typed, opts, gate);
+      return r === null ? null : opts![r - 1];
+    };
+
+    // Independent review of #81: a negated trans phrase with a gender word after
+    // it is still trans, and never Male or Female.
+    for (const typed of ['not a trans man', "I'm not a trans man", 'no, trans man', 'No - trans man', 'not transgender male', 'no, trans woman', 'not a trans woman']) {
+      test(`${who}: "${typed}" is never read as Male or Female`, () => {
+        for (const gate of ALL) expect([gate, named(typed, gate)]).not.toEqual(expect.arrayContaining([expect.stringMatching(/^(Male|Female)$/)]));
+        expect(heldTransAnswer('B4_GENDER', typed)).toBe(true);
+      });
+    }
+
+    for (const typed of ['transmasculine', 'transfeminine']) {
+      test(`${who}: "${typed}" is read as trans at every gender question`, () => {
+        expect(heldTransAnswer('B4_GENDER', typed)).toBe(true);
+        expect(heldTransAnswer('B5_PROFILE_GENDER', typed)).toBe(true);
+        for (const gate of ['C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']) expect(named(typed, gate)).toBeNull();
+      });
+    }
+
+    test(`${who}: the option's own words still count at B4, B5, DV and SA`, () => {
+      for (const gate of ['B4_GENDER', 'B5_PROFILE_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']) {
+        for (const typed of ['non-binary', 'other', 'binary']) expect([gate, typed, named(typed, gate)]).toEqual([gate, typed, 'Non-binary or other']);
+        expect([gate, named('prefer not', gate)]).toEqual([gate, 'Prefer not to say']);
+        expect([gate, named('not', gate)]).toEqual([gate, null]);
+      }
+    });
+
+    test(`${who}: "1.", "2)" and "2 please" are read as numbers at every gender question`, () => {
+      for (const gate of ALL) {
+        const opts = getPhrase(gate, isSupporter)?.options!;
+        expect([gate, named('1.', gate), named('2)', gate), named('2 please', gate)]).toEqual([gate, opts[0], opts[1], opts[1]]);
+      }
+    });
+
+    test(`${who}: "not trans, female" is Female at DV and SA too`, () => {
+      for (const gate of ['DV_GENDER_ASK', 'SA_GENDER_ASK']) expect(named('not trans, female', gate)).toBe('Female');
     });
   }
 });
@@ -659,13 +771,19 @@ describe('every trans phrase is read as trans before anything else', () => {
     }
     for (const typed of ['trans man', 'transgender man', 'trans male', 'FtM', 'female to male', "I'm female to male"]) {
       test(`${who} at C3Q4_GENDER: "${typed}" is Trans Male, and is not asked about pregnancy`, () => {
-        const s = answered('C3Q4_GENDER', typed, isSupporter);
-        expect(s.detailedGender).toBe('Trans Male');
-        expect(s.currentGate).toBe('C3Q6_ETHNICITY');
+        const saved = process.env.VA_ETHNICITY;
+        delete process.env.VA_ETHNICITY; // the ethnicity question is off
+        try {
+          const s = answered('C3Q4_GENDER', typed, isSupporter);
+          expect(s.detailedGender).toBe('Trans Male');
+          expect(s.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+        } finally {
+          if (saved !== undefined) process.env.VA_ETHNICITY = saved;
+        }
       });
     }
     for (const typed of ['trans', 'transgender']) {
-      test(`${who} at C3Q4_GENDER: "${typed}" does not say which, so it goes to the AI reading`, () => {
+      test(`${who} at C3Q4_GENDER: "${typed}" does not say which, so it is asked again`, () => {
         expect(parseGenderInput(typed, options, 'C3Q4_GENDER')).toBeNull();
       });
     }
@@ -718,7 +836,7 @@ describe('the domestic abuse and sexual violence gender questions', () => {
     });
 
     for (const typed of ['trans man', 'trans woman', 'trans']) {
-      test(`${who}: "${typed}" there goes to the AI reading, with no new exit`, () => {
+      test(`${who}: "${typed}" there is asked again, with no new exit`, () => {
         for (const gate of ['DV_GENDER_ASK', 'SA_GENDER_ASK']) {
           expect(parseGenderInput(typed, getPhrase(gate, isSupporter)?.options, gate)).toBeNull();
         }

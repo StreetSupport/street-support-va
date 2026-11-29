@@ -11,6 +11,7 @@ import orgsData from './data/wmca_organizations_v7.json';
 import endpointsData from './data/housing-pathway-endpoints.json';
 import type { MatchedService, DefaultOrg, UserProfile } from './types';
 import { getServicePool, runWithServicePool } from './data/servicePool';
+import { isEthnicityEnabled } from './ethnicitySwitch';
 
 // ============================================================
 // TYPES
@@ -448,7 +449,8 @@ function calculateMatchScore(service: Service, profile: UserProfile): number {
   // Ethnicity match (Managing Director, 9 November 2026): any answer except
   // White British lifts services for ethnic minority communities. Prefer not
   // to say is stored as no answer and lifts nothing. Read here only, never logged.
-  if (profile.ethnicity && ETHNIC_MINORITY_ANSWERS.includes(profile.ethnicity) && tagged('ethnic-minority-communities')) {
+  // Off while the ethnicity switch is off (lib/ethnicitySwitch.ts).
+  if (isEthnicityEnabled() && profile.ethnicity && ETHNIC_MINORITY_ANSWERS.includes(profile.ethnicity) && tagged('ethnic-minority-communities')) {
     score += 20;
   }
 

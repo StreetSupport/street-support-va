@@ -27,6 +27,7 @@
 import { getPhrase } from '../phrasebank';
 import type { SessionState, RoutingResult, TerminalResult } from '../types';
 import { phrase, buildUnder16Exit } from './shared';
+import { isEthnicityEnabled } from '../ethnicitySwitch';
 
 // Check if social services questions should be asked
 // Only for 16-17 and 18-20 age groups (priority need assessment)
@@ -226,19 +227,24 @@ export function handleC3Q4Gender(session: SessionState, choice: number | null): 
     };
   }
 
-  return {
-    ...phrase('C3Q6_ETHNICITY', session.isSupporter),
-    stateUpdates: { currentGate: 'C3Q6_ETHNICITY', detailedGender }
-  };
+  const next = afterPregnancy(session);
+  return { ...next, stateUpdates: { ...next.stateUpdates, detailedGender } };
 }
 
 export function handleC3Q5Pregnancy(session: SessionState, choice: number | null): RoutingResult {
   const pregnant = choice === 1;
 
-  return {
-    ...phrase('C3Q6_ETHNICITY', session.isSupporter),
-    stateUpdates: { currentGate: 'C3Q6_ETHNICITY', pregnant }
-  };
+  const next = afterPregnancy(session);
+  return { ...next, stateUpdates: { ...next.stateUpdates, pregnant } };
+}
+
+// The question after gender and pregnancy: ethnicity while its switch is on,
+// otherwise physical health (lib/ethnicitySwitch.ts).
+function afterPregnancy(session: SessionState): RoutingResult {
+  if (isEthnicityEnabled()) {
+    return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
+  }
+  return { ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter), stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH' } };
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
