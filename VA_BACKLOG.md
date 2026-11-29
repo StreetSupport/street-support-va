@@ -514,7 +514,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** Built on VA #81 (`cb6677b`), open, for James.
 **Scope:** Tags come from the platform's V4 population keys. A tag lifts a service and never hides one, and hard gate B is unchanged. The answers that lift, and the tag each lifts, are tabled in the VA #81 description. Ethnicity: any answer except White British lifts services for ethnic minority communities (Managing Director, 9 November 2026). The answer stays in the session and is not logged. The trans answers, Non-binary or other and Prefer not to say lift nothing.
 **Governance:** the design note's section 6 ethnicity row contradicts the build and is to be aligned; the lawful basis is recorded in the Data Minimisation and Lawful Basis Note.
-**Update, 22 November 2026:** the design note's ethnicity row now agrees with the build, and the question takes the VA #63 wording with both purposes stated (VA #83). Declined answers: the Service Matching Contract's 11 November rule stands (VA #84). It applies to "only for" and "designed for" services, which a tag alone cannot identify, so #81 applies it once the WMCA record of restrictions exists (pipeline backlog item 23; comment on #81). Whether an "Ethnic minority communities" lift can work at all is to be explored with James (Managing Director, 22 November 2026).
+**Update, 22 November 2026:** the design note's ethnicity row now agrees with the build, and the question takes the VA #63 wording with both purposes stated (VA #83). Declined answers: the Service Matching Contract's 11 November rule stands (VA #84). It applies to "only for" and "designed for" services, which a tag alone cannot identify, so #81 applies it once the WMCA record of restrictions exists (pipeline backlog item 23; comment on #81). Whether an "Ethnic minority communities" lift can work at all is to be explored with James (Managing Director, 22 November 2026). **Update, 29 November 2026:** the question no longer says it "helps us check we're reaching every community", as nothing counts the answer yet, and the question and lift are switched off (item 99).
 **Update, 23 November 2026:** the declined-answer rule is built on VA #92 from the record of restrictions (item 91), switched off until December.
 **Source:** VA #81 description; `lib/serviceMatcher.ts` on VA #81.
 
@@ -561,6 +561,12 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** Decided, not built (Managing Director, 27 November 2026; design paper A.4, item 9).
 **Scope:** Wherever AI reads typed text, the assistant reflects its reading back for the person to confirm, and acts only on the confirmation: reading a typed answer as an option (`interpretWithClaude`), the housing or support check (`checkScope`) and the advice topic (`detectAdviceQuestion`). If the person says no, the question comes back with its buttons. The "Did you mean..." wording is drafted from both phrasebanks.
 **Open:** James to confirm there is nowhere else AI reads typed text.
+**Update, 29 November 2026:** the gender questions no longer use the AI reading at all; an unclear answer there is asked again (Managing Director, on James's review of VA #81). This item does not apply to them.
+
+### 99. Ethnicity: switch back on
+**Status:** Built on VA #81 (`d8c1564`), switched off (Managing Director, 29 November 2026, on James's review of VA #81). `VA_ETHNICITY=on` switches it on. While it is off, the ethnicity question (`C3Q6_ETHNICITY`) is not asked and nothing is lifted by ethnicity, so a sensitive question is not asked when nothing uses the answer.
+**To switch on:** once the Data Minimisation Note (v2.0) covers ethnicity, with its Article 9 basis for both uses (lifting services, and counting reach), and at the same time as the analytics starts counting it.
+**Related:** items 86 and 90; session analytics.
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
