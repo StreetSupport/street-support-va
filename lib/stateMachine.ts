@@ -1124,6 +1124,10 @@ function buildTerminalServices(session: SessionState): TerminalResult {
 
   if (care.first) {
     text += care.first;
+    // Still in prison or hospital: the staff contact their social worker or
+    // Children's Services (#80), kept on the care route (technical lead's
+    // review of #82, 29 November 2026).
+    if (is16_17) text += youthStaffLine;
     text += `HOUSING OPTIONS\n`;
     text += `---------------\n`;
   } else if (is16_17) {
