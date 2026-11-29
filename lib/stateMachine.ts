@@ -1519,7 +1519,7 @@ const TRANS_ANY = / (?:trans|transgender|transsexual|transmasc|transfem|transfem
 // followed by punctuation, the end, or "I" ("I'm not trans, I'm a woman", "not
 // trans, female"). Read on the typed text, before punctuation is stripped, so
 // "not a trans man" and "no, trans man" stay trans (independent review of #81).
-const NEGATED_TRANS = /\b(?:not|isn'?t|aren'?t|never|no)\s+(?:an?\s+)?(?:trans|transgender|transsexual)\b(?=\s*(?:[,.;:!?\-]|$|i\b|i'm\b|im\b))/g;
+const NEGATED_TRANS = /\b(?:not|isn'?t|aren'?t|never|no)\s+(?:an?\s+)?(?:trans|transgender|transsexual)\b(?=\s*(?:[,.;:!?-]|$|i\b|i'm\b|im\b))/g;
 const NEGATED = / (?:not|isn t|aren t|never|no) (?:an? )?(?:female|females|woman|women|male|males|man|men) /;
 const FEMALE_WORD = / (?:female|females|woman|women) /;
 const MALE_WORD = / (?:male|males|man|men) /;
