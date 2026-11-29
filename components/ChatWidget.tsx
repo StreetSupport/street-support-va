@@ -604,6 +604,17 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     wasLoadingRef.current = isLoading;
     if (!finishedLoading || !isOpen) return;
     setTimeout(() => {
+      // Only where focus has been lost (the body, the dialog itself, or inside
+      // the message log), so someone who tabbed to "Exit this page" while
+      // waiting stays there (technical lead's review of #57, 29 November 2026).
+      const active = document.activeElement;
+      // A control disabled while the reply loaded (the message box, Send) also
+      // counts as lost: some browsers leave focus on it (independent review).
+      const lost = !active || active === document.body || active === dialogRef.current
+        || (messagesContainerRef.current?.contains(active) ?? false)
+        || (active as HTMLButtonElement | HTMLInputElement).disabled === true
+        || active === inputRef.current;
+      if (!lost) return;
       if (latestAssistantRef.current) {
         latestAssistantRef.current.focus();
       } else if (inputRef.current && !inputRef.current.disabled) {
@@ -1148,7 +1159,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
                    isLastMessage && 
                    !sessionEnded && (
                     message.multiSelect ? (
-                    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby={`ssn-va-msg-${index}`}>
+                    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Your options">
                       {message.quickReplies.map((reply, idx) => {
                         const n = idx + 1;
                         const alone = message.multiSelect!.exclusive.includes(n);
@@ -1176,7 +1187,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
                         onClick={() => sendTicked(message.quickReplies!)}
                         disabled={isLoading || ticked.length === 0}
                         className={`min-h-[44px] px-4 py-2.5 text-sm font-semibold rounded-full disabled:opacity-50 shadow-sm hover:shadow-md transition-all ${FOCUS_RING}`}
-                        style={{ color: '#ffffff', background: SSN_COLORS.primaryDark, border: `1px solid ${SSN_COLORS.primaryDark}` }}
+                        style={{ color: '#ffffff', background: SSN_COLORS.primary, border: `1px solid ${SSN_COLORS.primary}` }}
                       >
                         Continue
                       </button>
@@ -1184,7 +1195,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
                     ) : (
                     <div
                       role="group"
-                      aria-labelledby={`ssn-va-msg-${index}`}
+                      aria-label="Your options"
                       className="mt-3 flex flex-wrap gap-2"
                     >
                       {message.quickReplies.map((reply, idx) => (
