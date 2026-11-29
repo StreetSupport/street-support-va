@@ -568,6 +568,15 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **To switch on:** once the Data Minimisation Note (v2.0) covers ethnicity, with its Article 9 basis for both uses (lifting services, and counting reach), and at the same time as the analytics starts counting it.
 **Related:** items 86 and 90; session analytics.
 
+### 100. Safety exits and the matcher: contract before the route goes on
+**Status:** Open. Raised in James's review of VA #82 (29 November 2026). Not blocking while the Safety route is off for the trial.
+**Issue:** The Safety exits now include matched local listings and wait for the database read. The Safeguarding Contract says these exits bypass the matcher, and the comment at `stateMachine.ts` (around line 1957) says the same. The national lines still come first.
+**Required before `VA_SAFETY_ROUTE` is switched on:** update the Safeguarding Contract and that comment to describe what the exits now do, or change the exits to match the contract. A governance change: the Managing Director decides which.
+
+### 101. Housing Pathway Endpoints Contract: the single 18 to 24 care leaver route
+**Status:** Open. Raised in James's review of VA #82 (29 November 2026). Needed before release.
+**Required:** update the Housing Pathway Endpoints Contract for the single 18 to 24 care leaver route built on VA #82, which replaced the separate 18 to 20 and 21 to 24 layouts.
+
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
 
