@@ -1482,17 +1482,19 @@ const LEAVING_PHRASE = String.raw`\b(?:leaving|coming out of|getting out of|rele
 // The gender questions: B5_PROFILE_GENDER and C3Q4_GENDER, and the
 // DV and SA gender questions. Buttons and numbers read as before. A typed
 // answer is read on whole words, in this order (20 November 2026):
-// 1. An answer naming trans (trans, transgender, trans man or woman, male to
-//    female, female to male, MtF, FtM) is read as trans before anything else.
-//    At C3Q4 it goes to Trans Female or Trans Male where it says which, and to
-//    the AI reading where it does not. At DV and SA it goes to the AI reading.
+// 1. An answer naming trans (trans, transgender, transmasc, transfem, trans man,
+//    woman or guy, male to female, female to male, MtF, FtM) is read as trans
+//    before anything else. "Not trans" names nothing and is removed first.
+//    At C3Q4 it goes to Trans Female or Trans Male where it says which, and is
+//    asked again where it does not. At DV and SA it is asked again.
 //    At B5, which has no trans option, it is held (below).
 // 2. A negation ("not male", "not a woman") names nothing.
 // 3. Female or woman is Female; male or man is Male. Naming both names nothing.
 // 4. The other options by their own words.
-// Anything else falls through to the usual matcher, unless it holds "male" or
-// "man" inside a word, which goes to the AI reading instead. Under hard gate B
-// only an explicitly stated Male may hide women-only services.
+// Anything else names nothing, and the question is asked again: there is no
+// substring match on a gender question, and an unclear gender answer is never
+// sent to the AI (route.ts; Managing Director, 29 November 2026). Under hard
+// gate B only an explicitly stated Male may hide women-only services.
 export const GENDER_GATES = new Set<string>(['B5_PROFILE_GENDER', 'C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']);
 
 // B5_PROFILE_GENDER has no trans option. There, a typed answer
@@ -1505,11 +1507,16 @@ export const TRANS_HELD_GATES = new Set<string>(['B5_PROFILE_GENDER']);
 export const HELD_TRANS_GENDER = 'Trans';
 
 const genderWords = (t: string): string =>
-  ` ${t.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z]+/g, ' ').trim()} `;
+  ` ${t.toLowerCase().replace(NEGATED_TRANS, ' ').replace(/\([^)]*\)/g, ' ').replace(/[^a-z]+/g, ' ').trim()} `;
 
 const TRANS_FEMALE = / (?:trans(?:gender)? (?:woman|women|female)|transwoman|transfemale|mtf|m2f|male to female) /;
-const TRANS_MALE = / (?:trans(?:gender)? (?:man|men|male)|transman|transmale|ftm|f2m|female to male) /;
-const TRANS_ANY = / (?:trans|transgender|transsexual) /;
+const TRANS_MALE = / (?:trans(?:gender)? (?:man|men|male|guy)|transman|transmale|transguy|ftm|f2m|female to male) /;
+const TRANS_ANY = / (?:trans|transgender|transsexual|transmasc|transfem|transfemme|transmasculine|transfeminine) /;
+// "Not trans" is removed before reading, but only where it stands on its own:
+// followed by punctuation, the end, or "I" ("I'm not trans, I'm a woman", "not
+// trans, female"). Read on the typed text, before punctuation is stripped, so
+// "not a trans man" and "no, trans man" stay trans (independent review of #81).
+const NEGATED_TRANS = /\b(?:not|isn'?t|aren'?t|never|no)\s+(?:an?\s+)?(?:trans|transgender|transsexual)\b(?=\s*(?:[,.;:!?\-]|$|i\b|i'm\b|im\b))/g;
 const NEGATED = / (?:not|isn t|aren t|never|no) (?:an? )?(?:female|females|woman|women|male|males|man|men) /;
 const FEMALE_WORD = / (?:female|females|woman|women) /;
 const MALE_WORD = / (?:male|males|man|men) /;
@@ -1526,6 +1533,9 @@ export function heldTransAnswer(gate: string, input: string): boolean {
 export function parseGenderInput(input: string, options?: string[], gate?: string): number | null {
   const trimmed = input.trim();
   if (!options || /^\d+$/.test(trimmed)) return parseUserInput(input, options);
+  // A number with a full stop, bracket or a word after it ("1.", "2)", "2 please").
+  const leading = /^(\d+)\s*[.)]?(?:\s|$)/.exec(trimmed);
+  if (leading) return parseUserInput(leading[1], options);
 
   const said = genderWords(trimmed);
   const optionNamed = (name: string): number | null => {
@@ -1535,7 +1545,7 @@ export function parseGenderInput(input: string, options?: string[], gate?: strin
 
   // 1. Trans, before anything else.
   if (isTransAnswer(trimmed)) {
-    if (gate !== 'C3Q4_GENDER') return null; // held at B4 and B5; the AI reading at DV and SA
+    if (gate !== 'C3Q4_GENDER') return null; // held at B4 and B5; asked again at DV and SA
     const female = TRANS_FEMALE.test(said);
     const male = TRANS_MALE.test(said);
     if (female && !male) return optionNamed('trans female');
@@ -1553,15 +1563,24 @@ export function parseGenderInput(input: string, options?: string[], gate?: strin
   if (female) return optionNamed('female');
   if (male) return optionNamed('male');
 
-  // 4. The other options by their own words.
+  // 4. The other options by their own words: the whole option, or the answer
+  //    as whole words of one option ("non-binary", "other", "prefer not"), at
+  //    least three letters long and not only "not", "or", "to" or "say".
+  //    Female and Male are read only at step 3.
   for (let i = 0; i < options.length; i++) {
     const name = genderWords(options[i]);
     if (name.trim() && said.includes(name)) return i + 1;
   }
+  if (said.trim().length >= 3 && !/^ (?:not|or|to|say)(?: (?:not|or|to|say))* $/.test(said)) {
+    const hits = options
+      .map((o, i) => ({ name: genderWords(o), i }))
+      .filter(({ name }) => !/ (?:male|female) /.test(name) && name.includes(said));
+    if (hits.length === 1) return hits[0].i + 1;
+  }
 
-  // "male" or "man" inside another word is never matched by substring.
-  if (/male|man/i.test(trimmed)) return null;
-  return parseUserInput(input, options);
+  // Nothing above named an option: no substring match on a gender question, so
+  // "a" or "no" is not read as Male or Non-binary (James Cross's review of #81).
+  return null;
 }
 
 export function parseHousingSituationInput(input: string, options?: string[]): number | null {
