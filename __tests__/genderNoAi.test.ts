@@ -27,7 +27,7 @@ beforeEach(() => { logSpy = jest.spyOn(console, 'log').mockImplementation(() => 
 afterEach(() => logSpy.mockRestore());
 
 describe('an unclear typed answer at a gender question', () => {
-  for (const gate of ['B4_GENDER', 'B5_PROFILE_GENDER', 'C3Q4_GENDER']) {
+  for (const gate of ['B5_PROFILE_GENDER', 'C3Q4_GENDER']) {
     for (const typed of ['m', 'a', 'no', 'something hard to describe']) {
       test(`${gate}: "${typed}" is not sent to the AI, is not stored as a gender, and the question is asked again`, async () => {
         const create = jest.fn(() => Promise.reject(new Error('not called')));
@@ -44,6 +44,6 @@ describe('an unclear typed answer at a gender question', () => {
   }
 
   test('every gender question is covered by the rule', () => {
-    expect([...GENDER_GATES].sort()).toEqual(['B4_GENDER', 'B5_PROFILE_GENDER', 'C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']);
+    expect([...GENDER_GATES].sort()).toEqual(['B5_PROFILE_GENDER', 'C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']);
   });
 });

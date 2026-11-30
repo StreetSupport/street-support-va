@@ -232,7 +232,7 @@ describe('which turns read live', () => {
   // Sessions on the housing route, across both routes, ages and situations.
   const variants: Partial<SessionState>[] = [];
   for (const routeType of ['QUICK', 'FULL'] as const)
-    for (const ageCategory of ['25 or over', '18-20', '16-17'])
+    for (const ageCategory of ['25 or over', '18-24', '16-17'])
       for (const housingSituation of [null, 'KEEP_STEADY', 'LOSING_HOME', 'LEAVING_PRISON'] as SessionState['housingSituation'][])
         variants.push({ routeType, ageCategory, housingSituation, localAuthority: 'Wolverhampton', youthSocialServicesAsked: ageCategory === '16-17' });
   const ANSWERS = ['1', '2', '3', '4', '5', '6', '7'];
@@ -250,10 +250,10 @@ describe('which turns read live', () => {
     expect(reads).toBeGreaterThan(0);
   });
 
-  test('every answer there that shows housing results reads live, except the 16 and 17 social services question', () => {
+  test('every answer there that shows housing results reads live, except the 16 and 17 care questions', () => {
     for (const gate of HOUSING_RESULT_GATES) for (const v of variants) for (const answer of ANSWERS) {
       const s = at(gate, v);
-      const exempt = gate === 'C3Q12_SOCIAL_SERVICES' && v.ageCategory === '16-17';
+      const exempt = gate === 'C3Q11_EVER_IN_CARE_16_17' || (gate.startsWith('C3Q11') && v.ageCategory === '16-17');
       if (showsResults(processInput(s, answer)) && !exempt) {
         expect([gate, v.routeType, v.ageCategory, v.housingSituation, answer, readsLiveAt(s, answer)])
           .toEqual([gate, v.routeType, v.ageCategory, v.housingSituation, answer, true]);
@@ -277,9 +277,12 @@ describe('which turns read live', () => {
     expect(processInput(at('ESCALATION_LEVEL_1'), '3').stateUpdates?.currentGate).toBe('GATE0_CRISIS_DANGER');
   });
 
-  test('the 16 and 17 social services question never calls the read', () => {
-    for (const answer of ['1', '2', '3']) {
-      expect(calls(at('C3Q12_SOCIAL_SERVICES', { ageCategory: '16-17', routeType: 'FULL' }), answer)).toBe(0);
+  test('the 16 and 17 care questions never call the read', () => {
+    for (const answer of ['1', '2', '3', '4', '5', '6']) {
+      expect(calls(at('C3Q11_EVER_IN_CARE_16_17', { ageCategory: '16-17', routeType: 'FULL' }), answer)).toBe(0);
+    }
+    for (const answer of ['1', '2', '8', '9', '10']) {
+      expect(calls(at('C3Q11A_CARE_COUNCIL', { ageCategory: '16-17', routeType: 'FULL', careExperience: 'LEFT_CARE' }), answer)).toBe(0);
     }
   });
 
@@ -429,7 +432,6 @@ const shownFor = (s: SessionState) =>
 
 describe('a gender answer lifts services designed for that gender', () => {
   const gates: [string, Record<string, string>][] = [
-    ['B4_GENDER', { Male: '1', Female: '2', 'Non-binary or other': '3', 'Prefer not to say': '4' }],
     ['B5_PROFILE_GENDER', { Male: '1', Female: '2', 'Non-binary or other': '3', 'Prefer not to say': '4' }],
     ['C3Q4_GENDER', { Male: '1', Female: '2', 'Trans Female': '3', 'Trans Male': '4' }],
   ];
@@ -542,11 +544,11 @@ describe('typed gender answers: one-word trans forms, "not trans" and no loose m
   for (const isSupporter of [false, true]) {
     const who = isSupporter ? 'a supporter' : 'the person';
     const c3 = getPhrase('C3Q4_GENDER', isSupporter)?.options;
-    const b4 = getPhrase('B4_GENDER', isSupporter)?.options;
+    const b5 = getPhrase('B5_PROFILE_GENDER', isSupporter)?.options;
 
     for (const typed of ['transmasc', 'transfem', 'transfemme']) {
-      test(`${who}: "${typed}" is read as trans: held at B4, asked again at C3Q4`, () => {
-        expect(heldTransAnswer('B4_GENDER', typed)).toBe(true);
+      test(`${who}: "${typed}" is read as trans: held at B5, asked again at C3Q4`, () => {
+        expect(heldTransAnswer('B5_PROFILE_GENDER', typed)).toBe(true);
         expect(parseGenderInput(typed, c3, 'C3Q4_GENDER')).toBeNull();
       });
     }
@@ -555,9 +557,9 @@ describe('typed gender answers: one-word trans forms, "not trans" and no loose m
       expect(answered('C3Q4_GENDER', 'transguy', isSupporter).detailedGender).toBe('Trans Male');
     });
 
-    test(`${who}: "I'm not trans, I'm a woman" is Female at B4, not held as trans`, () => {
-      expect(heldTransAnswer('B4_GENDER', "I'm not trans, I'm a woman")).toBe(false);
-      expect(answered('B4_GENDER', "I'm not trans, I'm a woman", isSupporter).gender).toBe('Female');
+    test(`${who}: "I'm not trans, I'm a woman" is Female at B5, not held as trans`, () => {
+      expect(heldTransAnswer('B5_PROFILE_GENDER', "I'm not trans, I'm a woman")).toBe(false);
+      expect(answered('B5_PROFILE_GENDER', "I'm not trans, I'm a woman", isSupporter).gender).toBe('Female');
     });
 
     test(`${who}: "not trans, female" is Female at C3Q4, not Trans Female`, () => {
@@ -565,13 +567,13 @@ describe('typed gender answers: one-word trans forms, "not trans" and no loose m
     });
 
     for (const typed of ['a', 'l', 'm', 'no']) {
-      test(`${who}: "${typed}" names no option at B4 or C3Q4`, () => {
-        expect(parseGenderInput(typed, b4, 'B4_GENDER')).toBeNull();
+      test(`${who}: "${typed}" names no option at B5 or C3Q4`, () => {
+        expect(parseGenderInput(typed, b5, 'B5_PROFILE_GENDER')).toBeNull();
         expect(parseGenderInput(typed, c3, 'C3Q4_GENDER')).toBeNull();
       });
     }
 
-    const ALL = ['B4_GENDER', 'B5_PROFILE_GENDER', 'C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK'];
+    const ALL = ['B5_PROFILE_GENDER', 'C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK'];
     const named = (typed: string, gate: string) => {
       const opts = getPhrase(gate, isSupporter)?.options;
       const r = parseGenderInput(typed, opts, gate);
@@ -583,20 +585,19 @@ describe('typed gender answers: one-word trans forms, "not trans" and no loose m
     for (const typed of ['not a trans man', "I'm not a trans man", 'no, trans man', 'No - trans man', 'not transgender male', 'no, trans woman', 'not a trans woman']) {
       test(`${who}: "${typed}" is never read as Male or Female`, () => {
         for (const gate of ALL) expect([gate, named(typed, gate)]).not.toEqual(expect.arrayContaining([expect.stringMatching(/^(Male|Female)$/)]));
-        expect(heldTransAnswer('B4_GENDER', typed)).toBe(true);
+        expect(heldTransAnswer('B5_PROFILE_GENDER', typed)).toBe(true);
       });
     }
 
     for (const typed of ['transmasculine', 'transfeminine']) {
       test(`${who}: "${typed}" is read as trans at every gender question`, () => {
-        expect(heldTransAnswer('B4_GENDER', typed)).toBe(true);
         expect(heldTransAnswer('B5_PROFILE_GENDER', typed)).toBe(true);
         for (const gate of ['C3Q4_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']) expect(named(typed, gate)).toBeNull();
       });
     }
 
-    test(`${who}: the option's own words still count at B4, B5, DV and SA`, () => {
-      for (const gate of ['B4_GENDER', 'B5_PROFILE_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']) {
+    test(`${who}: the option's own words still count at B5, B5, DV and SA`, () => {
+      for (const gate of ['B5_PROFILE_GENDER', 'DV_GENDER_ASK', 'SA_GENDER_ASK']) {
         for (const typed of ['non-binary', 'other', 'binary']) expect([gate, typed, named(typed, gate)]).toEqual([gate, typed, 'Non-binary or other']);
         expect([gate, named('prefer not', gate)]).toEqual([gate, 'Prefer not to say']);
         expect([gate, named('not', gate)]).toEqual([gate, null]);
@@ -628,7 +629,7 @@ describe('a typed gender answer is read on whole words', () => {
     return runWithServicePool(pool, () => getServicesForNeed('Drop In', toUserProfile(s))).some(x => x.organizationId === 'org-wo');
   };
 
-  for (const isSupporter of [false, true]) for (const gate of ['B4_GENDER', 'B5_PROFILE_GENDER', 'C3Q4_GENDER']) {
+  for (const isSupporter of [false, true]) for (const gate of ['B5_PROFILE_GENDER', 'C3Q4_GENDER']) {
     const who = `${isSupporter ? 'a supporter' : 'the person'} at ${gate}`;
     const options = getPhrase(gate, isSupporter)?.options;
 
@@ -698,7 +699,7 @@ describe('a trans answer typed where there is no trans option', () => {
   const shown = (s: SessionState) =>
     runWithServicePool(pool(), () => getServicesForNeed('Drop In', toUserProfile(s))).map(x => x.organizationId);
 
-  for (const isSupporter of [false, true]) for (const gate of ['B4_GENDER', 'B5_PROFILE_GENDER']) {
+  for (const isSupporter of [false, true]) for (const gate of ['B5_PROFILE_GENDER']) {
     const who = `${isSupporter ? 'a supporter' : 'the person'} at ${gate}`;
     const options = getPhrase(gate, isSupporter)?.options;
 
@@ -731,7 +732,7 @@ describe('a trans answer typed where there is no trans option', () => {
   });
 
   test('a word that only starts with trans, such as transport, is not held', () => {
-    expect(heldTransAnswer('B4_GENDER', 'transport')).toBe(false);
+    expect(heldTransAnswer('B5_PROFILE_GENDER', 'transport')).toBe(false);
   });
 });
 
@@ -752,7 +753,7 @@ describe('every trans phrase is read as trans before anything else', () => {
   for (const isSupporter of [false, true]) {
     const who = isSupporter ? 'a supporter' : 'the person';
 
-    for (const gate of ['B4_GENDER', 'B5_PROFILE_GENDER']) {
+    for (const gate of ['B5_PROFILE_GENDER']) {
       for (const typed of [...TRANS_PHRASES, 'MtF', 'FtM']) {
         test(`${who} at ${gate}: "${typed}" is held as Trans, hides nothing and lifts nothing`, () => {
           const s = answered(gate, typed, isSupporter);
