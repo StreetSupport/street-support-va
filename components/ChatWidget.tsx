@@ -158,6 +158,7 @@ const SECTION_HEADERS: Record<string, string> = {
   'NATIONAL SEXUAL VIOLENCE LINES': 'National Sexual Violence Lines',
   'LOCAL SEXUAL ASSAULT REFERRAL CENTRE': 'Local Sexual Assault Referral Centre',
   'LOCAL DOMESTIC ABUSE SUPPORT': 'Local Domestic Abuse Support',
+  'HOUSING OPTIONS': 'Housing Options',
   'UNDER 18 SEXUAL ASSAULT SERVICE': 'Under 18 Sexual Assault Service',
 };
 
@@ -292,6 +293,8 @@ function parseServiceContent(text: string): ParsedContent {
       !trimmed.toLowerCase().startsWith('text or whatsapp') &&
       // An out-of-hours note about another line belongs to the card above.
       !trimmed.toLowerCase().includes('covers outside hours') &&
+      // A line describing the card above (ManKind's "Confidential support for men...").
+      !trimmed.toLowerCase().startsWith('confidential ') &&
       !trimmed.startsWith('0') && 
       !trimmed.includes('(free') &&
       // Exclude description-like patterns
