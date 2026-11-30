@@ -86,6 +86,7 @@ This log records Tier 2 and Tier 3 governance decisions for trustee visibility. 
 **Post-merge governance completed:** Design Note v1.2 produced (Section 14 implementation record added). Safeguarding Contract v3.2 produced (test count updated, mid-conversation age detection moved from pending to implemented). Safeguarding Governance Note v3.3 produced (test count updated, mid-conversation age detection row added to test table). Trustee-Accessible Safeguarding Boundary Summary remains a standalone approval paper.
 
 ### 88. Safety route: local listings, and Children's Services for 16 and 17 year olds
+**Update, 30 November 2026:** the 22 November additions are built. Where age is not known: both sexual assault centres, each under its own heading with who it is for, and Children's Services "if you're under 18" on the domestic abuse and sexual violence results, on #104 (into #93). The council housing team on the domestic abuse results comes with the children restoration, now #105 (into #104). Both independently reviewed or checked through the widget's parser, for James with the safety batch.
 **Status:** Built on the care leaver branch `feat/care-leavers-safety-local-2026-11-20`, with C1, and goes to James in #82. Safeguarding-adjacent, so for James.
 **Scope:** The Safety screen shows local Safety listings live, beside the contacts. 16 and 17 year olds on the Safety route get Children's Services.
 **Source:** Session close-out, 20 November 2026.
@@ -530,7 +531,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Source:** VA #92 description; pipeline #255.
 
 ### 92. Sex work listings on the sexual violence route
-**Status:** Not built.
+**Status:** Built, 30 November 2026, on #104 (into #93): Safety from harm listings with no subcategory and the `sex-workers` tag are candidates on the sexual violence route. Nothing is asked and nothing labels the person. To check on staging: the cap of five shared with the sexual violence listings. Was: not built.
 **Scope:** The design note (Safety pathway, sex work) says the sexual violence route also includes the sex work listings as candidates. The build reads only the Sexual violence subcategory there. The sex work option itself stays after launch (design note work item 12).
 **Source:** Service Matching and Questions Design Note, Safety pathway; found 23 November 2026.
 
@@ -555,7 +556,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 
 ### 97. Crisis question: strict reading and general exits, with the children restoration
 **Status:** VA #93 built, for James; on 26 November moved onto #95 (`f2c7b72`), the build line merged in and its clashes resolved, so it merges cleanly after #95. The children restoration (D.1, D.6) is on its own branch, `feat/children-restore-2026-11-26` (`332aa57`), with #93's new head merged in and no pull request. It asks everyone on the domestic abuse route about children, so #93's shortcut for women is not taken there.
-**Open:** James's review; pushing the restoration with #93 when he is ready for it.
+**Open:** James's review. **Update, 30 November 2026:** the restoration now has its pull request, #105 (into #104, which sits on #93), with #93's latest work and #104 merged in. It asks everyone on the domestic abuse route about children, where #93 lets women and "Prefer not to say" go straight to their exit: flagged in #105 for James.
 
 ### 98. Confirming what AI reads
 **Status:** Decided, not built (Managing Director, 27 November 2026; design paper A.4, item 9).
