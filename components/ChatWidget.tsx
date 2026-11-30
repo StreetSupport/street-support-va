@@ -1198,7 +1198,9 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
             onClick={handleSafetyLink}
             disabled={isLoading}
             className="text-sm font-bold underline py-2 min-h-[44px] focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400 disabled:opacity-60"
-            style={{ color: SSN_COLORS.primary }}
+            // The text colour, underlined: the brand teals are below 4.5:1 on
+            // white at this size (independent review, 30 November 2026).
+            style={{ color: SSN_COLORS.text }}
           >
             Help with staying safe
           </button>
