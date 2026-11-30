@@ -152,19 +152,24 @@ function getSAExitKey(gender: string | null): string {
 // Local safeguarding info builders
 // ============================================================================
 
-export function buildSARCInfo(session: SessionState): string {
-  const age = session.ageCategory;
+// Reached from the Safety route with no age known, both centres show, each
+// saying who it is for, alongside the adult routes; no question is put in front
+// of help (Service Matching and Questions Design Note, Safety pathway; Managing
+// Director, 22 November 2026; VA backlog item 88).
+export function buildSARCInfo(session: SessionState, bothWhereAgeUnknown = false): string {
+  const age = session.detailedAge || session.ageCategory;
   const isYoung = age === 'Under 16' || age === '16-17';
-  const sarc = isYoung
-    ? safeguardingEndpoints.sarc.under_18
-    : safeguardingEndpoints.sarc.adult;
+  const sarcBlock = (sarc: typeof safeguardingEndpoints.sarc.adult | typeof safeguardingEndpoints.sarc.under_18, forWhom?: string) =>
+    `${sarc.name}\n${forWhom ? `${forWhom}\n` : ''}${sarc.phone} (${sarc.availability})\n${sarc.url}\n${sarc.referral_note}`;
 
-  let text = '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n';
-  text += `${sarc.name}\n`;
-  text += `${sarc.phone} (${sarc.availability})\n`;
-  text += `${sarc.url}\n`;
-  text += sarc.referral_note;
-  return text;
+  if (bothWhereAgeUnknown && !age) {
+    // Each centre under its own heading, so each shows as its own card with who
+    // it is for (independent review, 30 November 2026).
+    const supporter = session.userType === 'SUPPORTER' || session.userType === 'PROFESSIONAL' || session.isSupporter === true;
+    return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(safeguardingEndpoints.sarc.adult, 'For people aged 18 and over')
+      + '\n\nUNDER 18 SEXUAL ASSAULT SERVICE\n' + sarcBlock(safeguardingEndpoints.sarc.under_18, supporter ? "If they're under 18" : "If you're under 18");
+  }
+  return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(isYoung ? safeguardingEndpoints.sarc.under_18 : safeguardingEndpoints.sarc.adult);
 }
 
 interface DVLocalOrg {
@@ -347,8 +352,9 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   if (!saGender || saGender === 'Prefer not to say') return buildGeneralSAExit(session);
   const saExitKey = getSAExitKey(saGender);
   const result = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
-  const sarcInfo = buildSARCInfo(session);
-  const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, saGender) : '';
+  const fromRoute = reachedFromSafetyRoute(session);
+  const sarcInfo = buildSARCInfo(session, fromRoute);
+  const safetyLocal = fromRoute ? safetyLocalSections(session, saGender) : '';
   return { ...result, text: withQuickExitNote(result.text + sarcInfo + safetyLocal) };
 }
 
@@ -493,7 +499,7 @@ export function buildGeneralDVExit(session: SessionState): RoutingResult {
 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this has happened.")
-    + buildSARCInfo(session)
+    + buildSARCInfo(session, reachedFromSafetyRoute(session))
     + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
   return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };

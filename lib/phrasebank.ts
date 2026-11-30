@@ -2587,6 +2587,16 @@ In the meantime, keep chatting with me. I can help you look for more support now
     text: `For people aged 16 or 17, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
   },
 
+  // Age not known, on the domestic abuse and sexual violence results (Managing
+  // Director, 22 November 2026; VA backlog item 88). As the 16 and 17 line.
+  SAFETY_CHILDRENS_SERVICES_IF_UNDER_18: {
+    text: `If you're under 18, Children's Services can help with staying safe. You can call their duty team directly, or ask someone you trust to help you make contact.`
+  },
+
+  SAFETY_CHILDRENS_SERVICES_IF_UNDER_18__SUPPORTER: {
+    text: `If they're under 18, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
+  },
+
   SAFETY_LOCAL_SERVICES_INTRO: {
     text: `These local services also work with people in this situation.`
   },
