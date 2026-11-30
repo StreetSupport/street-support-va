@@ -29,7 +29,8 @@ describe("Domestic abuse: a Yes to children adds the council's Children's Servic
 
   test("Children's Services sits before the exit's closing 999 line", () => {
     const yes = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Female', localAuthority: 'Walsall' }), '1');
-    expect(yes.text.indexOf("CHILDREN'S SERVICES")).toBeLessThan(yes.text.indexOf("If you're in immediate danger, call 999"));
+    // The closing 999 line: the exit also opens with one (Managing Director, 30 November 2026).
+    expect(yes.text.indexOf("CHILDREN'S SERVICES")).toBeLessThan(yes.text.lastIndexOf("If you're in immediate danger, call 999"));
   });
 });
 

@@ -34,8 +34,8 @@
  */
 
 import type { SessionState, RoutingResult } from '../types';
-import { phrase } from './shared';
-import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK, buildLocalDVInfo, buildSARCInfo, specificHarmLine } from './crisis';
+import { housingOptionsBlock, phrase } from './shared';
+import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK, buildSARCInfo, dvContacts } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -191,12 +191,12 @@ function domesticAbuseHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    // The shared national lines, with who each is for and when it is open, as
-    // on the crisis question's general exit (Managing Director, 30 November 2026).
-    `NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-  ].join('\n\n') + specificHarmLine(session) + buildLocalDVInfo(session) +
-    `\n\nHOUSING ADVICE\nShelter - Domestic Violence Advice\nhttps://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse` +
-    safetyLocalSections(session) +
+  ].join('\n\n') +
+    // The one order for every domestic abuse screen, with the shared national
+    // lines and the council's Housing Options (Managing Director, 30 November
+    // 2026). Children are not asked about here, so no family Children's Services.
+    dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', `${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
+      { housing: `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` }, true) +
     // How to leave quickly, after the help, with no question or delay before it
     // (Managing Director, 19 November 2026).
     '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);

@@ -334,19 +334,35 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
   const children = dvChildren ? childrensServicesBlock(session) : '';
   const housing = `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
   if (!session.dvGender || session.dvGender === 'Prefer not to say') {
-    const general = buildGeneralDVExit(session);
-    return { ...general, text: beforeClosing999(general.text, children + housing) };
+    return buildGeneralDVExit(session, { housing, children });
   }
   const dvExitKey = getDVExitKey(session.dvGender, dvChildren);
   const result = safeguardingExit(dvExitKey, session.userType, 'DOMESTIC_ABUSE');
-  const localDV = buildLocalDVInfo(session);
-  // Reached from the Safety route: its local sections too (safetyLocal.ts).
-  // From the crisis gate: unchanged. The restored children and housing
-  // sections sit before the closing 999 line; the quick exit note last.
-  const fromRoute = reachedFromSafetyRoute(session);
-  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
-  const specific = fromRoute ? specificHarmLine(session) : '';
-  return { ...result, text: withQuickExitNote(beforeClosing999(result.text, children + housing) + specific + localDV + safetyLocal) };
+  const text = genderedDVText(result.text, matchedNationalLine(session.dvGender), session, { housing, children });
+  // Should the phrasebank entry ever lose its shape, the general exit, which
+  // carries every line, rather than a screen in the wrong order.
+  if (!text) return buildGeneralDVExit(session, { housing, children });
+  return { ...result, text };
+}
+
+// The national line matched to the answer, with who it is for and when it is
+// open, as on the general exits (one order, Managing Director, 30 November 2026).
+function matchedNationalLine(gender: string): string {
+  const g = gender.toLowerCase();
+  return g === 'female' ? NDAH : g === 'male' ? MANKIND : GALOP;
+}
+
+// A gendered exit from the phrasebank, in the one order: 999 first, as on every
+// domestic abuse screen (Managing Director, 30 November 2026); its opening; the
+// contacts (dvContacts); then its sign-off, how to leave quickly, and its
+// closing 999 line, which stays last (Supporter Professional Language Review
+// v1.1). Empty if the entry is not the expected opening, line, Shelter, close.
+export function genderedDVText(phraseText: string, national: string, session: SessionState, extra: DVExtra): string {
+  const paras = phraseText.split('\n\n');
+  if (!paras[1]?.startsWith('DOMESTIC ABUSE SUPPORT\n') || !paras[2]?.startsWith('HOUSING ADVICE\n') || paras.length < 4) return '';
+  const close = paras.slice(3).join('\n\n');
+  const first = audienceOf(session) === 'SELF' ? `If you're in immediate danger, call 999.` : `If they're in immediate danger, call 999.`;
+  return withQuickExitNote(first + '\n\n' + paras[0] + dvContacts(session, 'DOMESTIC ABUSE SUPPORT', national, extra) + '\n\n' + close);
 }
 
 export function handleSAGenderAsk(session: SessionState, choice: number | null): RoutingResult {
@@ -488,17 +504,28 @@ const SHELTER_DV = `HOUSING ADVICE
 Shelter - Domestic Violence Advice
 https://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse`;
 
-export function buildGeneralDVExit(session: SessionState): RoutingResult {
+export interface DVExtra { housing?: string; children?: string }
+
+// One order for every domestic abuse screen (Managing Director, 30 November
+// 2026), after 999 and the opening: the local domestic abuse services, each
+// with who it is for and when it is open (Safeguarding Contract 3.3); the
+// national lines; the forced marriage or FGM line; the council's Housing
+// Options; Children's Services where there are children; Shelter; and, from
+// the Safety route, its local section, which sits below the contacts (3.4).
+export function dvContacts(session: SessionState, heading: string, national: string, extra: DVExtra = {},
+  fromRoute = reachedFromSafetyRoute(session)): string {
+  return localDVForEveryone(session)
+    + `\n\n${heading}\n${national}`
+    + (fromRoute ? specificHarmLine(session) : '')
+    + (extra.housing ?? '') + (extra.children ?? '')
+    + `\n\n${SHELTER_DV}`
+    + (fromRoute ? safetyLocalSections(session, session.dvGender) : '');
+}
+
+export function buildGeneralDVExit(session: SessionState, extra: DVExtra = {}): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this is happening.")
-    + localDVForEveryone(session)
-    + `\n\nNATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}\n\n${SHELTER_DV}`;
-  // As every domestic abuse exit on the build line: the Safety route's local
-  // sections where reached from it, and the quick exit note (merge of #93 with
-  // the build line, 26 November 2026).
-  const fromRoute = reachedFromSafetyRoute(session);
-  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
-  const specific = fromRoute ? specificHarmLine(session) : '';
-  return { ...safeguardingExit('DV_GENERAL', session.userType, 'DOMESTIC_ABUSE'), text: withQuickExitNote(text + specific + safetyLocal) };
+    + dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', `${NDAH}\n\n${MANKIND}\n\n${GALOP}`, extra);
+  return { ...safeguardingExit('DV_GENERAL', session.userType, 'DOMESTIC_ABUSE'), text: withQuickExitNote(text) };
 }
 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
@@ -538,27 +565,11 @@ export function handleCrisisUnclearHelp(session: SessionState): RoutingResult {
   return handleCrisisDanger(session, 7);
 }
 
-/** Puts a block before an exit's closing 999 line, which stays last. */
-function beforeClosing999(text: string, block: string): string {
-  if (!block) return text;
-  // After the last contact (the last paragraph with a web address), so the
-  // council's details sit with the other contacts and before any sign-off
-  // line or the closing 999 line.
-  const paras = text.split('\n\n');
-  let last = -1;
-  paras.forEach((para, idx) => { if (/https?:\/\//.test(para)) last = idx; });
-  if (last < 0) return text + block;
-  const head = paras.slice(0, last + 1).join('\n\n');
-  const tail = paras.slice(last + 1).join('\n\n');
-  return head + block + (tail ? '\n\n' + tail : '');
-}
-
 /** What a second unclear answer at a strict question leads to. */
 export function crisisQuestionFallback(session: SessionState): RoutingResult {
   switch (session.currentGate) {
     case 'DV_GENDER_ASK': {
-      const general = buildGeneralDVExit(session);
-      return { ...general, text: beforeClosing999(general.text, `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`) };
+      return buildGeneralDVExit(session, { housing: `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` });
     }
     case 'DV_CHILDREN_ASK':
       // As if Yes (Managing Director, 25 November 2026)
