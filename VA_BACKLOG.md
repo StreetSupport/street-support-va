@@ -569,12 +569,12 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Related:** items 86 and 90; session analytics.
 
 ### 100. Safety exits and the matcher: contract before the route goes on
-**Status:** Open. Raised in James's review of VA #82 (29 November 2026). Not blocking while the Safety route is off for the trial.
+**Status:** Decided, 30 November 2026 (Managing Director): Option A, the contract describes what the exits now do. Safeguarding Contract 3.4 in #97 (into #61); code comments in #98 (into staging). Both independently reviewed against the code on staging. The Safety route is to be switched on and tested on staging before 7 December. Was: open. Raised in James's review of VA #82 (29 November 2026). Not blocking while the Safety route is off for the trial.
 **Issue:** The Safety exits now include matched local listings and wait for the database read. The Safeguarding Contract says these exits bypass the matcher, and the comment at `stateMachine.ts` (around line 1957) says the same. The national lines still come first.
 **Required before `VA_SAFETY_ROUTE` is switched on:** update the Safeguarding Contract and that comment to describe what the exits now do, or change the exits to match the contract. A governance change: the Managing Director decides which.
 
 ### 101. Housing Pathway Endpoints Contract: the single 18 to 24 care leaver route
-**Status:** Open. Raised in James's review of VA #82 (29 November 2026). Needed before release.
+**Status:** Done, 30 November 2026: version 1.5 aligned to staging, with C1b and C1c, in #99 (into #76). Independently reviewed against `careLeavers.ts`. Was: open. Raised in James's review of VA #82 (29 November 2026). Needed before release.
 **Required:** update the Housing Pathway Endpoints Contract for the single 18 to 24 care leaver route built on VA #82, which replaced the separate 18 to 20 and 21 to 24 layouts.
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
