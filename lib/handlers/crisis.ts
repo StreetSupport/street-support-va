@@ -442,30 +442,37 @@ function officeHours(availability?: string): string {
   return ', ' + m[1].replace('Mon-Fri', 'Monday to Friday,').replace(/(\d+(?:am|pm))-(\d+(?:am|pm))/, '$1 to $2').replace(/,\s*,/, ',');
 }
 
-const NDAH = `National Domestic Violence Helpline
+// The national lines, each with who it is for and when it is open, read from
+// each organisation's own site (25 November 2026, #93). Shared by the crisis
+// question's general exits and the Safety route's help-now screens, so they
+// show the same everywhere (Managing Director, 30 November 2026). The name is
+// the helpline's own (nationaldahelpline.org.uk, read 30 November 2026).
+export const NDAH = `National Domestic Abuse Helpline
 For women
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk`;
 
-const MANKIND = `ManKind Initiative
+export const MANKIND = `ManKind Initiative
 For men
 0808 800 1170 (Monday to Friday, 10am to 4pm, not bank holidays)
 https://mankind.org.uk`;
 
-const GALOP = `Galop
+export const GALOP = `Galop
 For LGBTQ+ people aged 18 and over
 0800 999 5428 (weekdays: see galop.org.uk for today's hours)
 https://galop.org.uk`;
 
-const RAPE_CRISIS = `Rape Crisis England & Wales
+export const RAPE_CRISIS = `Rape Crisis England & Wales
 For anyone aged 16 and over
 0808 500 2222 (free, confidential, 24/7)
 https://rapecrisis.org.uk`;
 
-const SURVIVORS_UK = `SurvivorsUK
-For men, boys and non-binary people
+// As corrected on the technical lead's review of #69 (26 November 2026).
+export const SURVIVORS_UK = `SurvivorsUK
+For men, boys, trans and non-binary people
 0808 801 0332 (Monday to Friday, 10am to 12pm)
-Webchat every day, 12pm to 8pm: https://survivorsuk.org`;
+Webchat every day, 12pm to 8pm: https://survivorsuk.org
+Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252`;
 
 const SHELTER_DV = `HOUSING ADVICE
 Shelter - Domestic Violence Advice

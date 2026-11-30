@@ -153,6 +153,9 @@ const SECTION_HEADERS: Record<string, string> = {
   'MIND INFOLINE': 'Mind Infoline',
   'DOMESTIC ABUSE SUPPORT': 'Domestic Abuse Support',
   'SEXUAL VIOLENCE SUPPORT': 'Sexual Violence Support',
+  // The shared national lines (crisis.ts), one card per line.
+  'NATIONAL DOMESTIC ABUSE LINES': 'National Domestic Abuse Lines',
+  'NATIONAL SEXUAL VIOLENCE LINES': 'National Sexual Violence Lines',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);

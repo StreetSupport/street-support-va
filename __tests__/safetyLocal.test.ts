@@ -68,7 +68,7 @@ function walk(inputs: string[], pool: ServicePool | null, p: Partial<SessionStat
 // slavery, 7 something else. Then 1 OK to carry on, 2 show me help now.
 const DA_NOW = ['1', '2'], SV_NOW = ['4', '2'], MS = ['5', '1'], OTHER = ['7', '2'];
 
-const NATIONAL_DA = 'National Domestic Violence Helpline';
+const NATIONAL_DA = 'National Domestic Abuse Helpline';
 const LOCAL_DA = 'LOCAL DOMESTIC ABUSE SUPPORT';
 const COVENTRY_CS = "Coventry Children's Services\n024 7678 8555 (out of hours: 024 7683 2222)\nhttps://www.coventry.gov.uk/childrens-services";
 

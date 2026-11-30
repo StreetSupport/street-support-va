@@ -87,7 +87,7 @@ describe('A second unclear answer shows help at once', () => {
     expect(body.e).toBeFalsy();
     expect(body.m!.startsWith("If you're in immediate danger, call 999.")).toBe(true);
     for (const n of ['0808 2000 247', '0808 800 1170', '0808 500 2222', '116 123', '0800 1111']) expect(body.m).toContain(n);
-    expect(body.m).toContain('National Domestic Violence Helpline\nFor women');
+    expect(body.m).toContain('National Domestic Abuse Helpline\nFor women');
     expect(body.m).toContain('ManKind Initiative\nFor men');
     expect(body.o).toEqual(['Carry on']);
     expect(s.unclearCount).toBe(0);
@@ -216,7 +216,7 @@ describe('General exits where gender is not given', () => {
     expect(r.text.startsWith("If you're in immediate danger, call 999.")).toBe(true);
     expect(r.text).toContain('LOCAL SEXUAL ASSAULT REFERRAL CENTRE');
     expect(r.text).toContain('For anyone aged 16 and over\n0808 500 2222');
-    expect(r.text).toContain('For men, boys and non-binary people\n0808 801 0332 (Monday to Friday, 10am to 12pm)');
+    expect(r.text).toContain('For men, boys, trans and non-binary people\n0808 801 0332 (Monday to Friday, 10am to 12pm)');
     expect(r.text).toContain('0800 999 5428');
   });
 
