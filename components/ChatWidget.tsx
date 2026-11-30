@@ -175,6 +175,21 @@ interface ParsedContent {
   isServiceResponse: boolean;
 }
 
+// The lines that close a set of contacts: how to leave quickly, an exit's
+// sign-off and its closing 999 line. They are said to the person, not part of
+// the last card, so they go below the cards.
+const CLOSING_LINE = [
+  /^need to leave quickly\?/i,
+  /^if (you're|you are|they're|they are) in immediate danger, call 999\.?$/i,
+  /^you don't have to work this out on your own\.?$/i,
+  /^you'll know your next steps from here\.?$/i,
+  /^if you need help with anything else/i,
+];
+
+// A web address written without https:// (as in safeguarding-endpoints.json),
+// such as valleyhouse.org.uk: the card's link, not its description.
+const BARE_WEB_ADDRESS = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(org\.uk|co\.uk|gov\.uk|nhs\.uk|ac\.uk|uk|org|com|net)(\/\S*)?$/i;
+
 function parseServiceContent(text: string): ParsedContent {
   const isServiceResponse =
     text.includes('found some services') ||
@@ -193,6 +208,8 @@ function parseServiceContent(text: string): ParsedContent {
   let outro = '';
   let reachedFirstSection = false;
   let collectingOutro = false;
+  // Closing lines after the contacts; a new section header ends them.
+  let closing = false;
   
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -221,6 +238,7 @@ function parseServiceContent(text: string): ParsedContent {
       currentCategory = trimmed;
       currentService = null;
       reachedFirstSection = true;
+      closing = false;
       
       // Special handling for "IF YOU NEED MORE HELP" - create Shelter Helpline card immediately
       if (trimmed === 'IF YOU NEED MORE HELP') {
@@ -246,6 +264,18 @@ function parseServiceContent(text: string): ParsedContent {
       outro += line + '\n';
       continue;
     }
+
+    if (!closing && CLOSING_LINE.some(re => re.test(trimmed))) {
+      if (currentService?.name) services.push(currentService as ServiceCard);
+      currentService = null;
+      closing = true;
+    }
+    if (closing) {
+      outro += line + '\n';
+      continue;
+    }
+
+    const bareWebsite = BARE_WEB_ADDRESS.test(trimmed) ? 'https://' + trimmed : null;
     
     // For "IF YOU NEED MORE HELP" section - all content goes to description
     if (currentCategory === 'IF YOU NEED MORE HELP' && currentService) {
@@ -342,6 +372,8 @@ function parseServiceContent(text: string): ParsedContent {
       };
     } else if (trimmed.startsWith('http')) {
       currentService.website = trimmed;
+    } else if (bareWebsite && !currentService.website) {
+      currentService.website = bareWebsite;
     } else if (/^0\d/.test(trimmed) || trimmed.includes('(free')) {
       currentService.phone = trimmed;
     } else if (looksLikeOrgName && currentService.phone) {
@@ -943,7 +975,8 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
           ))}
           
           {parsed.outro && (
-            <p className="text-sm leading-relaxed mt-4 pt-3" style={{ color: '#555555', borderTop: `1px solid ${SSN_COLORS.grayBorder}` }}>
+            // One line each: how to leave quickly, a sign-off, the closing 999 line.
+            <p className="text-sm leading-relaxed mt-4 pt-3 whitespace-pre-line" style={{ color: '#555555', borderTop: `1px solid ${SSN_COLORS.grayBorder}` }}>
               {parsed.outro}
             </p>
           )}
