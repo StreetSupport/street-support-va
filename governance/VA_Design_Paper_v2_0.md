@@ -646,12 +646,14 @@ These routes sit outside the matcher. Their prescribed exits are fixed in code, 
 
 **Domestic abuse.** After the exit, the person is asked their gender, then whether they have dependent children (D.6). Read from `feat/children-restore-2026-11-26` (local commit 74fbaa2, not yet pushed or merged; `staging` has none of these restorations). Each exit gives:
 
-- the national line for their gender, or all three national lines where gender is declined or not recognised;
-- Shelter's domestic abuse advice;
+- 999: first on every exit, and the closing 999 line on the exits for a given gender stays last.
+- local domestic abuse services, where known, each with who it is for and when it is open;
+- the national line for their gender, or all three national lines where gender is declined or not recognised, each with who it is for and when it is open;
 - the council's Housing Options team, on every exit, as all twelve of the original's exits had (restored, Managing Director, 26 November 2026);
 - the council's Children's Services, where there are children (restored, same decision);
-- local domestic abuse services, where known;
-- 999.
+- Shelter's domestic abuse advice.
+
+They come in that order on every domestic abuse screen, the Safety route's "show me help now" included; there, the forced marriage or FGM line follows the national lines, Housing Options is shown too, and the route's local section and how to leave quickly come last (Managing Director, 30 November 2026; VA #105).
 
 The council contacts sit with the other contacts, before any sign-off line and the closing 999 line.
 
