@@ -1,0 +1,200 @@
+// Places to start: the read from the platform, and the pool for one request.
+//
+// Mirrors the website's /api/places-to-start (camlambert2000/streetsupport-
+// platform-web, feat/place-to-start-pages-2026-11-20, read 30 November 2026):
+// - PlacesToStart with Publish exactly "show at the switch", where at least
+//   one address is within the radius ($geoWithin with $centerSphere, which
+//   needs no index);
+// - the organisation from ServiceProviders by Key, published organisations
+//   only.
+// The card's heading is Title and the text underneath is Text; everything
+// under Internal is never read (technical lead, 26 November 2026). There is
+// no telephone on the collection, so the card links to the place to start's
+// own page instead.
+//
+// Radius: 5 km, the same as services, and never widened (Managing Director,
+// 13 and 30 November 2026). Same database, connection and read-only user as
+// the services read (platformServices.ts). Where the read fails, times out or
+// finds nothing, no place to start is offered and the honest line is shown.
+
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { DB_NAME, getClient } from './platformServices';
+import { DEFAULT_RADIUS_KM, FailureMemory, TtlCache, cacheKey, withTimeout } from './platformMapping';
+import { placeToStartShown } from './v4Categories';
+
+export const PLACE_TO_START_RADIUS_KM = DEFAULT_RADIUS_KM;
+export const EARTH_RADIUS_KM = 6371;
+// Where each place to start has its own page on the website.
+export const PLACE_TO_START_PAGE = 'https://streetsupport.net/find-help/place-to-start/';
+
+export interface PlaceToStart {
+  id: string;
+  title: string;
+  text: string | null;
+  orgName: string;
+  // Who it is only for, where it is restricted ("For women only").
+  restriction: string | null;
+  address: string;
+  distanceKm: number;
+}
+
+export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status: 'unavailable' };
+
+// Who a place to start is only for, keyed by PlacesToStart.ListingId. Copied
+// from the website (src/data/placeToStartRestrictions.ts, same branch), so the
+// assistant and the website say the same thing. Temporary until the rebuild
+// writes a restriction field onto PlacesToStart.
+export const PLACE_TO_START_RESTRICTIONS: Record<string, string> = {
+  'royal-british-legion#PTS-LD-royal-british-legion-04': 'For veterans',
+  'royal-british-legion#PTS-LD-royal-british-legion-05': 'For veterans',
+  'royal-british-legion#PTS-LD-royal-british-legion-06': 'For veterans',
+  'aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04': 'For women only',
+  'fwt-a-centre-for-women#PTS-organisation': 'For women only',
+  'the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03': 'For women only',
+  'walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04': 'For women only',
+  'family-hub-network-dudley#O1': 'For parents and families',
+  'home-start-birmingham#L1': 'For families with at least one child under 5',
+  'bardsley-youth-project#PTS-LD-bardsley-youth-project-02': 'For young people aged 16 to 25',
+};
+
+export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+interface RawAddress {
+  StreetLine1?: string;
+  StreetLine2?: string;
+  StreetLine3?: string;
+  StreetLine4?: string;
+  City?: string;
+  Postcode?: string;
+  Location?: { coordinates?: number[] };
+}
+
+export interface RawPlaceToStart {
+  _id: unknown;
+  OrganisationKey?: string;
+  ListingId?: string;
+  Title?: string;
+  Text?: string;
+  Publish?: string;
+  Addresses?: RawAddress[];
+}
+
+function addressLine(a: RawAddress): string {
+  const street = [a.StreetLine1, a.StreetLine2, a.StreetLine3, a.StreetLine4]
+    .filter((l): l is string => typeof l === 'string' && l.trim() !== '')
+    .map(l => l.trim());
+  const end = [a.City, a.Postcode].filter((l): l is string => typeof l === 'string' && l.trim() !== '').join(' ');
+  return [...street, end].filter(Boolean).join(', ');
+}
+
+/**
+ * Turn the documents and their organisations into places, nearest first.
+ * Pure, so it is tested without a database. Shown only where Publish is
+ * "show at the switch", the organisation is published and an address is
+ * within the radius.
+ */
+export function mapPlaces(
+  docs: RawPlaceToStart[],
+  orgNames: Map<string, string>,
+  latitude: number,
+  longitude: number,
+  radiusKm: number = PLACE_TO_START_RADIUS_KM,
+): PlaceToStart[] {
+  const places: PlaceToStart[] = [];
+  for (const doc of docs) {
+    // Checked again here, so the rule holds whatever the query returns.
+    if (!placeToStartShown(doc)) continue;
+    const orgName = orgNames.get(doc.OrganisationKey ?? '');
+    if (!orgName) continue;
+    const near = (doc.Addresses ?? [])
+      .map(a => {
+        const c = a.Location?.coordinates;
+        const km = Array.isArray(c) && c.length === 2 && typeof c[0] === 'number' && typeof c[1] === 'number'
+          ? distanceKm(latitude, longitude, c[1], c[0])
+          : Infinity;
+        return { a, km };
+      })
+      .filter(x => x.km <= radiusKm)
+      .sort((x, y) => x.km - y.km);
+    if (near.length === 0) continue;
+    places.push({
+      id: String(doc._id),
+      title: (doc.Title ?? '').trim() || orgName,
+      text: doc.Text && doc.Text.trim() ? doc.Text.trim() : null,
+      orgName,
+      restriction: PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null,
+      address: addressLine(near[0].a),
+      distanceKm: near[0].km,
+    });
+  }
+  return places.sort((a, b) => a.distanceKm - b.distanceKm);
+}
+
+const cache = new TtlCache<PlacesPool>();
+const failures = new FailureMemory();
+
+export async function loadPlacesToStartNear(
+  latitude: number,
+  longitude: number,
+  radiusKm: number = PLACE_TO_START_RADIUS_KM,
+): Promise<PlacesPool> {
+  const key = cacheKey(latitude, longitude, radiusKm);
+  const cached = cache.get(key);
+  if (cached) return cached;
+  if (failures.recentlyFailed()) return { status: 'unavailable' };
+  try {
+    const pool = await withTimeout(readNear(latitude, longitude, radiusKm));
+    failures.clear();
+    cache.set(key, pool);
+    return pool;
+  } catch (err) {
+    failures.recordFailure();
+    // Categorical only: no coordinates, no connection details.
+    console.error('[VA] Places to start read failed:', err instanceof Error ? err.name : 'unknown');
+    return { status: 'unavailable' };
+  }
+}
+
+async function readNear(latitude: number, longitude: number, radiusKm: number): Promise<PlacesPool> {
+  const client = await getClient();
+  const db = client.db(DB_NAME);
+  const docs = (await db
+    .collection('PlacesToStart')
+    .find(
+      {
+        Publish: 'show at the switch',
+        'Addresses.Location': { $geoWithin: { $centerSphere: [[longitude, latitude], radiusKm / EARTH_RADIUS_KM] } },
+      },
+      { projection: { _id: 1, OrganisationKey: 1, ListingId: 1, Title: 1, Text: 1, Publish: 1, Addresses: 1 } },
+    )
+    .toArray()) as RawPlaceToStart[];
+  const keys = Array.from(new Set(docs.map(d => d.OrganisationKey).filter((k): k is string => !!k)));
+  const providers = keys.length
+    ? await db
+        .collection('ServiceProviders')
+        .find({ Key: { $in: keys }, IsPublished: true }, { projection: { _id: 0, Key: 1, Name: 1 } })
+        .toArray()
+    : [];
+  const orgNames = new Map<string, string>();
+  for (const p of providers) orgNames.set(String(p.Key), String(p.Name ?? '').trim());
+  return { status: 'ready', places: mapPlaces(docs, orgNames, latitude, longitude, radiusKm) };
+}
+
+// The pool for one request, kept apart from the services pool so a turn that
+// reads only places to start never reads services, and the other way round.
+const storage = new AsyncLocalStorage<PlacesPool | null>();
+
+export function runWithPlacesPool<T>(pool: PlacesPool | null, fn: () => T): T {
+  return storage.run(pool, fn);
+}
+
+export function getPlacesPool(): PlacesPool | null {
+  return storage.getStore() ?? null;
+}

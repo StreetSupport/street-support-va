@@ -21,13 +21,21 @@ import { getPhrase } from '@/lib/phrasebank';
 import { generalSafetyExit, isSafetyGate, parseSafetyChoice } from '@/lib/handlers/safety';
 import { isLiveReadEnabled, runWithServicePool, type ServicePool } from '@/lib/data/servicePool';
 import { loadServicesNear } from '@/lib/data/platformServices';
-import { poolForTurn } from '@/lib/data/liveReadGates';
+import { placesPoolForTurn, poolForTurn } from '@/lib/data/liveReadGates';
+import { loadPlacesToStartNear, runWithPlacesPool, type PlacesPool } from '@/lib/data/placesToStart';
 
 // Which turns read live, and why, is in lib/data/liveReadGates.ts. `input` is
 // what the state machine is given for this turn.
 async function servicePoolFor(session: SessionState, input: string): Promise<ServicePool | null> {
   if (!isLiveReadEnabled()) return null;
   return poolForTurn(session, input, loadServicesNear);
+}
+
+// Places to start, on the one turn that offers them (liveReadGates.ts). Behind
+// the same switch as the services read.
+async function placesPoolFor(session: SessionState, input: string): Promise<PlacesPool | null> {
+  if (!isLiveReadEnabled()) return null;
+  return placesPoolForTurn(session, input, loadPlacesToStartNear);
 }
 
 // Encode/decode state as base64 for reliable transport
@@ -275,8 +283,8 @@ export async function POST(request: NextRequest) {
     
     // Process the input through state machine
     const input = isRawGate ? message : String(parsed);
-    const pool = await servicePoolFor(session, input);
-    const result = runWithServicePool(pool, () => processInput(session, input));
+    const [pool, places] = await Promise.all([servicePoolFor(session, input), placesPoolFor(session, input)]);
+    const result = runWithPlacesPool(places, () => runWithServicePool(pool, () => processInput(session, input)));
     session = { ...session, ...result.stateUpdates };
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
