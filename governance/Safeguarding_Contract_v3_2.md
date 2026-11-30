@@ -109,7 +109,7 @@ The following routes are prescribed, not inferred. They bypass the service match
 | Immediate danger (option 1)          | 999 signposting                 | Emergency services, full stop                         |
 | Self-harm indication (option 3)      | Samaritans pathway              | 116 123, warm handoff, continued support offered      |
 | Fire/flood displacement (option 6)   | Priority need pathway           | Local council, Shelter                                |
-| Fleeing domestic abuse (option 4)    | DV-specific exit                | Gender-appropriate resources where gender is given; a general exit where it is not (below). National Domestic Abuse Helpline. Local Housing Options on every exit reached through the children question, and Children's Services where the person has children (Managing Director, 26 November 2026; VA #105) |
+| Fleeing domestic abuse (option 4)    | DV-specific exit                | Gender-appropriate resources where gender is given; a general exit where it is not (below). National Domestic Abuse Helpline. Local Housing Options on every exit reached through the children question, and Children's Services where the person has children. Everyone on the domestic abuse route is asked about children (Managing Director, 26 and 30 November 2026; VA #105) |
 | Under-16 disclosure (option 2)       | Children&#x2019;s Services exit | Childline 0800 1111, local Children&#x2019;s Services |
 | Sexual assault disclosure (option 5) | SARC pathway                    | Relevant support services; a general exit where gender is not given (below) |
 
