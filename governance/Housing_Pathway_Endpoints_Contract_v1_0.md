@@ -224,7 +224,7 @@ A young person already involved with social services is pointed back to them fir
 
 **Care Leavers: 16 to 24**
 
-*Alignment to the build on `feat/care-leavers-safety-local-2026-11-20`, head `f5e2647` (Pathway Review 5.2; VA #46, carried).*
+*Alignment to the build on `staging`, `3500a80`, where #82 merged on 30 November 2026 (Pathway Review 5.2; VA #46, carried).*
 
 Trigger: on the full route, the age question has four bands (Under 16, 16-17, 18-24, 25+), and everyone aged 16 to 24 is asked "Have you ever been in care?" (VA #46, 6 November 2026). One line explains: "Being in care means living in foster care, a children's home, or a placement the council arranged." It replaces the earlier "are you currently looked after" and "social services" questions.
 
@@ -259,27 +259,30 @@ Routing (LA is where they are now; x is the council named at the second question
 | **Age** | **Answer** | **Shown first, before E5 to E7** |
 |---|---|---|
 | 16 and 17 | In care now, x one of the seven | E1, E4[x] with out of hours |
-| 16 and 17 | Left care, x one of the seven | E1, E2[x], then E4[LA] with out of hours (Managing Director, 20 November 2026; for James's safeguarding review on #82) |
-| 16 and 17 | In care now or left care, council somewhere else, not sure or not stated | E1, E3, E4[LA] |
+| 16 and 17 | Left care, x one of the seven | E1, E2[x], then E4[LA] with out of hours (Managing Director, 20 November 2026; reviewed by James on 29 November and merged to staging with #82, 30 November 2026) |
+| 16 and 17 | In care now, council somewhere else, not sure or not stated | E1, E4[LA]. Not E3: it is for someone who has left care (technical lead's review of #82, 29 November 2026) |
+| 16 and 17 | Left care, council somewhere else, not sure or not stated | E1, E3, E4[LA] |
 | 16 and 17 | No, but I have a social worker / No | The 16 and 17 year old pathways above |
 | 16 and 17 | Not sure | The 16 and 17 year old pathways above, with "If you're not sure whether you have been in care, Children's Services can check this with you." |
 | 16 and 17 | Prefer not to say | The 16 and 17 year old pathways above |
 | 18 to 24 | Yes, x one of the seven | E1 line, E2[x] |
 | 18 to 24 | Yes, somewhere else | E1 line, E3. No local leaving care team; local Housing Options instead. Decided by the Managing Director, 20 November 2026. |
 | 18 to 24 | Yes, council not stated | E1 line, E3 |
-| 18 to 24 | Yes, not sure which council | E2[LA] with "The leaving care team where you are now can help you find who is responsible." and the caveat "If <Council> looked after you, this team can support you. If it was a different council, they may be able to help you work out which one, or give you some support in the meantime." Decided by the Managing Director, 20 November 2026. The caveat lines are in #82 (a93f7d3) |
-| 18 to 24 | Not sure if in care | E2[LA] with "If you're not sure whether you have been in care, the leaving care team where you are now can check for you." and the caveat "If you're not sure whether you were in care, this team may be able to check whether <Council> looked after you. If it was a different council, that council's leaving care team can help." Decided by the Managing Director, 20 November 2026. The caveat lines are in #82 (a93f7d3) |
+| 18 to 24 | Yes, not sure which council | E2[LA]. Where the team and the council name are held, the caveat "If <Council> looked after you, this team can support you. If it was a different council, they may be able to help you work out which one, or give you some support in the meantime." sits under it in place of the line. Where no team is held, the line "The leaving care team where you are now can help you find who is responsible." shows: with the team where the team is held but the council's name is not, and with the fallback below where no team is held. Decided by the Managing Director, 20 November 2026. The caveat lines are in #82 (a93f7d3) |
+| 18 to 24 | Not sure if in care | E2[LA]. Where the team and the council name are held, the caveat "If you're not sure whether you were in care, this team may be able to check whether <Council> looked after you. If it was a different council, that council's leaving care team can help." sits under it in place of the line. Where no team is held, the line "If you're not sure whether you have been in care, the leaving care team where you are now can check for you." shows: with the team where the team is held but the council's name is not, and with the fallback below where no team is held. Decided by the Managing Director, 20 November 2026. The caveat lines are in #82 (a93f7d3) |
 | 18 to 24 | No / Prefer not to say | Standard housing pathway endpoints |
 
 Where E2[LA] has no entry, the line is followed by "Ask [council] council for the leaving care team." and the find-your-council link.
 
-Wording: E2 and E3 carry "Leaving care teams support young people who have been in care. Help with housing is part of what they do. They will look at your situation with you." At 18 to 24 they add one line: "Support from a leaving care team can continue until your 25th birthday." There is one wording for 18 to 24, with no split at 21. The wording states what services do. It never says what a person may be entitled to or what any organisation has to do. Supporter wording uses "they" and "their".
+Where E4 has no entry, the screen says "Contact your local council and ask for Children's Services", with the find-your-council link, so a 16 or 17 year old is never left without it and no unverified number is shown (Managing Director, 26 November 2026; VA backlog C1c; built on #82).
 
-**Open, and with whom**
+Wording: E2 for the council that looked after them (or its E3 fallback), and E3 at 18 to 24, carry "Leaving care teams support young people who have been in care. Help with housing is part of what they do. They will look at your situation with you." At 18 to 24 they add one line: "Support from a leaving care team can continue until your 25th birthday." There is one wording for 18 to 24, with no split at 21. The wording states what services do. It never says what a person may be entitled to or what any organisation has to do. Supporter wording uses "they" and "their".
 
-- 18 to 24, looked after somewhere else: whether to show the local leaving care team as optional extra support. Open, for the Managing Director. The reasoning is recorded in "Care leavers living in a different area".
-- 16 and 17, left care, council named: Children's Services where they are now, after the leaving care team. For James's safeguarding review on #82.
-- 16 and 17, left care, council named, living outside the seven councils: no Children's Services is shown, because none is held for where they are now. A gap found in review (VA backlog C1c).
+**Settled since the build**
+
+- 18 to 24, looked after somewhere else: the local leaving care team is not shown as optional extra support. The duty stays with the council that looked after them, and showing the local team risks the person being passed between councils (Managing Director, 26 November 2026; VA backlog C1b closed). The reasoning is recorded in "Care leavers living in a different area".
+- 16 and 17, left care, council named: Children's Services where they are now, after the leaving care team. Reviewed by James on 29 November and merged to staging with #82 (30 November 2026).
+- 16 and 17, left care, council named, living outside the seven councils: where no Children's Services number is held, the screen gives the find-your-council route (above). Was a gap found in review (VA backlog C1c); built on #82 (Managing Director, 26 November 2026).
 
 **Basis** (background, not VA wording): Homelessness Code of Guidance for Local Authorities, Chapter 22. Para 22.3: a Personal Adviser supports a care leaver until their 25th birthday, and they can decline one after 21. Para 22.34: from 30 September 2026, care leavers under 25 cannot be found intentionally homeless. https://www.gov.uk/guidance/homelessness-code-of-guidance-for-local-authorities/chapter-22-young-people-including-those-with-care-experience (page last updated 15 October 2026; read 20 November 2026). For Children's Services for 16 and 17 year olds who have left care: the statutory guidance on 16 and 17 year olds, paras 3.4, 3.51 and 4.5, as cited in the build.
 
@@ -515,7 +518,7 @@ Operational changes within existing rules (no governance review required):
 | 1.2         | November 2026 | New pathway for someone about to lose their home; rough sleeping and sofa surfing triggers set by the housing situation question, StreetLink for sleeping rough or nowhere tonight only; leaving prison or hospital as its own trigger, matching the VA (PR #40) | SSN        |
 | 1.3         | November 2026 | Modern slavery and trafficking through the Safety route, open to everyone, replacing passive signposting (MD, 2 November 2026); domestic abuse layer where gender is not given (MD, 11 November 2026); Galop corrected to 0800 999 5428, checked at source; Modern Slavery & Exploitation Helpline and the Salvation Army referral helpline added, checked at source 11 November 2026 | SSN        |
 | 1.4         | November 2026 | Leaving prison and leaving hospital as separate pathways, surfacing local specialist services, with the referral route named for services that take referrals only; a veterans pathway with Op FORTITUDE as the national route, added to the hardcoded national organisations (MD, 20 November 2026); Op FORTITUDE's addition for trustees' explicit approval by email | Street Support Network |
-| 1.5         | November 2026 | Proposed. Care leavers: the 18–20 and 21–24 pathways become one pathway for 16 to 24, with one 18 to 24 band (Code of Guidance Chapter 22), the care and council questions, endpoints E1 to E7 and the routing as built (Pathway Review 5.2; VA #46 carried; seven leaving care contacts confirmed); decisions and open points recorded; the legal-position lines and "may be entitled" framing retired; the pending legislation paragraph replaced. Alignment to the build on `feat/care-leavers-safety-local-2026-11-20` (`f5e2647`) | Street Support Network |
+| 1.5         | November 2026 | Proposed. Care leavers: the 18–20 and 21–24 pathways become one pathway for 16 to 24, with one 18 to 24 band (Code of Guidance Chapter 22), the care and council questions, endpoints E1 to E7 and the routing as built (Pathway Review 5.2; VA #46 carried; seven leaving care contacts confirmed); decisions and open points recorded; the legal-position lines and "may be entitled" framing retired; the pending legislation paragraph replaced. Alignment to the build, now on `staging` (`3500a80`). Updated 30 November 2026 for the decisions of 26 November (C1b closed, C1c built) and #82 merged to staging (VA backlog item 101) | Street Support Network |
 
 **Status: For trustee approval of one addition; pathways for information**
 
