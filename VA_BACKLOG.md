@@ -557,6 +557,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 ### 97. Crisis question: strict reading and general exits, with the children restoration
 **Status:** VA #93 built, for James; on 26 November moved onto #95 (`f2c7b72`), the build line merged in and its clashes resolved, so it merges cleanly after #95. The children restoration (D.1, D.6) is on its own branch, `feat/children-restore-2026-11-26` (`332aa57`), with #93's new head merged in and no pull request. It asks everyone on the domestic abuse route about children, so #93's shortcut for women is not taken there.
 **Open:** James's review. **Update, 30 November 2026:** the restoration now has its pull request, #105 (into #104, which sits on #93), with #93's latest work and #104 merged in. It asks everyone on the domestic abuse route about children. Decided, 30 November 2026 (Managing Director): everyone is asked, because a Yes now adds Children's Services, so the reason for #93's skip for women and "Prefer not to say" (their exits were the same with or without children) no longer holds. #93's skip is superseded; #105 carries the change, so #93 and #105 merge together.
+**Update, 30 November 2026 (evening):** one order on every domestic abuse screen (Managing Director, 30 November 2026): 999 first on every one; local domestic abuse services, each with who it is for and when it is open; the national lines; on the Safety route, the forced marriage or FGM line; Housing Options; Children's Services where there are children; Shelter; the route's local section; how to leave quickly; and the gendered exits' closing 999 line last. "Show me help now" gains Housing Options. In #105 (`064e0e5`), with Safeguarding Contract 3.4 (#97, `5168d37`) and the design paper (#103, `0396d3e`) aligned. Widget display fixes in #105 (`214dd7f`): closing lines below the cards, and web addresses without https:// as the card's link.
 
 ### 98. Confirming what AI reads
 **Status:** Decided, not built (Managing Director, 27 November 2026; design paper A.4, item 9).
@@ -1484,3 +1485,23 @@ When enriched eligibility data is in use, confidence levels must influence langu
 1. James's approval of #69, then its merge; #73 then points at staging.
 2. James's approval of #73.
 3. Ending the in-person route on something concrete, after the trial.
+
+## Session 30 November 2026
+
+**What changed**
+- Safety route, worked as a to-do list. H13 "Help with staying safe" link built (#100, into #95). Disclosure check stack retargeted to staging. Quick exits aligned between the VA and the website, with the VA's open and close signal (#101; website fork #1). National lines shared between the Safety route and the crisis question's general exits, under the helpline's own name (#93). Items 88 and 92 built (#104). Children restoration given its pull request (#105).
+- Safeguarding Contract 3.4 (#97), Housing Pathway Endpoints 1.5 (#99) and the code comments (#98) aligned and independently reviewed. Register rows on pipeline #263 updated.
+- One order on every domestic abuse screen, and two widget display fixes, on #105 (item 97).
+
+**Decided (Managing Director, 30 November 2026).** Option A for item 100 (the contract describes what the exits do). Everyone on the domestic abuse route is asked about children; #93's skip is superseded. One order on every domestic abuse screen, 999 first on every one, with the gendered exits' closing 999 line kept last. Housing Options on "show me help now".
+
+**Committed and where.** VA: #105 `214dd7f`; #97 `5168d37`; #103 `0396d3e` (another session's alignment PR, design paper); #104 `aa89b64`; #100 `40264a7`; #101 `55c2d5a`; #98 `951286f`; #99 `7129e48`; #93 `ea1c9f4`; this backlog `fd1e0fc` and this entry. Website fork #1 `6548f49`. Pipeline: progress record #192 `3576d9e`; register #263 `00cdafe`. Nothing uncommitted. None of it is on staging or main.
+
+**Not yet done.**
+- The sexual violence exits have not had the order work the domestic abuse exits had.
+- #57's VoiceOver check on a device, as answered on James's thread.
+
+**Next session picks up first**
+1. James's review and merge of the Safety batch: #95, #93, #100, #104, #105, #57. #57 and #105 both change `ChatWidget.tsx`; they merge without conflict.
+2. Switch the Safety route on and test it on staging before 7 December: the four domestic abuse screens in the one order, helpline cards, the cap of five shared by sex work and sexual violence results, the VA open and close signal, and the link's position on a phone.
+3. James's placement of the assistant on the website (fork #1).
