@@ -1,4 +1,4 @@
-> **Version 3.3, for trustee ratification, 11 November 2026.** This is the full text the trustees are asked to ratify. The pull request shows each change against v3.2. It is built from the Markdown copy of v3.2 (VA `staging`, `6851f79`), itself converted on 2 October 2026 from `Safeguarding_Contract_v3_2.docx`. Changes from v3.2 are listed under "Version history" at the end.
+> **Version 3.4, November 2026.** Version 3.3 went to trustees on 11 November 2026. Version 3.4 records the local section on the Safety from harm results screen (Managing Director, 30 November 2026). The pull request for 3.3 showed each change against v3.2; the pull request for 3.4 shows its change against 3.3. It is built from the Markdown copy of v3.2 (VA `staging`, `6851f79`), itself converted on 2 October 2026 from `Safeguarding_Contract_v3_2.docx`. Changes from v3.2 are listed under "Version history" at the end.
 
 # Safeguarding: Contract
 
@@ -6,7 +6,7 @@ Document type: Governance Contract
 
 Status: For trustee ratification
 
-Version: 3.3 │ Last updated: November 2026
+Version: 3.4 │ Last updated: November 2026
 
 ## Purpose
 
@@ -64,7 +64,7 @@ This contract does not cover:
 
 • Data enrichment (governed by Data Enrichment Contract)
 
-Safeguarding exits bypass these other systems entirely.
+Safeguarding exits bypass these other systems entirely, except the local section of the Safety from harm results screen (below).
 
 ## Global Safeguarding Invariants
 
@@ -102,7 +102,7 @@ Safeguarding exits must not feel like rejection or shutdown. Users must feel abl
 
 ## Hard-Coded Safeguarding Routes
 
-The following routes are prescribed, not inferred. They bypass the service matcher and AI entirely.
+The following routes are prescribed, not inferred. They bypass the service matcher and AI entirely, except the local section of the Safety from harm results screen (below).
 
 | **Trigger**                          | **Route**                       | **Key Content**                                       |
 |--------------------------------------|---------------------------------|-------------------------------------------------------|
@@ -125,7 +125,7 @@ The Safety from harm route is a hard-coded route outside the crisis gate. It is 
 |---|---|---|
 | The person chooses Safety from harm, or describes being unsafe where they live, including being made to work or controlled | Safety pathway, with a question about the type of harm | The Modern Slavery & Exploitation Helpline; the Salvation Army's modern slavery referral helpline; 999 where there is immediate danger; the matching crisis gate exit where the person is not OK to carry on |
 
-The route bypasses the service matcher and AI, like the other hard-coded routes. It adds no option to the crisis gate. Situations are described in plain words without naming the harm; there is a quick exit; help is shown first; nothing stored identifies the person; there is no reporting option. The mid-conversation age check runs on this route as on every other: an explicit under-16 disclosure goes to the under-16 exit (Mid-Conversation Age Detection Design Note v1.3), and a test confirms it. The person chooses one type of harm (Managing Director, 12 November 2026).
+The route's contacts are prescribed, as on the other hard-coded routes, and AI does not choose them. The route's questions are read without AI: only a button, a single option number or an option's exact words count, with no keyword matching; anything else is asked once more, and after that every line on the route is shown, 999 first (`app/api/chat/route.ts`; `parseSafetyChoice` in `lib/handlers/safety.ts`). They always come first and never change. Below them, the results screen adds a local section: for 16 and 17 year olds, the local Children's Services contact from the endpoints data, where one is held for their council; for everyone, matched local Safety from harm listings, read live from the platform with the same cap and fixed-file fallback as housing. Where the read fails, times out, finds nothing or does not run, no listings are shown; the fixed file holds none. The immediate danger and under-16 exits never start the read. The crisis gate's domestic abuse and sexual violence flows, when reached from this route, end on the same results screen (Managing Director, 30 November 2026; `lib/handlers/safetyLocal.ts`). It adds no option to the crisis gate. Situations are described in plain words without naming the harm; there is a quick exit; help is shown first; nothing stored identifies the person; there is no reporting option. The mid-conversation age check runs on this route as on every other: an explicit under-16 disclosure goes to the under-16 exit (Mid-Conversation Age Detection Design Note v1.3), and a test confirms it. The person chooses one type of harm (Managing Director, 12 November 2026).
 
 ## Crisis Gate Requirement
 
@@ -398,6 +398,7 @@ Trustee-accessible summary: “Trustee Accessible Safeguarding Boundary Summary�
 |---|---|---|
 | 3.2 | April 2026 | Mid-conversation age detection recorded |
 | 3.3 | November 2026 | Safety from harm route added, open to everyone, outside the crisis gate (Managing Director, 2 November 2026). General exit where gender is not given, in the domestic abuse and sexual assault routes (Managing Director, 11 November 2026). Safety route contacts added to the governed data. Mid-conversation age check confirmed on the Safety route. |
+| 3.4 | November 2026 | The Safety from harm results screen: the prescribed contacts first and unchanged, then a local section of matched local listings and, for 16 and 17 year olds, local Children's Services; no listings are shown when the live read fails, times out, finds nothing or does not run (Managing Director, 30 November 2026; VA backlog item 100). |
 
 ## Status
 
