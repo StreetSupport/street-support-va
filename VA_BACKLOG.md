@@ -556,7 +556,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 
 ### 97. Crisis question: strict reading and general exits, with the children restoration
 **Status:** VA #93 built, for James; on 26 November moved onto #95 (`f2c7b72`), the build line merged in and its clashes resolved, so it merges cleanly after #95. The children restoration (D.1, D.6) is on its own branch, `feat/children-restore-2026-11-26` (`332aa57`), with #93's new head merged in and no pull request. It asks everyone on the domestic abuse route about children, so #93's shortcut for women is not taken there.
-**Open:** James's review. **Update, 30 November 2026:** the restoration now has its pull request, #105 (into #104, which sits on #93), with #93's latest work and #104 merged in. It asks everyone on the domestic abuse route about children, where #93 lets women and "Prefer not to say" go straight to their exit: flagged in #105 for James.
+**Open:** James's review. **Update, 30 November 2026:** the restoration now has its pull request, #105 (into #104, which sits on #93), with #93's latest work and #104 merged in. It asks everyone on the domestic abuse route about children. Decided, 30 November 2026 (Managing Director): everyone is asked, because a Yes now adds Children's Services, so the reason for #93's skip for women and "Prefer not to say" (their exits were the same with or without children) no longer holds. #93's skip is superseded; #105 carries the change, so #93 and #105 merge together.
 
 ### 98. Confirming what AI reads
 **Status:** Decided, not built (Managing Director, 27 November 2026; design paper A.4, item 9).
