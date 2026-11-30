@@ -1,4 +1,4 @@
-> **Version 3.3, for trustee ratification, 11 November 2026.** This is the full text the trustees are asked to ratify. The pull request shows each change against v3.2. It is built from the Markdown copy of v3.2 (VA `staging`, `6851f79`), itself converted on 2 October 2026 from `Safeguarding_Contract_v3_2.docx`. Changes from v3.2 are listed under "Version history" at the end.
+> **Version 3.4, November 2026.** Version 3.3 went to trustees on 11 November 2026. Version 3.4 records the local section on the Safety from harm results screen, the visible way into the route, the national lines and local contacts on its results, and one order for the contacts on every domestic abuse screen (Managing Director, 30 November 2026). The pull request for 3.3 showed each change against v3.2; the pull request for 3.4 shows its change against 3.3. It is built from the Markdown copy of v3.2 (VA `staging`, `6851f79`), itself converted on 2 October 2026 from `Safeguarding_Contract_v3_2.docx`. Changes from v3.2 are listed under "Version history" at the end.
 
 # Safeguarding: Contract
 
@@ -6,7 +6,7 @@ Document type: Governance Contract
 
 Status: For trustee ratification
 
-Version: 3.3 │ Last updated: November 2026
+Version: 3.4 │ Last updated: November 2026
 
 ## Purpose
 
@@ -64,7 +64,7 @@ This contract does not cover:
 
 • Data enrichment (governed by Data Enrichment Contract)
 
-Safeguarding exits bypass these other systems entirely.
+Safeguarding exits bypass these other systems entirely, except the local section of the Safety from harm results screen (below).
 
 ## Global Safeguarding Invariants
 
@@ -102,14 +102,14 @@ Safeguarding exits must not feel like rejection or shutdown. Users must feel abl
 
 ## Hard-Coded Safeguarding Routes
 
-The following routes are prescribed, not inferred. They bypass the service matcher and AI entirely.
+The following routes are prescribed, not inferred. They bypass the service matcher and AI entirely, except the local section of the Safety from harm results screen (below).
 
 | **Trigger**                          | **Route**                       | **Key Content**                                       |
 |--------------------------------------|---------------------------------|-------------------------------------------------------|
 | Immediate danger (option 1)          | 999 signposting                 | Emergency services, full stop                         |
 | Self-harm indication (option 3)      | Samaritans pathway              | 116 123, warm handoff, continued support offered      |
 | Fire/flood displacement (option 6)   | Priority need pathway           | Local council, Shelter                                |
-| Fleeing domestic abuse (option 4)    | DV-specific exit                | Gender-appropriate resources where gender is given; a general exit where it is not (below). National DV Helpline |
+| Fleeing domestic abuse (option 4)    | DV-specific exit                | Gender-appropriate resources where gender is given; a general exit where it is not (below). National Domestic Abuse Helpline. Local Housing Options on every exit reached through the children question, and Children's Services where the person has children. Everyone on the domestic abuse route is asked about children (Managing Director, 26 and 30 November 2026; VA #105) |
 | Under-16 disclosure (option 2)       | Children&#x2019;s Services exit | Childline 0800 1111, local Children&#x2019;s Services |
 | Sexual assault disclosure (option 5) | SARC pathway                    | Relevant support services; a general exit where gender is not given (below) |
 
@@ -117,15 +117,17 @@ The following routes are prescribed, not inferred. They bypass the service match
 
 **Where gender is not given.** Where the person does not give their gender, the VA assumes none (Invariant 3). It shows a general exit: 999 first, the local domestic abuse organisation, and each national line with a note of who it is for and when it is open. The person chooses. A non-binary or trans answer is an answer, and its existing exit is unchanged. LGBTQ+ contacts are otherwise shown where the person has said they are relevant. (Managing Director, 11 November 2026)
 
+**One order on every domestic abuse screen.** The general exit, the exits for a given gender and the Safety route's "show me help now" screen show their contacts in one order: the local domestic abuse services, each with who it is for and when it is open; the national lines; on the Safety route, the forced marriage or FGM line where chosen; the council's Housing Options; Children's Services where the person has children; Shelter's advice; then, on the Safety route, its local section; then how to leave quickly. 999 comes first on every one of them, and the closing 999 line on the exits for a given gender stays last. "Show me help now" gives Housing Options too. (Managing Director, 30 November 2026; VA #105)
+
 **The Safety from harm route**
 
-The Safety from harm route is a hard-coded route outside the crisis gate. It is reached from the main menu and from the housing safety question. It is open to everyone, whatever their immigration status or access to public funds. (Managing Director, 2 November 2026)
+The Safety from harm route is a hard-coded route outside the crisis gate. It is reached from the main menu, from the housing safety question, from the safety disclosure check (Safety Disclosure Check Note), and from a visible "Help with staying safe" link, shown while the route is on, after the first question, at the steps where the check runs, and not at the end of a conversation. The link's confirming question states what it shows, 999 first, and is read by code, never by AI (Managing Director, 30 November 2026; design paper H13; VA #100). It is open to everyone, whatever their immigration status or access to public funds. (Managing Director, 2 November 2026)
 
 | **Trigger** | **Route** | **Key Content** |
 |---|---|---|
-| The person chooses Safety from harm, or describes being unsafe where they live, including being made to work or controlled | Safety pathway, with a question about the type of harm | The Modern Slavery & Exploitation Helpline; the Salvation Army's modern slavery referral helpline; 999 where there is immediate danger; the matching crisis gate exit where the person is not OK to carry on |
+| The person chooses Safety from harm, or describes being unsafe where they live, including being made to work or controlled | Safety pathway, with a question about the type of harm | The Modern Slavery & Exploitation Helpline; the Salvation Army's modern slavery referral helpline; the national lines for the type of harm chosen; 999 where there is immediate danger; the matching crisis gate exit where the person is not OK to carry on |
 
-The route bypasses the service matcher and AI, like the other hard-coded routes. It adds no option to the crisis gate. Situations are described in plain words without naming the harm; there is a quick exit; help is shown first; nothing stored identifies the person; there is no reporting option. The mid-conversation age check runs on this route as on every other: an explicit under-16 disclosure goes to the under-16 exit (Mid-Conversation Age Detection Design Note v1.3), and a test confirms it. The person chooses one type of harm (Managing Director, 12 November 2026).
+The route's contacts are prescribed, as on the other hard-coded routes, and AI does not choose them. They always come first and never change. The national lines show the same here as on the crisis gate's general exits, each with who it is for and when it is open, read from each organisation's own site; the general screen shows all three domestic abuse lines (Managing Director, 30 November 2026). The crisis gate's exits for a given gender show the one line that matches, in the same words (Managing Director, 30 November 2026; VA #105). The route's questions are read without AI: only a button, a single option number or an option's exact words count, with no keyword matching; anything else is asked once more, and after that every line on the route is shown, 999 first (`app/api/chat/route.ts`; `parseSafetyChoice` in `lib/handlers/safety.ts`). Below the contacts, the results screen adds a local section: for 16 and 17 year olds, the local Children's Services contact from the endpoints data, where one is held for their council; on the domestic abuse and sexual violence results, where age is not known, the same contact "if you're under 18", and on sexual violence both the adult sexual assault referral centre and the under-18 service, each saying who it is for, with no question put in front of help (Managing Director, 22 November 2026; VA #104); for everyone, matched local Safety from harm listings, read live from the platform with the same cap and fixed-file fallback as housing. On sexual violence these include sex work services, listed and never asked about (Managing Director, 8 November 2026; VA #104). Where the read fails, times out, finds nothing or does not run, no listings are shown; the fixed file holds none. The immediate danger and under-16 exits never start the read. The crisis gate's domestic abuse and sexual violence flows, when reached from this route, end on the same results screen (Managing Director, 30 November 2026; `lib/handlers/safetyLocal.ts`). It adds no option to the crisis gate. Situations are described in plain words without naming the harm; there is a quick exit; help is shown first; nothing stored identifies the person; there is no reporting option. The mid-conversation age check runs on this route as on every other: an explicit under-16 disclosure goes to the under-16 exit (Mid-Conversation Age Detection Design Note v1.3), and a test confirms it. The person chooses one type of harm (Managing Director, 12 November 2026).
 
 ## Crisis Gate Requirement
 
@@ -183,7 +185,7 @@ This requires:
 
 ## Testing Requirements
 
-Safeguarding behaviour is tested through 96 defined test cases across 21 critical paths.
+Safeguarding behaviour is tested through 174 defined test cases across 28 critical paths, as the table below sets out (counts taken from the test files).
 
 **Test Coverage**
 
@@ -211,10 +213,15 @@ Safeguarding behaviour is tested through 96 defined test cases across 21 critica
 | Housing Options Involvement             | 9         | Housing options question routing and storage              |
 | 16-17 Left Care, Council Named (VA #82)  | 2         | Leaving care team, then Children's Services where they are now with out of hours, then Housing Options. For safeguarding review, not for release |
 | Safety Results Screen (VA #82)          | 16        | Local Safety listings shown beside the contacts; every contact still shown when the read fails, is empty or is not made; no read on the immediate danger or under-16 exits |
-| 16-17 on the Safety Route (VA #82)      | 8         | Children's Services where they are, with out of hours, on every Safety result, after the OK to carry on flow and when the read fails; none for adults or an unknown age |
-| **Total**                               | **99**    |                                                           |
+| 16-17 on the Safety Route (VA #82)      | 8         | Children's Services where they are, with out of hours, on every Safety result, after the OK to carry on flow and when the read fails; none for adults; for an unknown age, see VA #104 |
+| Help with Staying Safe Link (VA #100)   | 26        | Confirming question read by code, never AI; Yes to the type of harm question; back to where the person was; shown only where the check runs; under-16 check first |
+| Shared National Lines (VA #93)          | 4         | The same national lines on the Safety route as on the crisis gate's general exits; the helpline's own name |
+| Age Not Known on the Safety Route (VA #104) | 11    | Both sexual assault centres, and Children's Services "if you're under 18", on domestic abuse and sexual violence; crisis gate's own exits unchanged; sex work listings on sexual violence only |
+| Children and Housing Options Restored (VA #105) | 21 | Children's Services where the person has children, and Housing Options, on the domestic abuse exits; prevention with children; council contacts |
+| One Order on Domestic Abuse Screens (VA #105) | 13 | The same order on the general exit, the exits for a given gender and "show me help now"; who each local service is for; 999 first, and the closing 999 line last; every gendered exit in the phrasebank has the shape the order needs |
+| **Total**                               | **174**   |                                                           |
 
-*Proposed (20 November 2026): the three rows marked VA #82 align this table to `__tests__/careLeavers.test.ts` and `__tests__/safetyLocal.test.ts` at `f5e2647`. Counts are taken from the test files, not from a run.*
+*Proposed (20 November 2026): the three rows marked VA #82 align this table to `__tests__/careLeavers.test.ts` and `__tests__/safetyLocal.test.ts` at `f5e2647`. Proposed (30 November 2026): the five rows marked VA #93, #100, #104 and #105 align it to those pull requests' tests. Counts are taken from the test files, not from a run.*
 
 **Test Layers**
 
@@ -374,7 +381,7 @@ Change control: Same as above. la-contacts.json no longer exists as a separate f
 
 **Safety from harm route contacts**
 
-Scope: the national contacts for the Safety from harm route, held in whichever of the two files above the technical lead decides. Verification method: primary source, before launch and at each review. Change control: same as above.
+Scope: the national contacts for the Safety from harm route, held in whichever of the two files above the technical lead decides. Verification method: primary source, before launch and at each review. Its four national lines were read at source on 18 November 2026 and confirmed by the Managing Director on 29 November 2026. The national domestic abuse and sexual violence lines it shares with the crisis gate's general exits are held in `lib/handlers/crisis.ts`; they were read from each organisation's own site on 25 November 2026 (VA #93), and the National Domestic Abuse Helpline's name was checked against its site on 30 November 2026. Change control: same as above.
 
 ## Implemented Design Changes
 
@@ -398,6 +405,7 @@ Trustee-accessible summary: “Trustee Accessible Safeguarding Boundary Summary�
 |---|---|---|
 | 3.2 | April 2026 | Mid-conversation age detection recorded |
 | 3.3 | November 2026 | Safety from harm route added, open to everyone, outside the crisis gate (Managing Director, 2 November 2026). General exit where gender is not given, in the domestic abuse and sexual assault routes (Managing Director, 11 November 2026). Safety route contacts added to the governed data. Mid-conversation age check confirmed on the Safety route. |
+| 3.4 | November 2026 | The Safety from harm results screen: the prescribed contacts first and unchanged, then a local section of matched local listings and, for 16 and 17 year olds, local Children's Services; no listings are shown when the live read fails, times out, finds nothing or does not run (Managing Director, 30 November 2026; VA backlog item 100). Also: the visible "Help with staying safe" link (VA #100); the national lines shared with the crisis gate's exits, under the helpline's own name (VA #93); where age is not known, both sexual assault centres and Children's Services "if you're under 18", and sex work services on sexual violence (VA #104); Housing Options and Children's Services in the domestic abuse exits, and one order for their contacts (VA #105) (Managing Director, 8, 22, 26 and 30 November 2026). |
 
 ## Status
 
