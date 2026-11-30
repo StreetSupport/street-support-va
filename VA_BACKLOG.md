@@ -547,7 +547,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 ### 95. "I'm not sure where to start"
 **Status:** Built on VA #73 (`a2b2a64`), carried to #95, #93 and #57, for James. Replaces the "Not built yet" placeholder (Managing Director's decisions, 26 November 2026).
 **Scope:** The noticing question with its own opener; Feeling unsafe to the Safety route or crisis question; housing to the housing route; otherwise the first pressure ticked that has a topic, with the awareness line where several were ticked; family or relationships alone, in person or not sure to the in-person route.
-**Open:** the assistant cannot read places to start yet (work item 20), so the in-person route gives the honest line and the first question again.
+**Built (30 November 2026, VA #102):** the assistant reads places to start (work item 20). The in-person route asks age first, then offers youth provision for 16 and 17 year olds or places to start within 5 km; where none is near, the honest line and the first question again.
 
 ### 96. The noticing question: Feeling unsafe first, and choosing more than one
 **Status:** Built on VA #73 (`53b8e64`, `e537928`), carried up to #95, #93 and #57, for James. Wording: Managing Director, 26 November 2026 (design paper A.4, item 8).
