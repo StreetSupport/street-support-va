@@ -1777,7 +1777,7 @@ Once they are safe, I can help you find support services for them.`
     text: `I'm really sorry this is happening. You deserve support, and these services are here to help. They can talk through your options, help with safety planning, and connect you with emergency housing if needed. Everything is confidential.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1792,7 +1792,7 @@ If you're in immediate danger, call 999.`
     text: `These services can help right now with safety planning, emergency housing, and confidential support.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1818,7 +1818,7 @@ If they're in immediate danger, call 999.`
     text: `Here are the specialist contacts.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1835,7 +1835,7 @@ If they're in immediate danger, call 999.`
     text: `I'm really sorry this is happening. You deserve support, and these services are here to help. They can talk through your options, help with safety planning, and connect you with emergency housing if needed. Everything is confidential.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1850,7 +1850,7 @@ If you're in immediate danger, call 999.`
     text: `These services can help right now with safety planning, emergency housing, and confidential support.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1867,7 +1867,7 @@ If they're in immediate danger, call 999.`
     text: `Here are the specialist contacts.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -2585,6 +2585,16 @@ In the meantime, keep chatting with me. I can help you look for more support now
 
   SAFETY_16_17_CHILDRENS_SERVICES__SUPPORTER: {
     text: `For people aged 16 or 17, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
+  },
+
+  // Age not known, on the domestic abuse and sexual violence results (Managing
+  // Director, 22 November 2026; VA backlog item 88). As the 16 and 17 line.
+  SAFETY_CHILDRENS_SERVICES_IF_UNDER_18: {
+    text: `If you're under 18, Children's Services can help with staying safe. You can call their duty team directly, or ask someone you trust to help you make contact.`
+  },
+
+  SAFETY_CHILDRENS_SERVICES_IF_UNDER_18__SUPPORTER: {
+    text: `If they're under 18, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
   },
 
   SAFETY_LOCAL_SERVICES_INTRO: {

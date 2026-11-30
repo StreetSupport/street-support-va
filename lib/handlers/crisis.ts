@@ -152,19 +152,24 @@ function getSAExitKey(gender: string | null): string {
 // Local safeguarding info builders
 // ============================================================================
 
-export function buildSARCInfo(session: SessionState): string {
-  const age = session.ageCategory;
+// Reached from the Safety route with no age known, both centres show, each
+// saying who it is for, alongside the adult routes; no question is put in front
+// of help (Service Matching and Questions Design Note, Safety pathway; Managing
+// Director, 22 November 2026; VA backlog item 88).
+export function buildSARCInfo(session: SessionState, bothWhereAgeUnknown = false): string {
+  const age = session.detailedAge || session.ageCategory;
   const isYoung = age === 'Under 16' || age === '16-17';
-  const sarc = isYoung
-    ? safeguardingEndpoints.sarc.under_18
-    : safeguardingEndpoints.sarc.adult;
+  const sarcBlock = (sarc: typeof safeguardingEndpoints.sarc.adult | typeof safeguardingEndpoints.sarc.under_18, forWhom?: string) =>
+    `${sarc.name}\n${forWhom ? `${forWhom}\n` : ''}${sarc.phone} (${sarc.availability})\n${sarc.url}\n${sarc.referral_note}`;
 
-  let text = '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n';
-  text += `${sarc.name}\n`;
-  text += `${sarc.phone} (${sarc.availability})\n`;
-  text += `${sarc.url}\n`;
-  text += sarc.referral_note;
-  return text;
+  if (bothWhereAgeUnknown && !age) {
+    // Each centre under its own heading, so each shows as its own card with who
+    // it is for (independent review, 30 November 2026).
+    const supporter = session.userType === 'SUPPORTER' || session.userType === 'PROFESSIONAL' || session.isSupporter === true;
+    return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(safeguardingEndpoints.sarc.adult, 'For people aged 18 and over')
+      + '\n\nUNDER 18 SEXUAL ASSAULT SERVICE\n' + sarcBlock(safeguardingEndpoints.sarc.under_18, supporter ? "If they're under 18" : "If you're under 18");
+  }
+  return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(isYoung ? safeguardingEndpoints.sarc.under_18 : safeguardingEndpoints.sarc.adult);
 }
 
 interface DVLocalOrg {
@@ -351,8 +356,9 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   if (!saGender || saGender === 'Prefer not to say') return buildGeneralSAExit(session);
   const saExitKey = getSAExitKey(saGender);
   const result = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
-  const sarcInfo = buildSARCInfo(session);
-  const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, saGender) : '';
+  const fromRoute = reachedFromSafetyRoute(session);
+  const sarcInfo = buildSARCInfo(session, fromRoute);
+  const safetyLocal = fromRoute ? safetyLocalSections(session, saGender) : '';
   return { ...result, text: withQuickExitNote(result.text + sarcInfo + safetyLocal) };
 }
 
@@ -446,30 +452,37 @@ function officeHours(availability?: string): string {
   return ', ' + m[1].replace('Mon-Fri', 'Monday to Friday,').replace(/(\d+(?:am|pm))-(\d+(?:am|pm))/, '$1 to $2').replace(/,\s*,/, ',');
 }
 
-const NDAH = `National Domestic Violence Helpline
+// The national lines, each with who it is for and when it is open, read from
+// each organisation's own site (25 November 2026, #93). Shared by the crisis
+// question's general exits and the Safety route's help-now screens, so they
+// show the same everywhere (Managing Director, 30 November 2026). The name is
+// the helpline's own (nationaldahelpline.org.uk, read 30 November 2026).
+export const NDAH = `National Domestic Abuse Helpline
 For women
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk`;
 
-const MANKIND = `ManKind Initiative
+export const MANKIND = `ManKind Initiative
 For men
 0808 800 1170 (Monday to Friday, 10am to 4pm, not bank holidays)
 https://mankind.org.uk`;
 
-const GALOP = `Galop
+export const GALOP = `Galop
 For LGBTQ+ people aged 18 and over
 0800 999 5428 (weekdays: see galop.org.uk for today's hours)
 https://galop.org.uk`;
 
-const RAPE_CRISIS = `Rape Crisis England & Wales
+export const RAPE_CRISIS = `Rape Crisis England & Wales
 For anyone aged 16 and over
 0808 500 2222 (free, confidential, 24/7)
 https://rapecrisis.org.uk`;
 
-const SURVIVORS_UK = `SurvivorsUK
-For men, boys and non-binary people
+// As corrected on the technical lead's review of #69 (26 November 2026).
+export const SURVIVORS_UK = `SurvivorsUK
+For men, boys, trans and non-binary people
 0808 801 0332 (Monday to Friday, 10am to 12pm)
-Webchat every day, 12pm to 8pm: https://survivorsuk.org`;
+Webchat every day, 12pm to 8pm: https://survivorsuk.org
+Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252`;
 
 const SHELTER_DV = `HOUSING ADVICE
 Shelter - Domestic Violence Advice
@@ -490,7 +503,7 @@ export function buildGeneralDVExit(session: SessionState): RoutingResult {
 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this has happened.")
-    + buildSARCInfo(session)
+    + buildSARCInfo(session, reachedFromSafetyRoute(session))
     + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
   return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };

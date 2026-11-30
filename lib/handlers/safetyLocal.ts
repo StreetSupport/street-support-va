@@ -25,14 +25,21 @@ function isSupporterAudience(session: SessionState): boolean {
   return session.userType === 'SUPPORTER' || session.isSupporter === true;
 }
 
+// 16 and 17 year olds; and, on the domestic abuse and sexual violence results,
+// anyone whose age is not known, with "if you're under 18" (Managing Director,
+// 22 November 2026; VA backlog item 88).
 function childrensServices16To17(session: SessionState): string {
   const age = session.detailedAge || session.ageCategory;
-  if (age !== '16-17') return '';
+  const unknownOnHarm = !age && (session.safetyHarm === 'DOMESTIC_ABUSE' || session.safetyHarm === 'SEXUAL_VIOLENCE');
+  if (age !== '16-17' && !unknownOnHarm) return '';
   const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
   const cs = childrenServicesData[la];
   if (!cs) return '';
-  const lead = getPhrase('SAFETY_16_17_CHILDRENS_SERVICES', isSupporterAudience(session))?.text ?? '';
-  let text = `CHILDREN'S SERVICES\n${lead}\n\n${cs.name}\n${cs.phone}`;
+  const key = unknownOnHarm ? 'SAFETY_CHILDRENS_SERVICES_IF_UNDER_18' : 'SAFETY_16_17_CHILDRENS_SERVICES';
+  const lead = getPhrase(key, isSupporterAudience(session))?.text ?? '';
+  // The council's name first, so it is the card's title; the lead line is its
+  // description (independent review, 30 November 2026).
+  let text = `CHILDREN'S SERVICES\n${cs.name}\n${lead}\n${cs.phone}`;
   if (cs.phoneOOH) text += ` (out of hours: ${cs.phoneOOH})`;
   text += `\n${cs.website}`;
   return text;
