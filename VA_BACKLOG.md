@@ -540,7 +540,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Open:** James's review of Appendix A and six readings listed in #95. Known false alarms and the comma limit (rule 3) wait for the first review of the list after the trial (item 94).
 
 ### 94. A visible safety route and a bounded trigger list
-**Status:** Proposed, not decided (design paper H13; proposal in `governance/` on #94, `e5bc3ce`). Three independent reviews. Recommended after the trial.
+**Status:** Decided and built, 30 November 2026 (Managing Director): both parts taken, built before the switch. The link "Help with staying safe"; a confirming question that states what it shows (option 2), with supporter wording; shown with the Safety route at the steps where the check runs, not at the end of a conversation. Built on #100 (into #95), independently reviewed, for James with #95. The bounded list: changes gathered and decided by the Managing Director at set review points, the first after the trial. Was: proposed (design paper H13; proposal in `governance/` on #94, `e5bc3ce`).
 **Scope:** A "Help with staying safe" link wherever the Safety route is available, asking first; the trigger list bounded after James's review and changed only at set review points.
 **Open:** the Managing Director's five decisions in the proposal; James's three questions at the top of #94.
 
