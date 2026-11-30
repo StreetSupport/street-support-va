@@ -474,6 +474,9 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [sessionState, setSessionState] = useState<string | null>(null);
   const [sessionEnded, setSessionEnded] = useState(false);
+  // The "Help with staying safe" link (design paper H13): shown where the
+  // server says it is available (sl), never while the route is switched off.
+  const [safetyLink, setSafetyLink] = useState(false);
   const [conversationStarted, setConversationStarted] = useState(false);
   const [, setLocationMode] = useState<'none' | 'geolocation' | 'postcode'>('none');
   const [awaitingPostcode, setAwaitingPostcode] = useState(false);
@@ -707,8 +710,9 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     }
   };
 
-  const addAssistantMessage = (data: { m?: string; o?: string[]; e?: boolean; responseType?: string; ms?: { exclusive: number[] } }) => {
+  const addAssistantMessage = (data: { m?: string; o?: string[]; e?: boolean; responseType?: string; ms?: { exclusive: number[] }; sl?: boolean }) => {
     setTicked([]);
+    setSafetyLink(!!data.sl && !data.e);
     const quickReplies: QuickReply[] = Array.isArray(data.o) 
       ? data.o.map((opt: string, idx: number) => ({ label: opt, value: String(idx + 1) }))
       : [];
@@ -788,6 +792,23 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     sendMessage(inputValue);
   };
 
+  // The link: the label as the person's own message, then its question. A
+  // postcode in progress is set aside, as for a quick reply; going back asks
+  // for it again.
+  const handleSafetyLink = () => {
+    if (isLoading || sessionEnded) return;
+    // A location request still waiting for the browser is set aside, so its
+    // result cannot arrive later and move the person off the Safety route
+    // (requestGeolocation checks this, as on restart).
+    epochRef.current += 1;
+    setAwaitingPostcode(false);
+    setLocationMode('none');
+    setMessages(prev => [...prev, { role: 'user', content: 'Help with staying safe', timestamp: new Date().toISOString() }]);
+    // The link is removed at its own question, so focus moves to the message
+    // box rather than being lost.
+    void sendMessage('__SAFETY_LINK__', true).then(() => inputRef.current?.focus());
+  };
+
   const handleQuickReply = async (reply: QuickReply) => {
     if (!reply?.value || isLoading || sessionEnded) return;
     
@@ -839,6 +860,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     setInputValue('');
     setSessionState(null);
     setSessionEnded(false);
+    setSafetyLink(false);
     setConversationStarted(false);
     setLocationMode('none');
     setAwaitingPostcode(false);
@@ -1162,6 +1184,24 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
               Start a new conversation
             </button>
           </p>
+        </div>
+      )}
+
+      {/* Help with staying safe (design paper H13): above the message box, so it
+          is kept apart from "Exit this page" (in the header on larger screens,
+          the bar below the box on phones), and styled as a plain link, not as
+          the exit. Not in the exit's tab position. */}
+      {conversationStarted && safetyLink && !sessionEnded && (
+        <div className="px-3 pt-2 bg-white border-t flex-shrink-0" style={{ borderColor: SSN_COLORS.grayBorder }}>
+          <button
+            type="button"
+            onClick={handleSafetyLink}
+            disabled={isLoading}
+            className="text-sm font-bold underline py-2 min-h-[44px] focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400 disabled:opacity-60"
+            style={{ color: SSN_COLORS.primary }}
+          >
+            Help with staying safe
+          </button>
         </div>
       )}
 

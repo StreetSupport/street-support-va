@@ -107,6 +107,7 @@ export type GateType =
   | 'SAFETY_OK_TO_CONTINUE'
   // Safety disclosure check (Safety Disclosure Check Design Note v1.0)
   | 'SAFETY_DISCLOSURE_CHECK'
+  | 'SAFETY_LINK_CONFIRM'
   // Crisis Location Gates
   | 'CRISIS_UNDER16_LOCATION'
   | 'CRISIS_FIRE_FLOOD_LOCATION'
