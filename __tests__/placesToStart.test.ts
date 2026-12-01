@@ -89,6 +89,21 @@ describe('the read: which places to start are shown', () => {
     const [p] = mapPlaces([doc({ ListingId: 'fwt-a-centre-for-women#PTS-organisation' })], orgs, HERE.latitude, HERE.longitude);
     expect(p.restriction).toBe('For women only');
   });
+
+  test('every family hub network carries the families line, and Aspiring Futures is for women and young people', () => {
+    const ids = [
+      'birmingham-family-hubs#PTS-confirm-first', 'coventry-family-hubs#PTS-organisation',
+      'sandwell-family-hubs#PTS-organisation', 'solihull-family-hubs#PTS-organisation',
+      'walsall-family-hubs#PTS-organisation', 'wolverhampton-best-start-family-hubs#PTS-organisation',
+      'family-hub-network-dudley#O1',
+    ];
+    for (const id of ids) {
+      const [p] = mapPlaces([doc({ ListingId: id })], orgs, HERE.latitude, HERE.longitude);
+      expect(p.restriction).toBe('For parents and families');
+    }
+    const [af] = mapPlaces([doc({ ListingId: 'aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04' })], orgs, HERE.latitude, HERE.longitude);
+    expect(af.restriction).toBe('For women and young people');
+  });
 });
 
 describe('the offer, 18 and over', () => {
