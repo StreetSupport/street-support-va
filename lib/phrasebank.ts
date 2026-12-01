@@ -2612,6 +2612,33 @@ In the meantime, keep chatting with me. I can help you look for more support now
     text: `For people aged 16 or 17, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
   },
 
+  // The Safety route's link to the website's advice: one approved line per
+  // link, and no short answer from the website (design note section 17,
+  // decision 3; Managing Director, 1 December 2026).
+  SAFETY_ADVICE_DOMESTIC_ABUSE: {
+    text: `Our website has more on domestic abuse: who you can talk to and what you can do.`
+  },
+
+  SAFETY_ADVICE_DOMESTIC_ABUSE__SUPPORTER: {
+    text: `Our website has more on domestic abuse: who they can talk to and what they can do.`
+  },
+
+  SAFETY_ADVICE_SEXUAL_VIOLENCE: {
+    text: `Our website has more on sexual assault and rape: who you can talk to and what you can do.`
+  },
+
+  SAFETY_ADVICE_SEXUAL_VIOLENCE__SUPPORTER: {
+    text: `Our website has more on sexual assault and rape: who they can talk to and what they can do.`
+  },
+
+  SAFETY_ADVICE_EXPLOITATION: {
+    text: `Our website has more on being forced to work or controlled, and where to get help.`
+  },
+
+  SAFETY_ADVICE_GENERAL: {
+    text: `Our website has more on staying safe from abuse, exploitation or harm.`
+  },
+
   SAFETY_LOCAL_SERVICES_INTRO: {
     text: `These local services also work with people in this situation.`
   },

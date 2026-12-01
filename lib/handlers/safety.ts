@@ -67,6 +67,8 @@ export function parseSafetyChoice(input: string, options?: string[]): number | n
 // Option order in SAFETY_TYPE_OF_HARM. Forced marriage and FGM sit under
 // Domestic abuse in the taxonomy (Platform Scope v4: "Domestic abuse (incl. FGM
 // and forced marriage)"). Debt bondage is modern slavery.
+const FGM_OPTION = 3;
+
 const HARM_BY_OPTION: Harm[] = [
   'DOMESTIC_ABUSE', // someone close hurting, threatening or controlling
   'DOMESTIC_ABUSE', // forced to marry
@@ -168,7 +170,7 @@ export function handleSafetyTypeOfHarm(session: SessionState, choice: number | n
   const harm = choice && choice >= 1 && choice <= HARM_BY_OPTION.length ? HARM_BY_OPTION[choice - 1] : null;
   if (!harm) return phrase('SAFETY_TYPE_OF_HARM', session.isSupporter);
   const next = phrase('SAFETY_OK_TO_CONTINUE', session.isSupporter);
-  return { ...next, stateUpdates: { ...next.stateUpdates, safetyHarm: harm } };
+  return { ...next, stateUpdates: { ...next.stateUpdates, safetyHarm: harm, safetyFgm: choice === FGM_OPTION } };
 }
 
 // "No, show me help now" for domestic abuse and sexual violence: help at once,

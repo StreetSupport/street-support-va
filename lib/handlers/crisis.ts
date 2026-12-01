@@ -304,7 +304,7 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
   // Reached from the Safety route: its local sections too (safetyLocal.ts).
   // From the crisis gate: unchanged.
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.dvGender) : '';
-  return { ...result, text: withQuickExitNote(result.text + localDV + safetyLocal) };
+  return { ...result, text: withQuickExitNote(safetyLocal ? (result.text + localDV).trimEnd() + safetyLocal : result.text + localDV) };
 }
 
 export function handleSAGenderAsk(session: SessionState, choice: number | null): RoutingResult {

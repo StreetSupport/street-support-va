@@ -253,6 +253,8 @@ export interface SessionState {
   // Safety from harm route: the one type of harm the person chose. Not shown
   // back, not logged; it only selects the exit.
   safetyHarm?: 'DOMESTIC_ABUSE' | 'SEXUAL_VIOLENCE' | 'MODERN_SLAVERY' | 'OTHER' | null;
+  // FGM was chosen: no website advice link, which has no FGM page (1 December 2026).
+  safetyFgm?: boolean;
   dvGender: string | null;
   dvChildren: boolean | null;
   saGender: string | null;
