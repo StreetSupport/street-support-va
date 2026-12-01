@@ -1,7 +1,7 @@
 # Street Support VA: Implementation Backlog
 
 **Purpose:** Track what we should be considering working on next.
-**Last updated:** 23 November 2026
+**Last updated:** 1 December 2026
 
 ---
 
@@ -529,6 +529,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Scope:** `lib/restrictions.ts` reads the reviewed WMCA record (pipeline item 23, #255). Only gates A and B exclude, and only on a stated answer; services designed for a group, or shown only where a condition applies, are recommended only where the person has said it applies, and stay under See all; either-or groups count if either applies; either-or and per-location ages are held as branches. On the Safety route only gate B applies (20 November). Group mappings: Managing Director, 23 November 2026 (pipeline decisions log 69): a child under 5 counts as Parents and families; benefits from the income or work answer; refugees, asylum seekers and migrants kept apart; leaving prison from the housing route.
 **Open:** how a live platform service is linked to its listing, so the record governs anything (James, VA #92); whether "Indefinite leave to remain" counts as Migrants (pipeline item 24); the 19 "ranks higher" entries are not yet used; the record's `exclusion_effect` text for branched ages still says "never split".
 **Source:** VA #92 description; pipeline #255.
+**Update, 1 December 2026:** the assistant's copy of the record was out of date (853 entries, the 23 November state). Refreshed from pipeline #267 to 854 entries: the 25 November rebuild (15 duplicate "how to get it" rows out, 4 Bills and energy rows in) and 12 place to start rows (#267). VA #118 (into #92, `d484095`), for James. The record is not applied to places to start: they carry a label only (item 95).
 
 ### 92. Sex work listings on the sexual violence route
 **Status:** Built, 30 November 2026, on #104 (into #93): Safety from harm listings with no subcategory and the `sex-workers` tag are candidates on the sexual violence route. Nothing is asked and nothing labels the person. To check on staging: the cap of five shared with the sexual violence listings. Was: not built.
@@ -539,6 +540,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** Built on VA #95 (`f3e0365`), on #82, for James. Independently reviewed; the fixes and the Managing Director's decisions of 26 November are in. Live once merged: it is not behind the Safety route's switch, and Yes goes to the crisis question while that is off.
 **Scope:** Fixed patterns, no AI, on every typed message after the under-16 check (Safety Disclosure Check Design Note v1.0, on #72, amended 26 November at `d4f3ba3`).
 **Open:** James's review of Appendix A and six readings listed in #95. Known false alarms and the comma limit (rule 3) wait for the first review of the list after the trial (item 94).
+**Update, 1 December 2026:** James approved #95 at `a8e57448`; the approval was dismissed by the lint fix pushed at 22:06 (`f9032ac`). Re-review requested.
 
 ### 94. A visible safety route and a bounded trigger list
 **Status:** Decided and built, 30 November 2026 (Managing Director): both parts taken, built before the switch. The link "Help with staying safe"; a confirming question that states what it shows (option 2), with supporter wording; shown with the Safety route at the steps where the check runs, not at the end of a conversation. Built on #100 (into #95), independently reviewed, for James with #95. The bounded list: changes gathered and decided by the Managing Director at set review points, the first after the trial. Was: proposed (design paper H13; proposal in `governance/` on #94, `e5bc3ce`).
@@ -549,6 +551,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** Built on VA #73 (`a2b2a64`), carried to #95, #93 and #57, for James. Replaces the "Not built yet" placeholder (Managing Director's decisions, 26 November 2026).
 **Scope:** The noticing question with its own opener; Feeling unsafe to the Safety route or crisis question; housing to the housing route; otherwise the first pressure ticked that has a topic, with the awareness line where several were ticked; family or relationships alone, in person or not sure to the in-person route.
 **Built (30 November 2026, VA #102):** the assistant reads places to start (work item 20). The in-person route asks age first, then offers youth provision for 16 and 17 year olds or places to start within 5 km; where none is near, the honest line and the first question again.
+**Update, 1 December 2026:** #102's who-it's-for labels now match the website after James's review of the place to start pages (fork `b95481c`): every family hub network "For parents and families", Aspiring Futures "For women and young people", "designed for" without "only". `ee4e580`, carried into #114. Still a label only: it filters nothing.
 
 ### 96. The noticing question: Feeling unsafe first, and choosing more than one
 **Status:** Built on VA #73 (`53b8e64`, `e537928`), carried up to #95, #93 and #57, for James. Wording: Managing Director, 26 November 2026 (design paper A.4, item 8).
@@ -558,6 +561,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** VA #93 built, for James; on 26 November moved onto #95 (`f2c7b72`), the build line merged in and its clashes resolved, so it merges cleanly after #95. The children restoration (D.1, D.6) is on its own branch, `feat/children-restore-2026-11-26` (`332aa57`), with #93's new head merged in and no pull request. It asks everyone on the domestic abuse route about children, so #93's shortcut for women is not taken there.
 **Open:** James's review. **Update, 30 November 2026:** the restoration now has its pull request, #105 (into #104, which sits on #93), with #93's latest work and #104 merged in. It asks everyone on the domestic abuse route about children. Decided, 30 November 2026 (Managing Director): everyone is asked, because a Yes now adds Children's Services, so the reason for #93's skip for women and "Prefer not to say" (their exits were the same with or without children) no longer holds. #93's skip is superseded; #105 carries the change, so #93 and #105 merge together.
 **Update, 30 November 2026 (evening):** one order on every domestic abuse screen (Managing Director, 30 November 2026): 999 first on every one; local domestic abuse services, each with who it is for and when it is open; the national lines; on the Safety route, the forced marriage or FGM line; Housing Options; Children's Services where there are children; Shelter; the route's local section; how to leave quickly; and the gendered exits' closing 999 line last. "Show me help now" gains Housing Options. In #105 (`064e0e5`), with Safeguarding Contract 3.4 (#97, `5168d37`) and the design paper (#103, `0396d3e`) aligned. Widget display fixes in #105 (`214dd7f`): closing lines below the cards, and web addresses without https:// as the card's link.
+**Update, 1 December 2026:** James's review of #93 (changes requested): on the sexual violence screens, SurvivorsUK's webchat line started a new card holding Galop's details. A line with a link or a phone number now stays on the card above (`8700ad0`), with a test that runs the national lines through the card parsing. Carried up into #104, #105 and #106. Replied; re-review requested.
 
 ### 98. Confirming what AI reads
 **Status:** Decided, not built (Managing Director, 27 November 2026; design paper A.4, item 9).
@@ -584,6 +588,11 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Scope:** Today a typed question is matched to advice only on the early screens (`GATE1_INTENT`, `B4_ADVICE_TOPIC_SELECTION`, `ADVICE_BRIDGE`; `detectAdviceQuestion`). Later in a conversation, a typed question that looks like advice gets a check-back first: "Are you looking for information about [question title]?" The assistant acts only on a yes (item 98). Never at the crisis question, the name question or the noticing step, and never on the Safety route.
 **When:** once the early advice path reads the website's advice and is working.
 **Related:** item 98; the website advice integration (design note decisions 1 to 4).
+
+### 103. Quick exit: no referrer, and Shift counted as GOV.UK's
+**Status:** Built, 1 December 2026, on VA #119 (into staging), for James. From James's review of website #445, so the VA and the website stay identical.
+**Scope:** `exitNow`'s cover step adds `<meta name="referrer" content="no-referrer">` before anything navigates. Shift counted on release; Shift held with another key, or with a click, doesn't count; each counted press announced in a live region. `lib/quickExit.ts` identical below its header to the website's. The VA keeps its reload on pageshow (it has a conversation to keep off screen).
+**Open:** the open and close signal (#101) waits on how the VA sits on the website: James's call (he offered to put the VA on the site, 24 November 2026). The website side is on fork branch `feat/quick-exit-va-signal-2026-12-01`, not opened as a PR.
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
@@ -1330,6 +1339,16 @@ When enriched eligibility data is in use, confidence levels must influence langu
 | Project instructions rebuilt — mandatory governance check section added, document inventory added, exploratory work exemption closed. | Mar 28 |
 
 ---
+
+## Session 1 December 2026 (late)
+
+**What changed.** James's reviews worked through: VA #93 card parsing fixed (item 97); #102 labels aligned with the website (item 95); the assistant's copy of the restriction record refreshed (#118, item 91); quick exit matched to website #445 (#119, item 103). The staging lint error (`careLeavers.test.ts`, no-shadow, on staging since #82) fixed on every open PR into staging: #102, #113, #101, #98, #119 and #114 (#95 already had it).
+
+**Committed and where.** VA: #93 `8700ad0`; #104 `3451360`; #105 `75d7013`; #106 `58d9561`; #118 `d484095`; #102 `227be1a`; #114; #113 `adda727`; #101 `7900b29`; #98 `3ded0a8`; #119; this backlog. Nothing uncommitted. None of it is on staging.
+
+**Next session picks up first**
+1. James's re-review of #93 and #95, then the merge order: #57 and #93 into #95's branch, then #95 into staging.
+2. Reviews of #102, #114, #118, #119, #113, #101 and #98.
 
 ## Document History
 
