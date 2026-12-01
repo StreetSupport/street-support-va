@@ -174,7 +174,7 @@ Within non-housing category pathways, the VA must not:
 
 - Show an identity-specific contact where the person has not said it is relevant
 
-- Generate category-specific advice or information in its own words — all signposting uses phrasebank content
+- Generate category-specific advice or information in its own words — all signposting uses phrasebank content, and advice short answers are the website's reviewed advice answers, shown as written (Managing Director, 1 December 2026)
 
 - Present a zero-match as an error — it is a valid, honest outcome
 
