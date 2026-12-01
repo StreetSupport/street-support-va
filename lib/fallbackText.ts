@@ -47,8 +47,8 @@ export function buildFallbackText(
 
   lines.push(
     supporter
-      ? 'StreetLink, if the person you are helping is sleeping rough or has nowhere to stay tonight: https://streetlink.org.uk. It lets the local outreach team know. It is not an emergency service.'
-      : 'StreetLink, if you are sleeping rough or have nowhere to stay tonight: https://streetlink.org.uk. It lets the local outreach team know. It is not an emergency service.'
+      ? 'StreetLink, if the person you are helping is sleeping rough or has nowhere to stay tonight: https://thestreetlink.org.uk. It lets the local outreach team know. It is not an emergency service.'
+      : 'StreetLink, if you are sleeping rough or have nowhere to stay tonight: https://thestreetlink.org.uk. It lets the local outreach team know. It is not an emergency service.'
   );
   lines.push(
     supporter
