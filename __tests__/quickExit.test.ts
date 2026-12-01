@@ -4,7 +4,7 @@
 import type { SessionState } from '../lib/types';
 import { createSession, processInput } from '../lib/stateMachine';
 import { QUICK_EXIT_NOTE } from '../lib/phrasebank';
-import { EXIT_REPLACE_URL, EXIT_REPLACES_HISTORY, EXIT_URL, createShiftCounter, performExit, shouldReloadOnPageShow } from '../lib/quickExit';
+import { EXIT_REPLACE_URL, EXIT_REPLACES_HISTORY, EXIT_URL, createShiftCounter, performExit, shiftPrompt, shouldReloadOnPageShow } from '../lib/quickExit';
 
 function sessionAt(gate: SessionState['currentGate'], over: Partial<SessionState> = {}): SessionState {
   return { ...createSession('test'), currentGate: gate, localAuthority: 'Wolverhampton', ...over };
@@ -67,34 +67,60 @@ describe('Exit this page: what happens on press', () => {
 });
 
 describe('Exit this page: Shift three times', () => {
-  test('someone pressing Shift three times within five seconds leaves', () => {
+  // A press: Shift down then up, on its own.
+  const press = (c: ReturnType<typeof createShiftCounter>, t: number) => { c.onKeyDown('Shift'); return c.onKeyUp('Shift', t); };
+
+  test('someone pressing Shift three times within five seconds leaves, and hears how many are left', () => {
     const c = createShiftCounter();
-    expect(c.onKeyDown('Shift', 0)).toBe(false);
-    expect(c.onKeyDown('Shift', 800)).toBe(false);
-    expect(c.onKeyDown('Shift', 1600)).toBe(true);
+    expect(press(c, 0)).toBe(2);
+    expect(press(c, 800)).toBe(1);
+    expect(press(c, 1600)).toBe(0);
+    expect(shiftPrompt(2)).toBe('Shift, press 2 more times to exit.');
+    expect(shiftPrompt(1)).toBe('Shift, press 1 more time to exit.');
+  });
+
+  test('a press counts when Shift is released, not when it goes down', () => {
+    const c = createShiftCounter();
+    press(c, 0); press(c, 100);
+    c.onKeyDown('Shift');
+    expect(c.onKeyUp('Shift', 200)).toBe(0);
   });
 
   test('someone typing capitals at normal speed does not trigger it', () => {
     const c = createShiftCounter();
-    // "I Need Help": Shift, then a letter, each time
-    const keys = ['Shift', 'I', ' ', 'Shift', 'N', 'e', 'e', 'd', ' ', 'Shift', 'H', 'e', 'l', 'p'];
-    expect(keys.map((k, i) => c.onKeyDown(k, i * 150)).some(Boolean)).toBe(false);
+    const results: (number | null)[] = [];
+    'HeLLo WoRLD'.split('').forEach((ch, i) => {
+      if (ch !== ch.toLowerCase()) c.onKeyDown('Shift');
+      c.onKeyDown(ch);
+      c.onKeyUp(ch, i * 150);
+      if (ch !== ch.toLowerCase()) results.push(c.onKeyUp('Shift', i * 150 + 50));
+    });
+    expect(results.every(r => r === null)).toBe(true);
+  });
+
+  test('three Shift-clicks to select text never leave', () => {
+    const c = createShiftCounter();
+    const results = [0, 300, 600].map(t => { c.onKeyDown('Shift'); c.onPointerDown(true); return c.onKeyUp('Shift', t); });
+    expect(results).toEqual([null, null, null]);
+  });
+
+  test('another key between presses starts the count again', () => {
+    const c = createShiftCounter();
+    press(c, 0); press(c, 200);
+    c.onKeyDown('a'); c.onKeyUp('a', 300);
+    expect(press(c, 400)).toBe(2);
   });
 
   test('presses more than five seconds apart do not add up', () => {
     const c = createShiftCounter();
-    c.onKeyDown('Shift', 0);
-    c.onKeyDown('Shift', 3000);
-    expect(c.onKeyDown('Shift', 6000)).toBe(false);
+    press(c, 0); press(c, 3000);
+    expect(press(c, 6000)).toBe(1);
   });
 
   test('holding Shift down counts once', () => {
     const c = createShiftCounter();
-    c.onKeyDown('Shift', 0);
-    expect(c.onKeyDown('Shift', 30, true)).toBe(false);
-    expect(c.onKeyDown('Shift', 60, true)).toBe(false);
-    expect(c.onKeyDown('Shift', 90, true)).toBe(false);
-    expect(c.onKeyDown('Shift', 400)).toBe(false);
+    c.onKeyDown('Shift'); c.onKeyDown('Shift', true); c.onKeyDown('Shift', true);
+    expect(c.onKeyUp('Shift', 90)).toBe(2);
   });
 });
 
