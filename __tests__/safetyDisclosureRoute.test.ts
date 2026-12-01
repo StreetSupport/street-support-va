@@ -12,6 +12,7 @@ import { getPhrase, phrasebank } from '../lib/phrasebank';
 import { detectDisclosure } from '../lib/safetyDisclosure';
 import { SAFETY_CHECK_EXCLUDED_GATES, interceptSafetyDisclosure, questionAgain } from '../lib/handlers/safetyDisclosureCheck';
 import type { GateType, SessionState } from '../lib/types';
+import * as fs from 'fs';
 
 type Body = { s: string; m?: string; o?: string[]; e?: boolean };
 
@@ -268,7 +269,6 @@ describe('going back from every kind of step', () => {
   });
 
   // Work item 2: interruption at every question
-  const fs = require('fs') as typeof import('fs');
   const src: string = fs.readFileSync('lib/types.ts', 'utf8');
   const all = (src.match(/export type GateType =([\s\S]*?);/)![1].match(/'([A-Z0-9_]+)'/g) ?? []).map(g => g.replace(/'/g, '')) as GateType[];
   const asked = all.filter(g => !SAFETY_CHECK_EXCLUDED_GATES.includes(g) && g !== 'INIT' && g !== 'TERMINAL_SERVICES');
