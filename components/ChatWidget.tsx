@@ -171,7 +171,7 @@ interface ParsedContent {
   isServiceResponse: boolean;
 }
 
-function parseServiceContent(text: string): ParsedContent {
+export function parseServiceContent(text: string): ParsedContent {
   const isServiceResponse =
     text.includes('found some services') ||
     sectionHeaderKeys.some(h => text.includes(h));
@@ -283,6 +283,10 @@ function parseServiceContent(text: string): ParsedContent {
     const looksLikeOrgName = 
       !trimmed.startsWith('http') && 
       !trimmed.startsWith('0') && 
+      // A line with a link or a phone number in it belongs to the card above
+      // (SurvivorsUK's webchat and text lines), never starts a new one.
+      !/https?:\/\//.test(trimmed) &&
+      !/\b0\d{3}/.test(trimmed) &&
       !trimmed.includes('(free') &&
       // Exclude description-like patterns
       !trimmed.toLowerCase().startsWith('they ') &&
