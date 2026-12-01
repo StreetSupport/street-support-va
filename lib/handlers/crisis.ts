@@ -338,7 +338,7 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
   }
   const dvExitKey = getDVExitKey(session.dvGender, dvChildren);
   const result = safeguardingExit(dvExitKey, session.userType, 'DOMESTIC_ABUSE');
-  const text = genderedDVText(result.text, matchedNationalLine(session.dvGender), session, { housing, children });
+  const text = genderedDVText(result.text, matchedNationalLine(session.dvGender, session), session, { housing, children });
   // Should the phrasebank entry ever lose its shape, the general exit, which
   // carries every line, rather than a screen in the wrong order.
   if (!text) return buildGeneralDVExit(session, { housing, children });
@@ -347,9 +347,15 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
 
 // The national line matched to the answer, with who it is for and when it is
 // open, as on the general exits (one order, Managing Director, 30 November 2026).
-function matchedNationalLine(gender: string): string {
+// In England and Wales men also see the Men's Advice Line; in Scotland the
+// Scottish helpline replaces the National Domestic Abuse Helpline (Managing
+// Director, 1 December 2026).
+function matchedNationalLine(gender: string, session: SessionState): string {
   const g = gender.toLowerCase();
-  return g === 'female' ? NDAH : g === 'male' ? MANKIND : GALOP;
+  const scotland = session.jurisdiction === 'SCOTLAND';
+  if (g === 'female') return scotland ? SDAFMH : NDAH;
+  if (g === 'male') return scotland ? MANKIND : `${MANKIND}\n\n${MENS_ADVICE_LINE}`;
+  return GALOP;
 }
 
 // A gendered exit from the phrasebank, in the one order: 999 first, as on every
@@ -371,7 +377,12 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   // Gender not given: the general exit (Safeguarding Contract 3.3).
   if (!saGender || saGender === 'Prefer not to say') return buildGeneralSAExit(session);
   const saExitKey = getSAExitKey(saGender);
-  const result = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
+  const exit = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
+  // Scotland: Rape Crisis Scotland in place of Rape Crisis England & Wales
+  // (Managing Director, 1 December 2026).
+  const result = session.jurisdiction === 'SCOTLAND'
+    ? { ...exit, text: exit.text.replace('Rape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk', RAPE_CRISIS_SCOTLAND) }
+    : exit;
   const fromRoute = reachedFromSafetyRoute(session);
   const sarcInfo = buildSARCInfo(session, fromRoute);
   const safetyLocal = fromRoute ? safetyLocalSections(session, saGender) : '';
@@ -500,6 +511,44 @@ For men, boys, trans and non-binary people
 Webchat every day, 12pm to 8pm: https://survivorsuk.org
 Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252`;
 
+// Men's Advice Line, for men in England and Wales, alongside ManKind
+// (Managing Director, 1 December 2026). Number and hours from
+// mensadviceline.org.uk, read 1 December 2026.
+export const MENS_ADVICE_LINE = `Men's Advice Line
+For men
+0808 801 0327 (free, Monday to Friday, 10am to 5pm)
+https://mensadviceline.org.uk`;
+
+// Scotland: these two in place of the England-only lines (National Domestic
+// Abuse Helpline; Rape Crisis England & Wales) where the postcode puts the
+// person in Scotland (Managing Director, 1 December 2026). Read 1 December
+// 2026: Scotland's Domestic Abuse and Forced Marriage Helpline from Citizens
+// Advice Scotland's page ("24 hours a day, 7 days a week"; men and women);
+// Rape Crisis Scotland from rapecrisisscotland.org.uk/help-helpline.
+export const SDAFMH = `Scotland's Domestic Abuse and Forced Marriage Helpline
+For anyone in Scotland
+0800 027 1234 (24/7)
+https://sdafmh.org.uk`;
+
+export const RAPE_CRISIS_SCOTLAND = `Rape Crisis Scotland
+For anyone in Scotland aged 13 and over
+08088 01 03 02 (free, every day, 5pm to midnight)
+https://www.rapecrisisscotland.org.uk`;
+
+// The national lines by jurisdiction, as getShelterInfo does
+// (serviceMatcher.ts). Jurisdiction is set from the postcode; until then the
+// session's initial value, England, applies.
+export function nationalDVLines(session: SessionState): string {
+  return session.jurisdiction === 'SCOTLAND'
+    ? `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`
+    : `${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
+}
+
+export function nationalSVLines(session: SessionState): string {
+  const rapeCrisis = session.jurisdiction === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : RAPE_CRISIS;
+  return `${rapeCrisis}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
+}
+
 const SHELTER_DV = `HOUSING ADVICE
 Shelter - Domestic Violence Advice
 https://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse`;
@@ -524,14 +573,14 @@ export function dvContacts(session: SessionState, heading: string, national: str
 
 export function buildGeneralDVExit(session: SessionState, extra: DVExtra = {}): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this is happening.")
-    + dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', `${NDAH}\n\n${MANKIND}\n\n${GALOP}`, extra);
+    + dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', nationalDVLines(session), extra);
   return { ...safeguardingExit('DV_GENERAL', session.userType, 'DOMESTIC_ABUSE'), text: withQuickExitNote(text) };
 }
 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this has happened.")
     + buildSARCInfo(session, reachedFromSafetyRoute(session))
-    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
+    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`;
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
   return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };
 }
@@ -551,8 +600,10 @@ function crisisUnclearHelp(session: SessionState): RoutingResult {
       : `If they're in immediate danger, call 999. If they can't speak, call 999 and cough or tap if they can. On a mobile, press 55 when asked.`,
     `I'm not sure I've understood, so here is who can help right now. ${self ? 'You' : 'They'} can choose who to contact.`,
     // The same lines as the general domestic abuse exit, Galop included.
-    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-    `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
+    `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
+    session.jurisdiction === 'SCOTLAND'
+      ? `SEXUAL VIOLENCE\nRape Crisis Scotland\n08088 01 03 02 (free, every day, 5pm to midnight)`
+      : `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
     self ? `IF YOU'RE THINKING ABOUT HARMING YOURSELF\nSamaritans\n116 123 (free, 24/7)` : `IF THEY'RE THINKING ABOUT HARMING THEMSELVES\nSamaritans\n116 123 (free, 24/7)`,
     self ? `IF YOU'RE UNDER 16\nChildline\n0800 1111` : `IF THEY'RE UNDER 16\nChildline\n0800 1111`,
     `If none of these is what ${self ? 'you need' : 'they need'}, we can carry on and find other support.`,

@@ -862,8 +862,10 @@ export function getShelterInfo(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND')
 export function getStreetLinkInfo(): DefaultOrg {
   return {
     name: "StreetLink",
-    phone: "0300 500 0914",
-    website: "https://streetlink.org.uk",
+    // Web only: StreetLink has no phone line (original phrasebank v7;
+    // Managing Director, 1 December 2026).
+    phone: null,
+    website: "https://thestreetlink.org.uk",
     description: "Alert local outreach teams to help someone sleeping rough"
   };
 }

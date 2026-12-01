@@ -1495,7 +1495,7 @@ describe('Quick route: age for housing, under-16 exit, Children\'s Services firs
     const { result } = converse([...quickHousing(WOLVERHAMPTON), '2', '3', '6', '2']); // not sure about social worker; sleeping rough or nowhere tonight, no Housing Options
     expect(result.text).toContain('make a StreetLink alert');
     expect(result.text).toContain('OUTREACH SUPPORT');
-    expect(result.text).toContain('https://streetlink.org.uk');
+    expect(result.text).toContain('https://thestreetlink.org.uk');
     expect(result.text.indexOf('Children\'s Services or a social worker')).toBeLessThan(result.text.indexOf('HOUSING OPTIONS'));
   });
 

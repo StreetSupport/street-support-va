@@ -6,7 +6,7 @@ import type { GateType, SessionState } from '../lib/types';
 import { createSession, processInput, interceptUnder16Age } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
 import { startSafetyRoute, parseSafetyChoice, isSafetyGate } from '../lib/handlers/safety';
-import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK } from '../lib/handlers/crisis';
+import { GALOP, MANKIND, MENS_ADVICE_LINE, NDAH, RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, SDAFMH, SURVIVORS_UK, crisisQuestionFallback } from '../lib/handlers/crisis';
 
 function sessionAt(gate: GateType, extra: Partial<SessionState> = {}): SessionState {
   return { ...createSession('test'), currentGate: gate, ...extra };
@@ -247,9 +247,9 @@ describe('Safety from harm route', () => {
 // open (Managing Director, 30 November 2026).
 
 describe('The shared national lines on the Safety route', () => {
-  test('domestic abuse, help now: the three lines exactly as on the general exit', () => {
+  test('domestic abuse, help now: the four lines exactly as on the general exit', () => {
     const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'DOMESTIC_ABUSE' }), '2');
-    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`);
+    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`);
     expect(r.text).toContain('Monday to Friday, 10am to 4pm, not bank holidays');
     expect(r.text).toContain("see galop.org.uk for today's hours");
   });
@@ -260,9 +260,9 @@ describe('The shared national lines on the Safety route', () => {
     expect(r.text).toContain('Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252');
   });
 
-  test('the general Safety screen uses the same blocks, with all three domestic abuse lines', () => {
+  test('the general Safety screen uses the same blocks, with all four domestic abuse lines', () => {
     const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'OTHER' }), '1');
-    expect(r.text).toContain(`DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`);
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`);
     expect(r.text).toContain(RAPE_CRISIS);
   });
 
@@ -272,5 +272,73 @@ describe('The shared national lines on the Safety route', () => {
     const { phrasebank } = require('../lib/phrasebank') as { phrasebank: Record<string, { text: string }> };
     const old = Object.entries(phrasebank).filter(([, p]) => /National Domestic Violence Helpline/.test(p.text)).map(([k]) => k);
     expect(old).toEqual([]);
+  });
+});
+
+// Scotland: Scotland's Domestic Abuse and Forced Marriage Helpline in place of
+// the National Domestic Abuse Helpline, Rape Crisis Scotland in place of Rape
+// Crisis England & Wales, and no Men's Advice Line, which is for England and
+// Wales (Managing Director, 1 December 2026). Jurisdiction is set from the
+// postcode, so these sessions set it directly.
+
+describe('Scotland: the national lines by jurisdiction', () => {
+  const scot = { jurisdiction: 'SCOTLAND' } as Partial<SessionState>;
+  const SCOTLAND_DV = `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`;
+
+  test('the general domestic abuse exit shows the Scottish helpline, ManKind and Galop', () => {
+    const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Prefer not to say' }), '2');
+    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${SCOTLAND_DV}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+    expect(r.text).not.toContain("Men's Advice Line");
+  });
+
+  test('the female gendered exit shows the Scottish helpline, not the England line', () => {
+    const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Female' }), '2');
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${SDAFMH}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+  });
+
+  test('the male gendered exit shows ManKind, without the Men\'s Advice Line', () => {
+    const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Male' }), '2');
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${MANKIND}`);
+    expect(r.text).not.toContain("Men's Advice Line");
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+  });
+
+  test('the crisis fallback shows the Scottish helpline and Rape Crisis Scotland', () => {
+    const r = crisisQuestionFallback(sessionAt('GATE0_CRISIS_DANGER', scot));
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${SCOTLAND_DV}`);
+    expect(r.text).toContain('SEXUAL VIOLENCE\nRape Crisis Scotland\n08088 01 03 02');
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+    expect(r.text).not.toContain('Rape Crisis England');
+  });
+
+  test('Safety route, help now: the Scottish domestic abuse and sexual violence lines', () => {
+    const dv = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'DOMESTIC_ABUSE' }), '2');
+    expect(dv.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${SCOTLAND_DV}`);
+    expect(dv.text).not.toContain('National Domestic Abuse Helpline');
+    const sv = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
+    expect(sv.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS_SCOTLAND}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
+    expect(sv.text).not.toContain('Rape Crisis England');
+  });
+
+  test('the general Safety screen: the Scottish domestic abuse and sexual violence lines', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'OTHER' }), '1');
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${SCOTLAND_DV}`);
+    expect(r.text).toContain(`SEXUAL VIOLENCE\n${RAPE_CRISIS_SCOTLAND}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+    expect(r.text).not.toContain('Rape Crisis England');
+  });
+
+  // The swap is by exact text, so this catches a phrasebank change that would
+  // otherwise leave the England line showing in Scotland.
+  test.each([
+    ['self', { userType: 'SELF' }],
+    ['supporter', { userType: 'SUPPORTER', isSupporter: true }],
+    ['professional', { userType: 'PROFESSIONAL', isSupporter: true }],
+  ] as [string, Partial<SessionState>][])('the female sexual violence exit (%s) has Rape Crisis Scotland, not Rape Crisis England', (_who, extra) => {
+    const r = processInput(sessionAt('SA_GENDER_ASK', { ...scot, ...extra }), '1');
+    expect(r.text).toContain(RAPE_CRISIS_SCOTLAND);
+    expect(r.text).not.toContain('Rape Crisis England');
   });
 });
