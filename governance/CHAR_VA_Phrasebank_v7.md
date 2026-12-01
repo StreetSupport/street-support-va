@@ -392,19 +392,19 @@ USER_TEXT (EXACT - copy/paste only):
 
 "What would you like information about?
 
-- Your rights and eligibility for housing help
+- How councils decide what help they can offer
 - Preventing homelessness (keeping your home)
 - How council housing processes work
-- What support services are available
-- Eviction, notices, and emergency situations
+- Registering for social housing
+- Eviction, notices and emergency situations
 - Other housing or homelessness question"
 
 ALLOWED_RESPONSES (enumerated):
-1. Your rights and eligibility for housing help
+1. How councils decide what help they can offer
 2. Preventing homelessness (keeping your home)
 3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
+4. Registering for social housing
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question
 
 INTENT_MAPPING:
@@ -427,19 +427,19 @@ USER_TEXT (EXACT - copy/paste only):
 
 "What would they like information about?
 
-- Their rights and eligibility for housing help
+- How councils decide what help they can offer
 - Preventing homelessness (keeping their home)
 - How council housing processes work
-- What support services are available
-- Eviction, notices, and emergency situations
+- Registering for social housing
+- Eviction, notices and emergency situations
 - Other housing or homelessness question"
 
 ALLOWED_RESPONSES (enumerated):
-1. Their rights and eligibility for housing help
+1. How councils decide what help they can offer
 2. Preventing homelessness (keeping their home)
 3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
+4. Registering for social housing
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question
 
 INTENT_MAPPING: (same as SELF variant)
