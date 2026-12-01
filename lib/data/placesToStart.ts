@@ -40,19 +40,38 @@ export interface PlaceToStart {
 
 export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status: 'unavailable' };
 
-// Who a place to start is only for, keyed by PlacesToStart.ListingId. Copied
-// from the website (src/data/placeToStartRestrictions.ts, same branch), so the
-// assistant and the website say the same thing. Temporary until the rebuild
-// writes a restriction field onto PlacesToStart.
+// Who a place to start is for, keyed by PlacesToStart.ListingId. The same
+// labels as the website (src/data/placeToStartRestrictions.ts, fork commit
+// b95481c, 1 December 2026), so the assistant and the website say the same
+// thing:
+// - "only for" reads "For ... only"; "designed for" reads "For ...", with no
+//   "only" (Managing Director, 1 December 2026).
+// - Women's places to start are for women only (decision 59). Aspiring Futures
+//   is for women and young people (decision 62). Every family hub network
+//   carries the families entry (one class, 20 November 2026).
+// A label only: it is shown on the card and filters nothing. Temporary until
+// the rebuild writes a restriction field onto PlacesToStart.
+const WOMEN_ONLY = 'For women only';
+const VETERANS = 'For veterans';
+const FAMILIES = 'For parents and families';
+
 export const PLACE_TO_START_RESTRICTIONS: Record<string, string> = {
-  'royal-british-legion#PTS-LD-royal-british-legion-04': 'For veterans',
-  'royal-british-legion#PTS-LD-royal-british-legion-05': 'For veterans',
-  'royal-british-legion#PTS-LD-royal-british-legion-06': 'For veterans',
-  'aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04': 'For women only',
-  'fwt-a-centre-for-women#PTS-organisation': 'For women only',
-  'the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03': 'For women only',
-  'walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04': 'For women only',
-  'family-hub-network-dudley#O1': 'For parents and families',
+  'royal-british-legion#PTS-LD-royal-british-legion-04': VETERANS,
+  'royal-british-legion#PTS-LD-royal-british-legion-05': VETERANS,
+  'royal-british-legion#PTS-LD-royal-british-legion-06': VETERANS,
+  'aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04': 'For women and young people',
+  'fwt-a-centre-for-women#PTS-organisation': WOMEN_ONLY,
+  'the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03': WOMEN_ONLY,
+  'walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04': WOMEN_ONLY,
+  'family-hub-network-dudley#O1': FAMILIES,
+  'birmingham-family-hubs#PTS-confirm-first': FAMILIES,
+  'coventry-family-hubs#PTS-organisation': FAMILIES,
+  'sandwell-family-hubs#PTS-organisation': FAMILIES,
+  'sandwell-family-hubs#PTS-confirm-first': FAMILIES,
+  'solihull-family-hubs#PTS-organisation': FAMILIES,
+  'walsall-family-hubs#PTS-organisation': FAMILIES,
+  'wolverhampton-best-start-family-hubs#PTS-organisation': FAMILIES,
+  'wolverhampton-best-start-family-hubs#PTS-confirm-first': FAMILIES,
   'home-start-birmingham#L1': 'For families with at least one child under 5',
   'bardsley-youth-project#PTS-LD-bardsley-youth-project-02': 'For young people aged 16 to 25',
 };
