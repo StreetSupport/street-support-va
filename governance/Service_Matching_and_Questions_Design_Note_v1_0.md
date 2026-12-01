@@ -441,11 +441,15 @@ Decided by the Managing Director on 1 December 2026:
 4. **The assistant's own advice texts:** the 12 `ADVICE_*` advice texts and `B5A_ADVICE_TYPE` are retired, in the same pull request that switches to the website's advice, so there is never a gap. That pull request also removes `B5A_ADVICE_TYPE` from `lib/data/liveReadGates.ts` and `lib/types.ts`. The boundary line (`ADVICE_BOUNDARY`) and the bridge (`ADVICE_BRIDGE`), with their supporter versions, stay.
 5. **Checking back on typed advice questions later in a conversation:** a later phase (backlog item 102).
 
-How it works in the conversation, as proposed in the design note. These points are not among the five decisions above, and are confirmed when the build is reviewed:
+How it works in the conversation, as built in VA #114 and confirmed by the Managing Director on 1 December 2026:
 
 - **Advice stays early,** as in the original WatsonX design: choosing advice at the first question shows the first screen people already know, without "Things to do and people to meet" and with "If any of these apply to you", so no more than eight options. A topic then lists its questions; housing asks one short question first.
 - **Each answer** shows the website's short answer (the supporter version when someone is asking for another person), a link to the full answer, a link to Find Help on the question's category, and the existing bridge. Its first option, "Connect me to support services", goes straight into the services route for the same need. The boundary line shows once per conversation.
-- **Services lead back to advice:** every results screen ends with one line linking to the matching question. A matching table links each assistant answer to a question id, because category alone is not enough.
+- **Services lead back to advice:** every results screen links to the matching question ("Read more about this"), and on the full route to any situation an answer already marks. A matching table links each assistant answer to a question id, because category alone is not enough. On the quicker route, someone leaving prison is linked to the leaving prison question, because it answers the need they stated.
+- **A situation question counts only once confirmed:** after a situation question and "Connect me to support services", the assistant asks once, after "who is this for?", whether it applies ("You looked at advice for people leaving prison. Does that apply to you?"). Only a yes is used, as that profile answer, on either route. No or "prefer not to say" assumes nothing (the assistant acts only on what the person confirms, 27 November 2026).
+- **"You" wording on the advice path:** advice comes before "who is this for?", so the advice path uses the "you" wording; results after that use the supporter wording where it applies. To be watched in the trial.
+- **"Connect me to support services"** keeps the five opening screens (route, name, place, used before, who for), then goes straight to the same need.
+- **Safety while its route is switched off:** left off the advice menu, as on the first screen.
 - **Never on** the crisis question, the under-16 exit, the name question or the noticing step.
 - **Data:** the assistant sends the website only the area's name, from its server. What the analytics records about advice is considered when the analytics is designed.
 
