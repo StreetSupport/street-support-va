@@ -156,6 +156,9 @@ const SECTION_HEADERS: Record<string, string> = {
   // The shared national lines (crisis.ts), one card per line.
   'NATIONAL DOMESTIC ABUSE LINES': 'National Domestic Abuse Lines',
   'NATIONAL SEXUAL VIOLENCE LINES': 'National Sexual Violence Lines',
+  'LOCAL SEXUAL ASSAULT REFERRAL CENTRE': 'Local Sexual Assault Referral Centre',
+  'LOCAL DOMESTIC ABUSE SUPPORT': 'Local Domestic Abuse Support',
+  'UNDER 18 SEXUAL ASSAULT SERVICE': 'Under 18 Sexual Assault Service',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -282,6 +285,13 @@ export function parseServiceContent(text: string): ParsedContent {
     // Standard parsing for other sections
     const looksLikeOrgName = 
       !trimmed.startsWith('http') && 
+      // A line with a web address in it, or a way to contact the line above,
+      // is never an organisation's name (SurvivorsUK's webchat and text lines).
+      !trimmed.includes('http') &&
+      !trimmed.toLowerCase().startsWith('webchat') &&
+      !trimmed.toLowerCase().startsWith('text or whatsapp') &&
+      // An out-of-hours note about another line belongs to the card above.
+      !trimmed.toLowerCase().includes('covers outside hours') &&
       !trimmed.startsWith('0') && 
       // A line with a link or a phone number in it belongs to the card above
       // (SurvivorsUK's webchat and text lines), never starts a new one.
