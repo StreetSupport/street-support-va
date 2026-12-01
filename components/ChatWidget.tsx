@@ -190,7 +190,7 @@ const CLOSING_LINE = [
 // such as valleyhouse.org.uk: the card's link, not its description.
 const BARE_WEB_ADDRESS = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(org\.uk|co\.uk|gov\.uk|nhs\.uk|ac\.uk|uk|org|com|net)(\/\S*)?$/i;
 
-function parseServiceContent(text: string): ParsedContent {
+export function parseServiceContent(text: string): ParsedContent {
   const isServiceResponse =
     text.includes('found some services') ||
     sectionHeaderKeys.some(h => text.includes(h));
@@ -326,6 +326,10 @@ function parseServiceContent(text: string): ParsedContent {
       // A line describing the card above (ManKind's "Confidential support for men...").
       !trimmed.toLowerCase().startsWith('confidential ') &&
       !trimmed.startsWith('0') && 
+      // A line with a link or a phone number in it belongs to the card above
+      // (SurvivorsUK's webchat and text lines), never starts a new one.
+      !/https?:\/\//.test(trimmed) &&
+      !/\b0\d{3}/.test(trimmed) &&
       !trimmed.includes('(free') &&
       // Exclude description-like patterns
       !trimmed.toLowerCase().startsWith('they ') &&
