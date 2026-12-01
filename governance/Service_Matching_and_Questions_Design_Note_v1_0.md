@@ -447,7 +447,7 @@ How it works in the conversation, as proposed in the design note. These points a
 - **Each answer** shows the website's short answer (the supporter version when someone is asking for another person), a link to the full answer, a link to Find Help on the question's category, and the existing bridge. Its first option, "Connect me to support services", goes straight into the services route for the same need. The boundary line shows once per conversation.
 - **Services lead back to advice:** every results screen ends with one line linking to the matching question. A matching table links each assistant answer to a question id, because category alone is not enough.
 - **Never on** the crisis question, the under-16 exit, the name question or the noticing step.
-- **Data:** the assistant sends the website only the area's name, from its server. What the analytics records about advice is settled in the VA Analytics Contract (VA #112).
+- **Data:** the assistant sends the website only the area's name, from its server. What the analytics records about advice is considered when the analytics is designed.
 
 Two faults in the current advice menu are fixed separately (VA #113): "Your rights and eligibility for housing help" broke the rule against duty, must and entitlement wording (MD, 2 November 2026), and "What support services are available" led to the text on registering for social housing.
 
