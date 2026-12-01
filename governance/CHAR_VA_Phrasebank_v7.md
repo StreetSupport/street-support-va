@@ -392,19 +392,19 @@ USER_TEXT (EXACT - copy/paste only):
 
 "What would you like information about?
 
-- Your rights and eligibility for housing help
+- How councils decide what help they can offer
 - Preventing homelessness (keeping your home)
 - How council housing processes work
-- What support services are available
-- Eviction, notices, and emergency situations
+- Registering for social housing
+- Eviction, notices and emergency situations
 - Other housing or homelessness question"
 
 ALLOWED_RESPONSES (enumerated):
-1. Your rights and eligibility for housing help
+1. How councils decide what help they can offer
 2. Preventing homelessness (keeping your home)
 3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
+4. Registering for social housing
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question
 
 INTENT_MAPPING:
@@ -427,19 +427,19 @@ USER_TEXT (EXACT - copy/paste only):
 
 "What would they like information about?
 
-- Their rights and eligibility for housing help
+- How councils decide what help they can offer
 - Preventing homelessness (keeping their home)
 - How council housing processes work
-- What support services are available
-- Eviction, notices, and emergency situations
+- Registering for social housing
+- Eviction, notices and emergency situations
 - Other housing or homelessness question"
 
 ALLOWED_RESPONSES (enumerated):
-1. Their rights and eligibility for housing help
+1. How councils decide what help they can offer
 2. Preventing homelessness (keeping their home)
 3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
+4. Registering for social housing
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question
 
 INTENT_MAPPING: (same as SELF variant)
@@ -1127,7 +1127,7 @@ OUTPUT CONTRACT: print USER_TEXT exactly. No added sentences. No edits. No softe
 USER_TEXT (EXACT - copy/paste only):
 
 "If you'd like to, you can make a StreetLink alert. This lets your local outreach team know where you are so they can try to find you and offer support. You can do that here:
-https://streetlink.org.uk
+https://thestreetlink.org.uk
 
 Once you submit the alert, your information goes straight to a local outreach team. They'll do their best to find you, check in, and connect you with the right help.
 
@@ -3153,7 +3153,7 @@ PURPOSE: Conditional output at terminal when social_services = "No" AND (age_cat
 
 USER_TEXT (EXACT - copy/paste only):
 
-"Based on your situation, you may be entitled to support from social services. They have a duty to help young people and care leavers with housing.
+"Social services can usually help young people and care leavers with housing. What they can offer depends on your situation.
 
 You can contact your local council and ask for the Children's Services or Leaving Care team.
 
@@ -3170,7 +3170,7 @@ OUTPUT CONTRACT: print USER_TEXT exactly. No added sentences. No edits. No softe
 
 USER_TEXT (EXACT - copy/paste only):
 
-"Based on their situation, they may be entitled to support from social services. Social services have a duty to help young people and care leavers with housing.
+"Social services can usually help young people and care leavers with housing. What they can offer depends on their situation.
 
 They can contact their local council and ask for the Children's Services or Leaving Care team.
 
@@ -3759,7 +3759,7 @@ StreetLink passes alerts to local authorities and outreach services, who can try
 
 If you are able to, sharing details such as location and time can help teams respond.
 
-StreetLink: https://streetlink.org.uk"
+StreetLink: https://thestreetlink.org.uk"
 
 NO EXTRA WRAPPERS: true
 
@@ -4044,7 +4044,7 @@ These services can help:
 [Local phone number]
 
 - Shelter Emergency Helpline
-0808 800 4444 (free, 8am-8pm weekdays, 9am-5pm weekends)
+0808 800 4444 (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)
 https://england.shelter.org.uk/get_help/helpline
 
 - Crisis
@@ -4329,7 +4329,7 @@ USER_TEXT (EXACT - copy/paste only):
 Find your local council: https://www.gov.uk/find-local-council
 
 If you need immediate advice:
-Shelter: 0808 800 4444 (free, 8am-8pm weekdays, 9am-5pm weekends)
+Shelter: 0808 800 4444 (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)
 https://england.shelter.org.uk"
 
 NO EXTRA WRAPPERS: true
@@ -4641,7 +4641,7 @@ USER_TEXT (EXACT - copy/paste only):
 "These organisations can help with your situation:
 
 Shelter (housing advice and legal support):
-0808 800 4444 (free, 8am-8pm weekdays, 9am-5pm weekends)
+0808 800 4444 (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)
 https://shelter.org.uk/get_help
 
 Citizens Advice (benefits, debt, and housing rights):
@@ -4674,7 +4674,7 @@ USER_TEXT (EXACT - copy/paste only):
 "These organisations can help with their situation:
 
 Shelter (housing advice and legal support):
-0808 800 4444 (free, 8am-8pm weekdays, 9am-5pm weekends)
+0808 800 4444 (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)
 https://shelter.org.uk/get_help
 
 Citizens Advice (benefits, debt, and housing rights):
@@ -5100,7 +5100,7 @@ If things change or become more urgent, you can reach out for specialist support
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.
 
 You can also return here at any time. Take care."
 
@@ -5125,7 +5125,7 @@ If things change or become more urgent for them, you can share this specialist s
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.
 
 They can also return here at any time. Take care."
 
@@ -5428,7 +5428,7 @@ You may want to contact:
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.
 
 Shelter advisers can explain eviction processes and what options may exist in situations like this.
 
@@ -5463,7 +5463,7 @@ You may want to share:
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.
 
 If they are in Scotland:
 Shelter Scotland
@@ -5507,7 +5507,7 @@ You may also find it helpful to speak with Shelter, who can explain how the syst
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.
 
 Would you like me to help look up the contact details for your local council?"
 
@@ -5546,7 +5546,7 @@ They may also find it helpful to speak with Shelter, who can explain how the sys
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.
 
 Would you like me to help look up the contact details for their local council?"
 
@@ -5640,11 +5640,11 @@ Tell them:
 If it's outside office hours:
 Many councils have an out-of-hours emergency line -- check your council's website or call their main number for a recorded message with the emergency number.
 
-Shelter Emergency Helpline: 0808 800 4444 (8am-8pm weekdays, 9am-5pm weekends)
+Shelter Emergency Helpline: 0808 800 4444 (Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)
 They can help you understand your options and what to say to the council.
 
 If you're sleeping rough tonight and need immediate help:
-StreetLink: https://streetlink.org.uk
+StreetLink: https://thestreetlink.org.uk
 
 Would you like me to find your specific council's contact details?"
 
@@ -5678,11 +5678,11 @@ They should tell the council:
 If it's outside office hours:
 Many councils have an out-of-hours emergency line -- check the council's website or call their main number for a recorded message with the emergency number.
 
-Shelter Emergency Helpline: 0808 800 4444 (8am-8pm weekdays, 9am-5pm weekends)
+Shelter Emergency Helpline: 0808 800 4444 (Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)
 Shelter can help them understand their options and what to say to the council.
 
 If they're sleeping rough tonight and need immediate help:
-StreetLink: https://streetlink.org.uk
+StreetLink: https://thestreetlink.org.uk
 
 Would you like me to find the specific council's contact details?"
 

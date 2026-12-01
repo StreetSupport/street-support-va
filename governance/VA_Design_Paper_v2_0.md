@@ -330,7 +330,7 @@ Reached from the crisis gate, the safety question in housing, the main menu or a
   - Gender is the only population question.
   - The sexual violence route also includes these listings as candidates.
   - The option stays out of the launch build until its wording has been tested with the organisations whose listings carry the tag. Until then those services are reached through "See all" and the sexual violence route. (MD, 8 November 2026.)
-- **Advice on what I can do:** a link to the website's advice page, opened in a new tab, with one approved line saying what the page covers. No second copy of the advice. (MD, 8 November 2026.)
+- **Advice on what I can do:** a link to the matching question on the website's advice page, opened in a new tab, with one approved line saying what it covers and no short answer from the website, until the safety route decisions are settled. Built in VA #114 for the technical lead's review, off with the route until it is switched on (MD, 1 December 2026). "Something else" links to the website's safety page; FGM has no link until the website has a page on it (MD, 1 December 2026). Elsewhere the assistant shows the website's short answer, then the link (Service Matching and Questions Design Note, section 17). No second copy of the advice. (MD, 8 November 2026; 1 December 2026, design note section 17, decision 3.)
 
 ### 3.7 Other needs
 
@@ -374,6 +374,8 @@ Drawn from the WMCA listing packs of 1 November 2026, the only data read so far.
 6. **"See all on Street Support"** after the cards. It opens the website's listing for the category and area. That page applies none of the assistant's choices about the person: it is not narrowed by position and applies no hard gates, so it shows broader platform results, not the assistant's filtered set. Every service the assistant did not exclude is reachable there. Today the link goes to the council area's page for an old category (`buildSSNBrowseLink`, VA `staging`); it moves to the V4 category with the matcher build.
 
 These come in addition to the statutory routes and fixed contacts, which are always shown. (MD, 1 November 2026.)
+
+**A situation read in advice counts once confirmed.** Where someone reads advice for a situation (leaving prison, leaving care, the armed forces, LGBTQ+, parents) and then asks to be connected to services, the assistant asks once whether it applies to them. Only a yes is used, as that profile answer, in their results. No, or "prefer not to say", assumes nothing. (MD, 1 December 2026; Service Matching and Questions Design Note, section 17.)
 
 ---
 
@@ -496,7 +498,7 @@ Immigration is type C, not B, because immigration advice can only come from a re
 
 ## 11. Left to explore (Managing Director)
 
-1. **Quick exit:** designed, 19 November 2026 ("Quick exit: proposal for review", Managing Director). It is on every screen of the assistant and every page of the website, which covers the pages the assistant links to, including the advice pages (3.6).
+1. **Quick exit:** designed, 19 November 2026 ("Quick exit: proposal for review", Managing Director). It is on every screen of the assistant and every page of the website, which covers the pages the assistant links to, including the advice pages (3.6). It is built in the assistant; on the website it is designed but not yet built. The Safety route is not switched on until the quick exit is live on the website's advice pages, because its link opens one of them in a new tab (MD, 1 December 2026).
 2. **Rotation of equal fits:** reviewed in practice once the matcher runs.
 3. **Alcohol floor for Addiction:** left open for now; no national alcohol helpline has been verified at source. (MD, 8 November 2026.)
 4. **Leaving prison or hospital:** two answers, each its own pathway (MD, 20 November 2026; Endpoints Contract). The option wording is to be confirmed.
@@ -516,8 +518,8 @@ Things this design needs that do not yet exist. Rounds are the VA plan's review 
 |---|---|---|---|---|---|
 | 1 | Quick exit design, covering the assistant and linked website pages. A release gate for the journeys it covers | MD; James | Week of 16 November (extract: C3) | Works from every Safety screen and linked page | Safeguarding review, James |
 | 2 | Safety pathway: every entry route preserves the prescribed exits, state reset and restart (3.6), and a safeguarding disclosure at any question, on any pathway, interrupts the sequence at once | Claude Code; James | With the Safety build | One test per entry route; one per question for interruption | Safeguarding review, James |
-| 3 | Website advice: check the domestic abuse and sexual violence pages; write the modern slavery page from official guidance | MD | Before launch (extract 2.16: by M6) | Page read against its approved line | MD |
-| 4 | One approved line per advice page, in the phrasebank | MD drafts; James reviews | With each page; Safety lines week of 16 November | Phrasebank entry | James |
+| 3 | Website advice: check the domestic abuse and sexual violence pages; write the modern slavery page from official guidance | MD | Before launch (extract 2.16: by M6) | Page read against its short answer | MD |
+| 4 | A short answer for each advice question, in the website's advice files, which the website and the assistant both read (one copy; MD, 1 December 2026). On the Safety route, one approved line per advice link, in the phrasebank, until its decisions are settled (design note section 17, decision 3) | MD drafts; James reviews | With each page; Safety lines week of 16 November | Advice file entry | James |
 | 5 | Data protection (D2): for every question on every pathway, its purpose, necessity there, lawful basis, special category or criminal offence condition, data flow, retention, effect on matching and what happens on a decline. Ethnicity under Article 9; LGBTQ+, health and convictions beyond domestic abuse and sexual violence; dogs. Correct the Appropriate Policy Document's "no logs" line. Record that the extra-questions screen is not consent | MD; James reviews the notes | By M6 (extract 2.14, 2.20) | Each built question has a D2 row | As the D2 notes require |
 | 6 | Ethnicity: superseded. No community is recorded per listing, because any answer except White British lifts services tagged "Ethnic minority communities" (MD, 9 November 2026, superseding the 8 November named-community rule; 3.1) | MD | None | None | None |
 | 7 | Four VA contracts for board ratification: Housing Pathway Endpoints, Non-Housing Pathway Endpoints, Service Matching v2 and VA Analytics v2. The VA works to all four, but none has been ratified. The technical lead checks each against the code first, and the VA Governance Overview's "Approved baseline" lines are corrected in the same pass. Already recorded: pipeline `reports/board_preparation/JAMES_VA_CONTRACTS_FOR_RATIFICATION.md` and `PIPELINE_BACKLOG.md`, both on main. Other status lines that read draft are wording not yet updated (MD, 8 November 2026) | James, then MD | As the backlog item sets it: before the board papers | Each contract checked against the code | Board ratification |
