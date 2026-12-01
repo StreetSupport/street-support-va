@@ -154,9 +154,9 @@ This is entirely up to you - which would you prefer?
 2. Preventing homelessness (keeping your home)
 3. How council housing processes work
 4. Registering for social housing
-5. Eviction, notices, and emergency situations
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question`,
-    options: ["How councils decide what help they can offer", "Preventing homelessness (keeping your home)", "How council housing processes work", "Registering for social housing", "Eviction, notices, and emergency situations", "Other housing or homelessness question"]
+    options: ["How councils decide what help they can offer", "Preventing homelessness (keeping your home)", "How council housing processes work", "Registering for social housing", "Eviction, notices and emergency situations", "Other housing or homelessness question"]
   },
 
   B4_ADVICE_TOPIC_SELECTION__SUPPORTER: {
@@ -166,9 +166,9 @@ This is entirely up to you - which would you prefer?
 2. Preventing homelessness (keeping their home)
 3. How council housing processes work
 4. Registering for social housing
-5. Eviction, notices, and emergency situations
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question`,
-    options: ["How councils decide what help they can offer", "Preventing homelessness (keeping their home)", "How council housing processes work", "Registering for social housing", "Eviction, notices, and emergency situations", "Other housing or homelessness question"]
+    options: ["How councils decide what help they can offer", "Preventing homelessness (keeping their home)", "How council housing processes work", "Registering for social housing", "Eviction, notices and emergency situations", "Other housing or homelessness question"]
   },
 
   ADVICE_BOUNDARY: {
