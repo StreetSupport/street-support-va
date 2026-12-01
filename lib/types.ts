@@ -40,8 +40,11 @@ export type GateType =
   // Profiling
   | 'IMMIGRATION_STATUS_ASK'
   | 'LGBTQ_SPECIALIST_ASK'
-  // Advice Mode
-  | 'B4_ADVICE_TOPIC_SELECTION'
+  // Advice: the website's answers (design note section 17)
+  | 'ADVICE_TOPIC'
+  | 'ADVICE_HOUSING_SITUATION'
+  | 'ADVICE_QUESTION'
+  | 'ADVICE_SITUATION_CONFIRM'
   | 'ADVICE_BRIDGE'
   // Core Profiling
   | 'B1_LOCAL_AUTHORITY'
@@ -52,7 +55,6 @@ export type GateType =
   // "I'm not sure where to start" (design paper, Part C, section 2)
   | 'B5_NOT_SURE'
   | 'B5_HOUSING_OFFER'
-  | 'B5A_ADVICE_TYPE'
   | 'B5_PROFILE_AGE'
   | 'B5_YOUTH_SOCIAL_SERVICES'
   | 'B5_PROFILE_GENDER'
@@ -173,6 +175,20 @@ export interface SessionState {
   noticingHousing?: 'no-settled-place' | 'keep-home' | null;
   additionalNeeds: string[];
   needCount: number;
+
+  // Advice (lib/handlers/advice.ts): the topic chosen, which also says where
+  // "Connect me to support services" goes; the questions listed on screen; and
+  // whether the boundary line has been shown this conversation.
+  adviceTopic?: string | null;
+  adviceList?: string[] | null;
+  adviceBoundaryShown?: boolean;
+  // The advice screen built on the fly (topics, or a topic's questions), so a
+  // typed answer can be read against what was shown.
+  adviceScreen?: { text: string; options: string[] } | null;
+  // A situation question the person read before "Connect me to support
+  // services" (for example situations.armed_forces). It counts only once they
+  // confirm it applies (Managing Director, 1 December 2026).
+  adviceSituation?: string | null;
 
   // Homelessness
   homeless: boolean | null;

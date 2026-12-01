@@ -147,30 +147,6 @@ This is entirely up to you - which would you prefer?
   // ADVICE MODE
   // ============================================================
 
-  B4_ADVICE_TOPIC_SELECTION: {
-    text: `What would you like information about?
-
-1. Your rights and eligibility for housing help
-2. Preventing homelessness (keeping your home)
-3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
-6. Other housing or homelessness question`,
-    options: ["Your rights and eligibility for housing help", "Preventing homelessness (keeping your home)", "How council housing processes work", "What support services are available", "Eviction, notices, and emergency situations", "Other housing or homelessness question"]
-  },
-
-  B4_ADVICE_TOPIC_SELECTION__SUPPORTER: {
-    text: `What would they like information about?
-
-1. Their rights and eligibility for housing help
-2. Preventing homelessness (keeping their home)
-3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
-6. Other housing or homelessness question`,
-    options: ["Their rights and eligibility for housing help", "Preventing homelessness (keeping their home)", "How council housing processes work", "What support services are available", "Eviction, notices, and emergency situations", "Other housing or homelessness question"]
-  },
-
   ADVICE_BOUNDARY: {
     text: `I can explain how things usually work, but for advice about your specific situation it's best to speak to a specialist service. I can help you find one.`
   },
@@ -196,6 +172,95 @@ This is entirely up to you - which would you prefer?
 3. That's all we needed, thanks`,
     options: ["Connect them to support services", "We have another question", "That's all we needed, thanks"]
   },
+
+  // The advice path reads the website's answers (lib/handlers/advice.ts;
+  // Service Matching and Questions Design Note, section 17). These are only the
+  // assistant's own framing lines: the advice itself is the website's.
+
+  ADVICE_TOPIC: {
+    text: `What would you like to know about?`
+  },
+
+  ADVICE_TOPIC__SUPPORTER: {
+    text: `What would they like to know about?`
+  },
+
+  ADVICE_HOUSING_SITUATION: {
+    text: `Which is closest to your situation?
+
+1. I want to keep my home
+2. I need somewhere to live
+3. I've recently moved in`,
+    options: ["I want to keep my home", "I need somewhere to live", "I've recently moved in"]
+  },
+
+  ADVICE_HOUSING_SITUATION__SUPPORTER: {
+    text: `Which is closest to their situation?
+
+1. They want to keep their home
+2. They need somewhere to live
+3. They've recently moved in`,
+    options: ["They want to keep their home", "They need somewhere to live", "They've recently moved in"]
+  },
+
+  ADVICE_SITUATIONS_OPTION: {
+    text: `If any of these apply to you`
+  },
+
+  ADVICE_SITUATIONS_OPTION__SUPPORTER: {
+    text: `If any of these apply to them`
+  },
+
+  ADVICE_SITUATION_CONFIRM: {
+    text: `You looked at advice for {situation}. Does that apply to you?
+
+1. Yes
+2. No
+3. Prefer not to say`,
+    options: ["Yes", "No", "Prefer not to say"]
+  },
+
+  ADVICE_SITUATION_CONFIRM__SUPPORTER: {
+    text: `You looked at advice for {situation}. Does that apply to them?
+
+1. Yes
+2. No
+3. Prefer not to say`,
+    options: ["Yes", "No", "Prefer not to say"]
+  },
+
+  ADVICE_QUESTION_LIST: {
+    text: `Which of these is closest to your question?`
+  },
+
+  ADVICE_QUESTION_LIST__SUPPORTER: {
+    text: `Which of these is closest to their question?`
+  },
+
+  ADVICE_READ_FULL: {
+    text: `Read the full answer:`
+  },
+
+  ADVICE_FIND_HELP: {
+    text: `Find help near you:`
+  },
+
+  ADVICE_READ_MORE: {
+    text: `Read more about this:`
+  },
+
+  ADVICE_UNAVAILABLE: {
+    text: `I can't show that answer right now. You can read it on our website:`
+  },
+
+  ADVICE_OUTSIDE_AREA: {
+    text: `You can read our advice on our website:`
+  },
+
+  ADVICE_LIST_UNAVAILABLE: {
+    text: `I can't show those questions right now. You can read them on our website:`
+  },
+
 
   DEBT_HELP_NATIONAL: {
     text: `Financial struggles are tough.
@@ -383,32 +448,6 @@ Support with Benefits and Grants | Turn2us - https://www.turn2us.org.uk/`
   // ============================================================
   // ADVICE TYPE SELECTION
   // ============================================================
-
-  B5A_ADVICE_TYPE: {
-    text: `What kind of advice are you looking for?
-
-1. Benefit advice
-2. Debt or financial problems
-3. Employment advice
-4. Immigration or asylum advice
-5. Health service advice
-6. Legal advice
-7. General support`,
-    options: ["Benefit advice", "Debt or financial problems", "Employment advice", "Immigration or asylum advice", "Health service advice", "Legal advice", "General support"]
-  },
-
-  B5A_ADVICE_TYPE__SUPPORTER: {
-    text: `What kind of advice are they looking for?
-
-1. Benefit advice
-2. Debt or financial problems
-3. Employment advice
-4. Immigration or asylum advice
-5. Health service advice
-6. Legal advice
-7. General support`,
-    options: ["Benefit advice", "Debt or financial problems", "Employment advice", "Immigration or asylum advice", "Health service advice", "Legal advice", "General support"]
-  },
 
   // ============================================================
   // CATEGORY-SPECIFIC PROFILING GATES
@@ -2708,190 +2747,6 @@ Crisis
 https://crisis.org.uk/get-help
 
 Whatever you're going through, you deserve support. You're welcome back anytime.`
-  },
-
-  // ============================================================
-  // ADVICE CONTENT KEYS
-  // ============================================================
-
-  ADVICE_COUNCIL_PROCESS: {
-    text: `When you approach your local council for help with housing, here's what usually happens:
-
-1. You'll speak to someone in the Housing Options team
-2. They'll ask about your situation and do an assessment
-3. They'll talk with you about what help they can offer
-4. You may be offered temporary accommodation while they look into your situation
-5. They'll tell you what help they can provide
-
-If you disagree with what they decide, you can ask them to look at it again. There's a time limit, so get advice from Shelter quickly.
-
-Shelter has detailed guides: https://england.shelter.org.uk/housing_advice/homelessness`
-  },
-
-  ADVICE_PRIORITY_NEED: {
-    text: `'Priority need' is a term councils use when deciding what help they can offer. It can depend on things like:
-
-- Having dependent children
-- Being pregnant
-- Health, disability or other reasons that make you vulnerable
-- Being 16 or 17
-- Having left care, if you're 18 to 20
-- Losing your home to fire, flood or another emergency
-- Fleeing domestic abuse
-
-Whatever your situation, you can ask your council for help.
-
-More info: https://england.shelter.org.uk/housing_advice/homelessness/priority_need`
-  },
-
-  ADVICE_LEGALLY_HOMELESS: {
-    text: `You can be homeless even with a roof over your head. Councils may treat you as homeless if:
-
-- You have nowhere you can stay
-- You can't get into your home (for example, it's not safe)
-- You're only staying somewhere temporarily
-- It's not reasonable for you to keep living where you are
-
-You don't have to be sleeping rough to be homeless. Sofa surfing or staying in unsuitable conditions counts too.
-
-The council can help before you lose your home, so it's worth getting in touch early.`
-  },
-
-  ADVICE_SOFA_SURFING: {
-    text: `Staying on someone's sofa or floor can count as being homeless. It isn't secure housing, and you're not expected to stay there forever.
-
-You can ask your local council for help. They can talk with you about:
-- Making a homelessness application
-- Finding somewhere more stable
-- Temporary accommodation while they help
-
-Don't wait until you're asked to leave - you can approach the council now.
-
-Shelter: 0808 800 4444
-https://england.shelter.org.uk/housing_advice/homelessness/sofa_surfing`
-  },
-
-  ADVICE_EVICTION_RISK_PREVENTION: {
-    text: `If your landlord wants you to leave or you've received a notice, don't panic. Ending a tenancy follows a set process, and you may have more time than you think.
-
-Key things to know:
-- A notice on its own doesn't mean you have to leave straight away
-- Shelter or Citizens Advice can check your notice and explain your options
-- The council can help before you lose your home, so contact them early
-
-Get advice quickly:
-Shelter: 0808 800 4444 (free)
-Citizens Advice: https://www.citizensadvice.org.uk/housing/renting-privately/ending-your-tenancy/`
-  },
-
-  ADVICE_SLEEP_TONIGHT: {
-    text: `If you need somewhere to sleep tonight:
-
-1. Contact your local council's Housing Options team - they can help if you have nowhere to stay tonight. Many have out-of-hours numbers.
-
-2. StreetLink can alert local outreach services to your location: https://streetlink.org.uk
-
-3. Shelter's helpline: 0808 800 4444
-
-4. Local night shelters and hostels - I can help you find these if you tell me your area.
-
-Your safety matters. If you're in danger, call 999.`
-  },
-
-  ADVICE_RENT_ARREARS_EARLY_HELP_ENGLAND: {
-    text: `If you're struggling to pay rent, act early - there's more help available than you might think.
-
-Steps to take:
-1. Talk to your landlord - explain your situation, many will work with you
-2. Check whether benefits could help (Universal Credit, Housing Benefit)
-3. Contact your council - they may have Discretionary Housing Payments available
-4. Get debt advice - organisations like StepChange can help you manage overall debt
-
-Being behind on rent doesn't mean you'll lose your home straight away, and there's time to get help.
-
-Citizens Advice: https://www.citizensadvice.org.uk/debt-and-money/rent-arrears/
-Shelter: 0808 800 4444`
-  },
-
-  ADVICE_LANDLORD_PRESSURE_OR_NOTICE_ENGLAND: {
-    text: `If your landlord is pressuring you to leave or has given you a notice:
-
-Some things to know:
-- You don't have to leave as soon as a notice ends
-- If your landlord changes the locks, removes your belongings or harasses you, get advice straight away
-
-What to do:
-1. Ask Shelter or Citizens Advice to check your notice
-2. Don't leave until you've had advice
-3. Contact Shelter or Citizens Advice immediately
-
-Shelter: 0808 800 4444
-https://england.shelter.org.uk/housing_advice/eviction`
-  },
-
-  ADVICE_FINANCIAL_HARDSHIP_ENGLAND: {
-    text: `If financial difficulties are affecting your housing:
-
-Help that might be available:
-- Universal Credit or Housing Benefit for rent
-- Council Tax Reduction
-- Discretionary Housing Payments from your council
-- Local welfare assistance schemes
-- Charitable grants
-
-Get debt advice:
-- StepChange: https://www.stepchange.org/
-- Citizens Advice: https://www.citizensadvice.org.uk/debt-and-money/
-- Turn2us grants search: https://www.turn2us.org.uk/`
-  },
-
-  ADVICE_FINANCIAL_HARDSHIP_SCOTLAND: {
-    text: `If financial difficulties are affecting your housing in Scotland:
-
-Help that might be available:
-- Universal Credit or Housing Benefit
-- Council Tax Reduction
-- Discretionary Housing Payments
-- Scottish Welfare Fund (Crisis Grants and Community Care Grants)
-
-Get advice:
-- Citizens Advice Scotland: https://www.cas.org.uk/
-- StepChange Scotland: https://www.stepchange.org/
-- Shelter Scotland: 0808 800 4444`
-  },
-
-  ADVICE_REGISTER_SOCIAL_HOUSING: {
-    text: `To apply for council or housing association housing:
-
-1. Register on your local council's housing list (sometimes called the housing register or Choice-Based Lettings)
-2. You'll usually need a local connection to the area
-3. Your application will be assessed and given priority based on your circumstances
-4. Properties are advertised and you 'bid' on ones you're interested in
-
-Priority is usually given to people who are:
-- Homeless or at risk of homelessness
-- Living in overcrowded conditions
-- Have health needs affected by housing
-- Need to move for work or family reasons
-
-Contact your local council's housing team to apply.`
-  },
-
-  ADVICE_REPORT_ROUGH_SLEEPING: {
-    text: `If you're sleeping rough or know someone who is:
-
-StreetLink connects people sleeping rough with local services. You can:
-- Report via the website: https://streetlink.org.uk
-- Use the StreetLink app
-- Call: 0300 500 0914
-
-Local outreach teams will try to find the person and offer support with:
-- Emergency accommodation
-- Health services
-- Benefits and ID
-- Longer-term housing options
-
-The more details you can provide (location, description, best time to find them), the more likely they can help.`
   },
 
 };

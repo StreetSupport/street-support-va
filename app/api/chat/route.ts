@@ -23,6 +23,8 @@ import { isLiveReadEnabled, runWithServicePool, type ServicePool } from '@/lib/d
 import { loadServicesNear } from '@/lib/data/platformServices';
 import { placesPoolForTurn, poolForTurn } from '@/lib/data/liveReadGates';
 import { loadPlacesToStartNear, runWithPlacesPool, type PlacesPool } from '@/lib/data/placesToStart';
+import { areaSlug, loadAdvice, runWithAdvice, type AdviceRead } from '@/lib/data/websiteAdvice';
+import { adviceAnswer, adviceReadNeeded } from '@/lib/handlers/advice';
 
 // Which turns read live, and why, is in lib/data/liveReadGates.ts. `input` is
 // what the state machine is given for this turn.
@@ -36,6 +38,15 @@ async function servicePoolFor(session: SessionState, input: string): Promise<Ser
 async function placesPoolFor(session: SessionState, input: string): Promise<PlacesPool | null> {
   if (!isLiveReadEnabled()) return null;
   return placesPoolForTurn(session, input, loadPlacesToStartNear);
+}
+
+// The website's advice, only on a turn that shows it: a topic's questions, an
+// answer, or a typed question matched to advice (lib/data/websiteAdvice.ts).
+// Never at the crisis question or on the Safety route. The area is the only
+// thing sent to the website.
+async function adviceFor(session: SessionState): Promise<AdviceRead | null> {
+  const slug = areaSlug(session.localAuthority);
+  return slug ? loadAdvice(slug) : null;
 }
 
 // Encode/decode state as base64 for reliable transport
@@ -113,8 +124,10 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Get current phrase for option parsing
-    const currentPhrase = getPhrase(
+    // Get current phrase for option parsing. The advice topics and a topic's
+    // questions are built on the fly, so they are read from what was shown.
+    const builtScreen = (session.currentGate === 'ADVICE_TOPIC' || session.currentGate === 'ADVICE_QUESTION') ? session.adviceScreen ?? null : null;
+    const currentPhrase = builtScreen ?? getPhrase(
       session.currentGate === 'B5_SECOND_SCREEN' ? secondScreenPhraseKey(session.v4Option) : session.currentGate,
       session.isSupporter,
     );
@@ -123,7 +136,7 @@ export async function POST(request: NextRequest) {
 
     // Check for out-of-scope requests at early gates. Never at the crisis
     // question: typed text there is not sent to Claude or matched to advice.
-    const earlyGates = ['GATE1_INTENT', 'B4_ADVICE_TOPIC_SELECTION', 'ADVICE_BRIDGE'];
+    const earlyGates = ['GATE1_INTENT', 'ADVICE_TOPIC', 'ADVICE_BRIDGE'];
     if (earlyGates.includes(session.currentGate) && message.length > 5 && !/^\d+$/.test(message.trim())) {
       const scope = await checkScope(message);
       if (scope === 'out_of_scope') {
@@ -136,25 +149,20 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Check for advice questions (tangent handling)
-      const advicePhraseKey = await detectAdviceQuestion(message);
-      if (advicePhraseKey) {
-        console.log(`[VA] Advice tangent detected: ${advicePhraseKey}`);
-        const adviceContent = getPhrase(advicePhraseKey, session.isSupporter);
-        const adviceBridge = getPhrase('ADVICE_BRIDGE', session.isSupporter);
-
-        if (adviceContent) {
-          // Set gate to ADVICE_BRIDGE so next response is handled correctly
-          session.currentGate = 'ADVICE_BRIDGE';
-
-          // Return advice content with bridge options
-          return NextResponse.json({
-            s: encodeState(session),
-            m: `${adviceContent.text}\n\n---\n\n${adviceBridge?.text || 'Is there anything else I can help with?'}`,
-            o: adviceBridge?.options || ['Connect me to support services', 'I have another question', 'That\'s all I needed, thanks'],
-            e: false
-          });
-        }
+      // Check for advice questions (tangent handling): the website's answer to
+      // the matching question, then the bridge.
+      const adviceQuestionId = await detectAdviceQuestion(message);
+      if (adviceQuestionId) {
+        console.log(`[VA] Advice tangent detected: ${adviceQuestionId}`);
+        const advice = await adviceFor(session);
+        const answer = runWithAdvice(advice, () => adviceAnswer({ ...session, intentType: 'ADVICE' }, adviceQuestionId));
+        session = { ...session, intentType: 'ADVICE', ...answer.stateUpdates };
+        return NextResponse.json({
+          s: encodeState(session),
+          m: answer.text,
+          o: answer.options,
+          e: false
+        });
       }
     }
 
@@ -283,8 +291,12 @@ export async function POST(request: NextRequest) {
     
     // Process the input through state machine
     const input = isRawGate ? message : String(parsed);
-    const [pool, places] = await Promise.all([servicePoolFor(session, input), placesPoolFor(session, input)]);
-    const result = runWithPlacesPool(places, () => runWithServicePool(pool, () => processInput(session, input)));
+    const [pool, places, adviceRead] = await Promise.all([
+      servicePoolFor(session, input),
+      placesPoolFor(session, input),
+      adviceReadNeeded(session, isRawGate ? null : parsed) ? adviceFor(session) : Promise.resolve(null),
+    ]);
+    const result = runWithAdvice(adviceRead, () => runWithPlacesPool(places, () => runWithServicePool(pool, () => processInput(session, input))));
     session = { ...session, ...result.stateUpdates };
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
