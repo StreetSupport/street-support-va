@@ -582,7 +582,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 ### 102. Advice: checking back on typed advice questions later in a conversation
 **Status:** Decided, later phase (Managing Director, 1 December 2026; VA and website advice design note, decision 5). Not for the first release of the website advice.
 **Scope:** Today a typed question is matched to advice only on the early screens (`GATE1_INTENT`, `B4_ADVICE_TOPIC_SELECTION`, `ADVICE_BRIDGE`; `detectAdviceQuestion`). Later in a conversation, a typed question that looks like advice gets a check-back first: "Are you looking for information about [question title]?" The assistant acts only on a yes (item 98). Never at the crisis question, the name question or the noticing step, and never on the Safety route.
-**When:** once the early advice path reads the website's advice and the analytics show how often people type advice questions partway through.
+**When:** once the early advice path reads the website's advice and is working.
 **Related:** item 98; the website advice integration (design note decisions 1 to 4).
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
