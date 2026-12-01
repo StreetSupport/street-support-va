@@ -205,7 +205,7 @@ Safeguarding behaviour is tested through 174 defined test cases across 28 critic
 | Non-Housing Terminal Path               | 3         | Category routing, zero-match handling                     |
 | DV Pregnancy Path                       | 2         | Pregnancy equivalence in DV routing                       |
 | NRPF Family Support                     | 1         | Section 17 framing for NRPF families                      |
-| Advice Subcategory Routing              | 1         | Advice category selection flow                            |
+| Advice: the website's answers           | 1         | Advice reads the website's reviewed answers. On the Safety route's results, a link to the website's advice on the harm chosen, with its approved line and no short answer; never at the crisis question (Managing Director, 1 December 2026) |
 | Detailed Age/Gender Fallback            | 4         | Profile field priority and fallback behaviour             |
 | Immigration Status Derives Public Funds | 5         | Correct public funds derivation from status               |
 | LGBTQ+ Specialist Follow-up             | 3         | Specialist preference routing                             |
