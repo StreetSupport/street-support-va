@@ -141,7 +141,7 @@ Reached from the crisis gate, the safety question in housing, the main menu or a
   - Gender is the only population question.
   - The sexual violence route also includes these listings as candidates.
   - The option stays out of the launch build until its wording has been tested with the organisations whose listings carry the tag. Until then those services are reached through "See all" and the sexual violence route. (MD, 8 November 2026.)
-- **Advice on what I can do:** a link to the website's advice page, opened in a new tab, with one approved line saying what the page covers. No second copy of the advice. (MD, 8 November 2026.)
+- **Advice on what I can do:** a link to the matching question on the website's advice page, opened in a new tab, with one approved line saying what it covers and no short answer from the website. No second copy of the advice. (MD, 8 November 2026; confirmed for the Safety route until its decisions are settled with the technical lead, MD, 1 December 2026, section 17.)
 
 ### 3.7 Other needs
 
@@ -298,6 +298,7 @@ Immigration is type C, not B, because immigration advice can only come from a re
 | Question register, Q7; VA #46 | Care asked as "currently in care" and "in contact with social services" | Wording to become "ever been in care" (MD, 2 and 8 November 2026) |
 | Service Matching Design Note draft v1.0 | Veterans, people with dogs and sex workers have no question | Corrected in sections 3 and 6 |
 | This note, version 1.0, 3.5 | Employment is not a prevention entry (MD, 2 November 2026) | Employment takes the noticing step (MD, 13 November 2026) |
+| This note, 3.6 and section 12 row 4 | Advice is a link to the website with one approved line, no copy (MD, 8 November 2026) | Outside the Safety route, the assistant shows the website's own short answer and links to the full question; the Safety route keeps the link and its approved line (MD, 1 December 2026; section 17) |
 | This note, version 1.0, section 9 | Types A, B and C carried to V4 | Dropped on 11 November; outcomes unchanged |
 | Early Prevention Pathway Design Note v2.0 (July) | Places to start surfaced first, above the targeted specialists; the at-risk floor includes Citizens Advice | Places to start are the assistant's fallback (Decision 4, 4 November 2026); once housing is in view the floor is Housing Options, a housing-factor specialist and Shelter (MD, 2 November 2026) |
 | VA Pathway Review (31 October), 8.3 | "Would you rather talk to someone?" offered once at the start of prevention, on any entry | Places to start on the early side only; on the at-risk side, the local specialist (3.5; MD, 13 November 2026) |
@@ -328,7 +329,7 @@ Things this design needs that do not yet exist. Rounds are the VA plan's review 
 | 1 | Quick exit design, covering the assistant and linked website pages. A release gate for the journeys it covers | MD; James | Week of 16 November (extract: C3) | Works from every Safety screen and linked page | Safeguarding review, James |
 | 2 | Safety pathway: every entry route preserves the prescribed exits, state reset and restart (3.6), and a safeguarding disclosure at any question, on any pathway, interrupts the sequence at once | Claude Code; James | With the Safety build | One test per entry route; one per question for interruption | Safeguarding review, James |
 | 3 | Website advice: check the domestic abuse and sexual violence pages; write the modern slavery page from official guidance | MD | Before launch (extract 2.16: by M6) | Page read against its approved line | MD |
-| 4 | One approved line per advice page, in the phrasebank | MD drafts; James reviews | With each page; Safety lines week of 16 November | Phrasebank entry | James |
+| 4 | One approved line per advice link on the Safety route, in the phrasebank. Elsewhere the assistant shows the website's short answers (section 17; MD, 1 December 2026) | MD drafts; James reviews | With each page; Safety lines week of 16 November | Phrasebank entry | James |
 | 5 | Data protection (D2): for every question on every pathway, its purpose, necessity there, lawful basis, special category or criminal offence condition, data flow, retention, effect on matching and what happens on a decline. Ethnicity under Article 9; LGBTQ+, health and convictions beyond domestic abuse and sexual violence; dogs. Correct the Appropriate Policy Document's "no logs" line. Record that the extra-questions screen is not consent | MD; James reviews the notes | By M6 (extract 2.14, 2.20) | Each built question has a D2 row | As the D2 notes require |
 | 6 | Ethnicity: superseded. No community is recorded per listing, because any answer except White British lifts services tagged "Ethnic minority communities" (MD, 9 November 2026, superseding the 8 November named-community rule; 3.1) | MD | None | None | None |
 | 7 | Four VA contracts for board ratification: Housing Pathway Endpoints, Non-Housing Pathway Endpoints, Service Matching v2 and VA Analytics v2. The VA works to all four, but none has been ratified. The technical lead checks each against the code first, and the VA Governance Overview's "Approved baseline" lines are corrected in the same pass. Already recorded: pipeline `reports/board_preparation/JAMES_VA_CONTRACTS_FOR_RATIFICATION.md` and `PIPELINE_BACKLOG.md`, both on main. Other status lines that read draft are wording not yet updated (MD, 8 November 2026) | James, then MD | As the backlog item sets it: before the board papers | Each contract checked against the code | Board ratification |
@@ -428,6 +429,28 @@ The technical lead's review on VA #50, answered by the Managing Director on 22 N
 - Section 5: trans and non-binary answers exclude nothing until decided; where restrictions are read from, and declined answers, now follow the Service Matching Contract v3.1 (11 November 2026).
 - Ordering (section 6), when a question is asked (3.1) and the organisation already supporting someone (section 7) stand as written here (8 November 2026). The Service Matching Contract is brought into line with them.
 
+## 17. Website advice in the assistant (1 December 2026)
+
+The website's advice section holds the reviewed advice answers (website advice pull request, `feat/advice-section-2026-12-01`). The assistant reads them rather than keeping its own advice texts, so there is one copy. It shows a question's short answer, links to the full question and always offers a way on. This replaces the 8 November decision outside the Safety route (MD, 1 December 2026; Virtual assistant and website advice design note, Claude Docs).
+
+Decided by the Managing Director on 1 December 2026:
+
+1. **How the assistant gets the advice:** it reads the website's advice feed live on its server, with a 2.5 second timeout and a 10-minute cache. If the website can't be reached, it uses its last good read from the past 24 hours; otherwise it says it can't show that advice now, gives the link and offers "Connect me to support". Not chosen: a copy in the assistant's repo.
+2. **The five "If any of these apply to you" questions** (care leavers, leaving prison, armed forces, LGBTQ+, parents): an option on the advice menu, as on the website, and a link on full-route results where an answer already marks the situation. The quicker route adds nothing.
+3. **Safety screens:** a link to the matching website question only, with no short answer from the website, until the safety route decisions are settled. To be confirmed with the technical lead before it is built (3.6).
+4. **The assistant's 16 advice texts and `B5A_ADVICE_TYPE`:** retired, in the same pull request that switches to the website's advice, so there is never a gap.
+5. **Checking back on typed advice questions later in a conversation:** a later phase (backlog item 102).
+
+How it works in the conversation:
+
+- **Advice stays early,** as in the original WatsonX design: choosing advice at the first question shows the first screen people already know, without "Things to do and people to meet" and with "If any of these apply to you", so no more than eight options. A topic then lists its questions; housing asks one short question first.
+- **Each answer** shows the website's short answer (the supporter version when someone is asking for another person), "Read the full answer", "Find help near you" (Find Help on the question's category) and the existing bridge, where "Connect me to support" goes straight into the services route for the same need. The boundary line shows once per conversation.
+- **Services lead back to advice:** every results screen ends with one line, "Read more about this", linking to the matching question. A matching table links each assistant answer to a question id, because category alone is not enough.
+- **Never on** the crisis question, the under-16 exit, the name question or the noticing step. The Safety route follows decision 3.
+- **Data:** the assistant sends the website only the area's name, from its server. Counts of advice shown, fallbacks used and questions matched are added to the VA Analytics Contract.
+
+Two faults in the current advice menu are fixed now, separately: "Your rights and eligibility for housing help" broke the rule against duty, must and entitlement wording (MD, 2 November 2026), and "What support services are available" led to the text on registering for social housing.
+
 ## Sources
 
 - VA analytics and questions working note, 2 November 2026 (Claude Docs; no repo copy).
@@ -442,3 +465,4 @@ The technical lead's review on VA #50, answered by the Managing Director on 22 N
 - Early Prevention Pathway Design Note v2.0 (`staging`); VA Pathway Review, 31 October 2026, section 8.
 - Housing Pathway Endpoints Contract 1.3 (VA #62), Governance; Non-Housing Pathway Endpoints Contract 2.0 (VA #61).
 - Platform switch: update for trustees, November 2026.
+- Virtual assistant and website advice: design note, with the Managing Director's decisions of 1 December 2026 (Claude Docs; no repo copy).
