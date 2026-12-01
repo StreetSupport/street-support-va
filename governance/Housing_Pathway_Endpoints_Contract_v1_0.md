@@ -414,7 +414,7 @@ Within housing pathways, the VA must not:
 
 - Assess vulnerability, local connection, intentional homelessness, or any other statutory test
 
-- Generate housing or legal advice in its own words — all housing-related information comes from approved phrasebank content or hardcoded signposting
+- Generate housing or legal advice in its own words — all housing-related information comes from approved phrasebank content or hardcoded signposting, and advice short answers are the website's reviewed advice answers, shown as written (Managing Director, 1 December 2026)
 
 - Infer immigration status, NRPF status, care leaver status, or any other circumstance not explicitly confirmed by the user
 
