@@ -82,6 +82,12 @@ A count of ethnicity by council area and census group is permitted, for reach an
 
 - Advice Mode exited
 
+- Advice answer shown (question id, LA, source: website or held copy)
+
+- Advice fallback shown (question id, LA), when the website's advice could not be read
+
+- Advice link clicked (question id, LA, link type: full answer, Find Help or read more)
+
 **Safeguarding Events**
 
 - Safeguarding pathway triggered
