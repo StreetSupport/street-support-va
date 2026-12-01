@@ -11,7 +11,7 @@ import { POST } from '../app/api/chat/route';
 import { createSession, processInput } from '../lib/stateMachine';
 import { visibleFirstOptions } from '../lib/data/v4Categories';
 import { getPhrase } from '../lib/phrasebank';
-import { NO_PLACE_TO_START, NOT_SURE_OPENER, awarenessLine, notSureOptions } from '../lib/noticing';
+import { NO_PLACE_TO_START, NO_PLACE_TO_START__SUPPORTER, NOT_SURE_OPENER, awarenessLine, notSureOptions } from '../lib/noticing';
 import { setClaudeClientForTests, type ClaudeClient } from '../lib/claudeClassifiers';
 import type { SessionState } from '../lib/types';
 
@@ -97,11 +97,22 @@ describe('where the answers go', () => {
   });
 
   test.each([
+    ['Family or relationships', 'no-topic'],
+    ["I'd rather talk to someone in person", 'asked'],
+    ["I'm not sure", 'not-sure'],
+  ])('%s: the age question first, as age decides what is offered', (label, reason) => {
+    const { r, s } = step(asked().s, pick(label));
+    expect(s.currentGate).toBe('B5_PROFILE_AGE');
+    expect(s.placeToStartReason).toBe(reason);
+    expect(r.options).toEqual(['Under 16', '16-17', '18-24', '25 or over']);
+  });
+
+  test.each([
     ['Family or relationships'],
     ["I'd rather talk to someone in person"],
     ["I'm not sure"],
-  ])('%s: the line and the first question again, without "not sure where to start"', (label) => {
-    const { r, s } = step(asked().s, pick(label));
+  ])('%s, then an age, with no place to start near: the line and the first question again, without "not sure where to start"', (label) => {
+    const { r, s } = step(step(asked().s, pick(label)).s, '4');
     const full = getPhrase('B5_MAIN_SUPPORT_NEED', false)!.options!;
     expect(r.text.startsWith(NO_PLACE_TO_START)).toBe(true);
     // #73 review (Managing Director, 26 November 2026): no way round in a circle.
@@ -111,7 +122,7 @@ describe('where the answers go', () => {
   });
 
   test('after the in-person route, the old "not sure" number or words ask the first question again without it', () => {
-    const inPerson = step(asked().s, pick("I'd rather talk to someone in person")).s;
+    const inPerson = step(step(asked().s, pick("I'd rather talk to someone in person")).s, '4').s;
     const n = String(getPhrase('B5_MAIN_SUPPORT_NEED', false)!.options!.length);
     for (const input of [n, "I'm not sure where to start"]) {
       const { r, s } = step(inPerson, input);
@@ -122,15 +133,16 @@ describe('where the answers go', () => {
   });
 
   test('after the in-person route, a real option goes on as usual and the first question is whole again', () => {
-    const inPerson = step(asked().s, pick("I'd rather talk to someone in person")).s;
+    const inPerson = step(step(asked().s, pick("I'd rather talk to someone in person")).s, '4').s;
     const { s } = step(inPerson, firstNumber('everyday'));
     expect(s.currentGate).toBe('B5_SECOND_SCREEN');
     expect(s.notSureInPersonShown).toBe(false);
   });
 
   test('a supporter in the in-person route is not offered "not sure where to start" again', () => {
-    const { r } = asked({ isSupporter: true, userType: 'SUPPORTER' });
+    const { r } = step(asked({ isSupporter: true, userType: 'SUPPORTER' }).s, '4');
     expect(r.options).not.toContain('Not sure where to start');
+    expect(r.options?.length).toBeGreaterThan(0);
   });
 
   test('a first unclear answer asks again; a second gives 999 and the in-person route', () => {
@@ -138,19 +150,25 @@ describe('where the answers go', () => {
     expect(first.s.currentGate).toBe('B5_NOT_SURE');
     const second = step(first.s, 'still hard to say');
     expect(second.r.text).toContain('call 999');
-    expect(second.r.text).toContain(NO_PLACE_TO_START);
-    expect(second.s.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
+    expect(second.s.currentGate).toBe('B5_PROFILE_AGE');
     expect(second.s.unclearCount).toBe(0);
+    const third = step(second.s, '4');
+    expect(third.r.text).toContain(NO_PLACE_TO_START);
+    expect(third.s.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
   });
 
   test('a supporter goes to the in-person route, as supporters are not asked the noticing question', () => {
-    const { r, s } = asked({ isSupporter: true, userType: 'SUPPORTER' });
-    expect(r.text.startsWith(NO_PLACE_TO_START)).toBe(true);
-    expect(s.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
+    const { s } = asked({ isSupporter: true, userType: 'SUPPORTER' });
+    expect(s.currentGate).toBe('B5_PROFILE_AGE');
+    const { r, s: next } = step(s, '4');
+    expect(r.text.startsWith(NO_PLACE_TO_START__SUPPORTER)).toBe(true);
+    expect(next.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
   });
 
-  test('the awareness line is the existing one', () => {
-    expect(awarenessLine(at({ v4Option: 'money-work' }))).toContain('When a few things are pressing at once');
+  test('the awareness line does not mention housing (Managing Director, 30 November 2026)', () => {
+    const line = awarenessLine(at({ v4Option: 'money-work' }));
+    expect(line).toContain('When a few things are pressing at once, they can start to affect each other. Here');
+    expect(line).not.toMatch(/housing/i);
   });
 });
 

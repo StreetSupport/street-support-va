@@ -239,7 +239,7 @@ const youthOrgs: DefaultOrg[] = [
 // HELPER FUNCTIONS
 // ============================================================
 
-function normalizeLA(la: string | null): string {
+export function normalizeLA(la: string | null): string {
   if (!la) return '';
   return la.toLowerCase().replace(/\s+/g, '').replace('cityof', '');
 }

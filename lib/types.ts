@@ -164,6 +164,11 @@ export interface SessionState {
   // where to start" is left off it until another option is chosen (#73
   // review; Managing Director, 26 November 2026).
   notSureInPersonShown?: boolean;
+  // A place to start is to be offered once the age question is answered, and
+  // why: they asked for someone in person, they could not name what is wrong,
+  // or they named something with no topic to send them to (design paper 3.5;
+  // Managing Director, 30 November 2026).
+  placeToStartReason?: 'asked' | 'not-sure' | 'no-topic' | null;
   // Which housing answer was given there, for the offer after the results.
   noticingHousing?: 'no-settled-place' | 'keep-home' | null;
   additionalNeeds: string[];

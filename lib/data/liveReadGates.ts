@@ -9,11 +9,12 @@
 
 import type { SessionState } from '../types';
 import type { ServicePool } from './servicePool';
-import { noticingLeadsToResults } from '../noticing';
+import { noticingLeadsToResults, notSureOptions, notSureOutcome, parseNoticing } from '../noticing';
+import type { PlacesPool } from './placesToStart';
 import { parseUserInput } from '../stateMachine';
 import { getPhrase } from '../phrasebank';
 import { careAnswerAsksCouncil, shouldAskArmedForces, shouldAskCareQuestion } from '../handlers/sectionC';
-import { FIRST_OPTIONS } from './v4Categories';
+import { FIRST_OPTIONS, visibleFirstOptions } from './v4Categories';
 import { parseSafetyChoice } from '../handlers/safety';
 
 // Gates whose answer can lead to a matched (non-housing) result.
@@ -166,5 +167,40 @@ export function poolForTurn(
   load: (latitude: number, longitude: number) => Promise<ServicePool>,
 ): Promise<ServicePool | null> {
   if (!readsLiveAt(session, input)) return Promise.resolve(null);
+  return load(session.latitude!, session.longitude!);
+}
+
+// Places to start (design paper 3.5; Managing Director, 30 November 2026).
+// Read only on the turn that offers them: the age answer on the in-person
+// route (not "Under 16", which takes the under-16 exit), or, where age is
+// already known, the answer that takes the in-person route. Never anywhere
+// else, so no other turn waits on it.
+export function placesReadThisTurn(session: SessionState, input: string): boolean {
+  if (session.latitude == null || session.longitude == null) return false;
+  const gate = session.currentGate;
+  if (gate === 'B5_PROFILE_AGE') {
+    if (!session.placeToStartReason) return false;
+    const choice = parseUserInput(input, getPhrase(gate, session.isSupporter)?.options);
+    return choice === 2 || choice === 3 || choice === 4;
+  }
+  if (!session.ageCategory) return false;
+  if (gate === 'B5_NOT_SURE') {
+    const picked = parseNoticing(input, notSureOptions());
+    if (!picked) return session.unclearCount >= 1;
+    return notSureOutcome(picked).kind === 'in-person';
+  }
+  if (gate === 'B5_MAIN_SUPPORT_NEED' && session.isSupporter) {
+    const choice = parseUserInput(input, getPhrase(gate, session.isSupporter)?.options);
+    return choice !== null && visibleFirstOptions()[choice - 1]?.id === 'not-sure';
+  }
+  return false;
+}
+
+export function placesPoolForTurn(
+  session: SessionState,
+  input: string,
+  load: (latitude: number, longitude: number) => Promise<PlacesPool>,
+): Promise<PlacesPool | null> {
+  if (!placesReadThisTurn(session, input)) return Promise.resolve(null);
   return load(session.latitude!, session.longitude!);
 }
