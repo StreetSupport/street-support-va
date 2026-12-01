@@ -34,6 +34,6 @@ describe('national lines as cards', () => {
   it('the general domestic abuse exit keeps one card per line', () => {
     const session = createSession('t');
     const { text } = buildGeneralDVExit(session);
-    expect(names(text)).toEqual(['National Domestic Abuse Helpline', 'ManKind Initiative', 'Galop']);
+    expect(names(text)).toEqual(['National Domestic Abuse Helpline', 'ManKind Initiative', "Men's Advice Line", 'Galop']);
   });
 });
