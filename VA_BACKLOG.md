@@ -1,7 +1,7 @@
 # Street Support VA: Implementation Backlog
 
 **Purpose:** Track what we should be considering working on next.
-**Last updated:** 1 December 2026
+**Last updated:** 2 December 2026
 
 ---
 
@@ -593,6 +593,15 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** Built, 1 December 2026, on VA #119 (into staging), for James. From James's review of website #445, so the VA and the website stay identical.
 **Scope:** `exitNow`'s cover step adds `<meta name="referrer" content="no-referrer">` before anything navigates. Shift counted on release; Shift held with another key, or with a click, doesn't count; each counted press announced in a live region. `lib/quickExit.ts` identical below its header to the website's. The VA keeps its reload on pageshow (it has a conversation to keep off screen).
 **Open:** the open and close signal (#101) waits on how the VA sits on the website: James's call (he offered to put the VA on the site, 24 November 2026). The website side is on fork branch `feat/quick-exit-va-signal-2026-12-01`, not opened as a PR.
+
+### 104. Website advice: other areas' old FAQs, and their local items
+**Status:** Parked (Managing Director, 2 December 2026). After the switch.
+**Scope:** The new website advice section replaces each area's old CMS FAQs (674 entries in the copy; the editor is removed from admin at the switch). For the more engaged areas outside the West Midlands, starting with Nottingham, read the old FAQs alongside the national questions and see whether city admins added anything specific that should be kept, as the West Midlands local items were. Talk it through with each area's admin personally; there are few now.
+**Related:** website PR #447; the admin branch feat/remove-faq-editor-2026-12-02.
+
+### 105. Website advice: council numbers outside the West Midlands
+**Status:** To do, 2 December 2026.
+**Scope:** Check each council route number in areaRoutes.json outside the West Midlands (24 areas) against the council's own current page. Correct only where the page clearly shows something different; flag anything that cannot be confirmed rather than filling it. Luton's listing (01582 510370) needs correcting to the council's own 01582 510371.
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
