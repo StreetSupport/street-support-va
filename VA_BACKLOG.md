@@ -602,6 +602,13 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 ### 105. Website advice: council numbers outside the West Midlands
 **Status:** To do, 2 December 2026.
 **Scope:** Check each council route number in areaRoutes.json outside the West Midlands (24 areas) against the council's own current page. Correct only where the page clearly shows something different; flag anything that cannot be confirmed rather than filling it. Luton's listing (01582 510370) needs correcting to the council's own 01582 510371.
+**Widened (Managing Director, 2 December 2026).** The rest of the country is the main review, not the West Midlands. Outside the seven West Midlands councils the assistant holds no council contacts: every council route falls back to GOV.UK's find your local council. Three sources to bring into line, checked at source: the website's areaRoutes.json; the council Housing Options listings in the national handover (pipeline #264), which are not for use until re-verified; then national council endpoints for the assistant, built from the checked list, where needed.
+**Open:** whether the assistant goes live outside the West Midlands at the switch or after the trial. That sets whether the assistant's national endpoints come before the switch.
+
+### 106. West Midlands council and partner contacts checked at source
+**Status:** Done, 2 December 2026. VA #120 and #121, into staging, for James.
+**What:** Every council and partner contact in `housing-pathway-endpoints.json` and `safeguarding-endpoints.json` checked against the organisation's own page, with a source and date on each entry (#120): Dudley and Walsall out-of-hours housing numbers corrected (Dudley's held number was the repairs line); Refugee and Migrant Centre numbers and website corrected; Glebe Centre removed as Walsall's navigator (closed, no replacement, supersedes item 44b); P3 Wolverhampton leads with the council's Navigator number; CYPSAS 0808 196 2340 (Managing Director); Sandwell's out-of-hours number 01323 690856 confirmed by the Managing Director. The results now show each council's out-of-hours number beside its Housing Options line (#121). Blue Sky unchanged until confirmed from a primary source.
+**Checks:** 1,378 tests passing across the two, lint and type check clean.
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
@@ -1359,6 +1366,16 @@ When enriched eligibility data is in use, confidence levels must influence langu
 1. James's re-review of #93 and #95, then the merge order: #57 and #93 into #95's branch, then #95 into staging.
 2. Reviews of #102, #114, #118, #119, #113, #101 and #98.
 
+## Session 2 December 2026
+
+**What changed.** West Midlands council and partner contacts checked at source and corrected (item 106, #120). Council out-of-hours number shown on the results (#121). #98 and #113 merged to staging. Item 105 widened to the rest of the country.
+
+**Committed and where.** VA: #120 `ea85115`; #121 `7018582`; this backlog. Both into staging, awaiting James.
+
+**Next session picks up first**
+1. Item 105: the national council check, starting with areaRoutes.json, then the handover listings.
+2. The Managing Director's answer on when the assistant goes live outside the West Midlands.
+
 ## Document History
 
 | Date | Change |
@@ -1407,6 +1424,7 @@ When enriched eligibility data is in use, confidence levels must influence langu
 | 2026-11-20 | Status lines corrected: 62, 65, C1, veterans and prison. C1a to C1c and items 85 to 90 added. Session 20 November 2026 entry added. |
 | 2026-11-26 | C1b closed; C1c done. Items 93 to 97 added. Session 26 November 2026 entry added. |
 | 2026-11-26 (evening) | #85 merged to staging. James's reviews of #69 and #73 dealt with; #73 carried up the build line. Session 26 November 2026 (evening) entry added. |
+| 2026-12-02 | Item 105 widened to the rest of the country. Item 106 added: West Midlands contacts checked at source (#120, #121). Session 2 December 2026 entry added. |
 
 ---
 
