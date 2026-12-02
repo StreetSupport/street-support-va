@@ -26,7 +26,7 @@
     },
     "under_18": {
       "name": "West Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)",
-      "phone": "0330 223 0099",
+      "phone": "0808 196 2340",
       "availability": "24/7, 365 days",
       "url": "westmidsregionalcypsas.co.uk",
       "appointment_required": true,
@@ -34,7 +34,8 @@
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
       "age_range": "Birth to 17, and 18-25 with complex needs",
       "referral_note": "Under 13 must be referred by police or social care. Age 13+ can self-refer. Call before attending.",
-      "verified_source": "westmidsregionalcypsas.co.uk"
+      "verified_source": "The service's own leaflets for parents, young people and professionals (coventry.gov.uk files 39248 and 39250) and Warwickshire County Council: 0808 196 2340, 24/7. Switched from 0330 223 0099 by the Managing Director, 2 December 2026",
+      "verified": "2026-12-02"
     },
     "coventry_secondary": {
       "_status": "NEEDS VERIFICATION",
