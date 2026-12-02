@@ -25,7 +25,7 @@
  * Reached from the first question's Safety option (B5). The quick exit the
  * contract requires is in lib/quickExit.ts. The route stays off
  * (VA_SAFETY_ROUTE, lib/safetyRouteSwitch.ts) until its release conditions are
- * met: Safeguarding Contract 3.3 ratified by the trustees; the quick exit
+ * met: Safeguarding Contract 3.4 ratified by the trustees; the quick exit
  * verified; the strict reading at the crisis gate (Safety from harm proposal,
  * decision 6) and the general exit where gender is not given, both in #93,
  * merged; and the new helpline numbers and hours confirmed by a person.
