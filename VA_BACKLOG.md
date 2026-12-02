@@ -607,7 +607,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 
 ### 106. West Midlands council and partner contacts checked at source
 **Status:** Done, 2 December 2026. VA #120 and #121, into staging, for James.
-**What:** Every council and partner contact in `housing-pathway-endpoints.json` and `safeguarding-endpoints.json` checked against the organisation's own page, with a source and date on each entry (#120): Dudley and Walsall out-of-hours housing numbers corrected (Dudley's held number was the repairs line); Refugee and Migrant Centre numbers and website corrected; Glebe Centre removed as Walsall's navigator (closed, no replacement, supersedes item 44b); P3 Wolverhampton leads with the council's Navigator number; CYPSAS 0808 196 2340 (Managing Director); Sandwell's out-of-hours number 01323 690856 confirmed by the Managing Director. The results now show each council's out-of-hours number beside its Housing Options line (#121). Blue Sky unchanged until confirmed from a primary source.
+**What:** Every council and partner contact in `housing-pathway-endpoints.json` and `safeguarding-endpoints.json` checked against the organisation's own page, with a source and date on each entry (#120): Dudley and Walsall out-of-hours housing numbers corrected (Dudley's held number was the repairs line); Refugee and Migrant Centre numbers and website corrected; Glebe Centre removed as Walsall's navigator (closed, no replacement, supersedes item 44b); P3 Wolverhampton leads with the council's Navigator number; CYPSAS 0808 196 2340 (Managing Director); Sandwell's out-of-hours number 01323 690856 confirmed by the Managing Director. The results now show each council's out-of-hours number beside its Housing Options line (#121). Blue Sky unchanged until confirmed from a primary source. Sandwell's daytime Housing Options number set to 0121 569 7474 from the council's own website (technical lead's suggestion, Managing Director, 2 December 2026); the West Midlands Coordinator is to confirm it with the council, then the platform listing (still 0121 368 1166) is updated in the CMS.
 **Checks:** 1,378 tests passing across the two, lint and type check clean.
 
 ### 107. Analytics and reporting from the assistant (WMCA schedule review)
@@ -1388,6 +1388,21 @@ When enriched eligibility data is in use, confidence levels must influence langu
 1. Item 105: the national council check, starting with areaRoutes.json, then the handover listings.
 2. The Managing Director's answer on when the assistant goes live outside the West Midlands.
 
+## Session 2 December 2026 (evening)
+
+**What changed.** Sandwell's daytime Housing Options number set to 0121 569 7474 from the council's website, as the technical lead suggested; the West Midlands Coordinator is to confirm it with the council, and the platform listing (0121 368 1166) is updated once she has (#120). Domestic abuse exits: contacts first, then the offer of Children's Services; no-area council cards name the council (#104). Crisis and Safety lines for both nations, each labelled, until a postcode or council says which; sexual assault referral centres by area; StreetLink not shown in Scotland and the app line removed; Shelter's and Shelter Scotland's own hours (#106, from the technical lead's review). #119 (quick exit) approved and merged into staging.
+
+**Committed and where.** VA: #120 `1969e81`; #104 `3d3955b`; #106 `9e4ed41`; #119 merged as `5a8c1c2`. Website (fork): advice section and quick exit rebased onto v4-copy after #444 and #438 (`fc4bc3b`, `1714826`); W5 landed as #438. Pipeline: principles paper on #263 `e328de49`; timetable to the switch in the delivery plan progress `34a99cb2`.
+
+**Left uncommitted, and why.** The accommodation handover rehearsal (`scratchpad/acc_rehearsal/handover_new.py`): direction changed to per-record placements, parked as task 87.
+
+**On a branch, not on main.** All of the above except #119.
+
+**Next session picks up first**
+1. #104: the rest of the technical lead's review (Safety route intro line, SARC links to NHS pages, Coventry to Blue Sky in #120, age lines to the phrasebank, duplicate parser checks, the childrensServices16To17 name).
+2. The dry-run holds, by Wednesday 9 December (items 2 to 7).
+3. Item 105: the national council check.
+
 ## Document History
 
 | Date | Change |
@@ -1437,6 +1452,7 @@ When enriched eligibility data is in use, confidence levels must influence langu
 | 2026-11-26 | C1b closed; C1c done. Items 93 to 97 added. Session 26 November 2026 entry added. |
 | 2026-11-26 (evening) | #85 merged to staging. James's reviews of #69 and #73 dealt with; #73 carried up the build line. Session 26 November 2026 (evening) entry added. |
 | 2026-12-02 | Item 105 widened to the rest of the country. Item 106 added: West Midlands contacts checked at source (#120, #121). Session 2 December 2026 entry added. |
+| 2026-12-02 | Evening session: #104 and #106 review fixes, #119 merged, Sandwell's daytime number in item 106. |
 
 ---
 
