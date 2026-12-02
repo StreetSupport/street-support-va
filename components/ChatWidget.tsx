@@ -172,6 +172,9 @@ const SECTION_HEADERS: Record<string, string> = {
   'MIND INFOLINE': 'Mind Infoline',
   'DOMESTIC ABUSE SUPPORT': 'Domestic Abuse Support',
   'SEXUAL VIOLENCE SUPPORT': 'Sexual Violence Support',
+  // The shared national lines (crisis.ts), one card per line.
+  'NATIONAL DOMESTIC ABUSE LINES': 'National Domestic Abuse Lines',
+  'NATIONAL SEXUAL VIOLENCE LINES': 'National Sexual Violence Lines',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -187,7 +190,7 @@ interface ParsedContent {
   isServiceResponse: boolean;
 }
 
-function parseServiceContent(text: string): ParsedContent {
+export function parseServiceContent(text: string): ParsedContent {
   const isServiceResponse =
     text.includes('found some services') ||
     sectionHeaderKeys.some(h => text.includes(h));
@@ -299,6 +302,10 @@ function parseServiceContent(text: string): ParsedContent {
     const looksLikeOrgName = 
       !trimmed.startsWith('http') && 
       !trimmed.startsWith('0') && 
+      // A line with a link or a phone number in it belongs to the card above
+      // (SurvivorsUK's webchat and text lines), never starts a new one.
+      !/https?:\/\//.test(trimmed) &&
+      !/\b0\d{3}/.test(trimmed) &&
       !trimmed.includes('(free') &&
       // Exclude description-like patterns
       !trimmed.toLowerCase().startsWith('they ') &&

@@ -4,7 +4,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SAFETY_DISCLOSURE_GATE, handleSafetyDisclosureAnswer, interceptSafetyDisclosure } from '@/lib/handlers/safetyDisclosureCheck';
 import { checkScope, detectAdviceQuestion, interpretWithClaude } from '@/lib/claudeClassifiers';
-import type { SessionState } from '@/lib/types';
+import type { SessionState, RoutingResult } from '@/lib/types';
+import { crisisQuestionFallback, isStrictCrisisGate, parseStrictChoice } from '@/lib/handlers/crisis';
 import {
   createSession,
   processInput,
@@ -150,6 +151,9 @@ export async function POST(request: NextRequest) {
     );
 
     const isCrisisGate = session.currentGate === 'GATE0_CRISIS_DANGER';
+    // The crisis question and the questions it leads to read only a chosen
+    // option: no keywords, no Claude, and never the general escalation (#93).
+    const strictGate = isStrictCrisisGate(session.currentGate);
 
     // Check for out-of-scope requests at early gates. Never at the crisis
     // question: typed text there is not sent to Claude or matched to advice.
@@ -213,8 +217,22 @@ export async function POST(request: NextRequest) {
       || session.currentGate === 'C3Q11A_CARE_COUNCIL';
 
     // Try to parse user input
+    // "Carry on" after the crisis help: only "Carry on" or 1 carries on.
+    // Anything else brings the crisis question back, so someone who types "4"
+    // or "domestic abuse" is not taken on to location (technical lead's review
+    // of #93, 29 November 2026).
+    const isCarryOn = session.currentGate === 'CRISIS_UNCLEAR_HELP';
+    if (isCarryOn && parseStrictChoice(message, ['Carry on']) !== 1) {
+      const again = getPhrase('GATE0_CRISIS_DANGER', session.isSupporter);
+      session = { ...session, currentGate: 'GATE0_CRISIS_DANGER', unclearCount: 0 };
+      return NextResponse.json({ s: encodeState(session), m: `I didn't quite catch that. Please choose one of the options.\n\n${again?.text ?? ''}`, o: again?.options, e: false });
+    }
     let parsed = isRawGate
       ? 0
+      : isCarryOn
+        ? 1
+      : strictGate
+        ? parseStrictChoice(message, currentPhrase?.options)
       : safetyGate
         ? parseSafetyChoice(message, currentPhrase?.options)
         : menuGate
@@ -226,13 +244,13 @@ export async function POST(request: NextRequest) {
               : parseUserInput(message, currentPhrase?.options);
     
     // If parsing failed and we have options, try Claude interpretation, except
-    // on the Safety route and at the crisis question, where only buttons,
-    // numbers and close matches count, and at the gender questions, where an
-    // unclear answer is asked again so only a clearly stated Male can hide
-    // women-only services (Managing Director, 29 November 2026, on James
-    // Cross's review of #81)
+    // on the Safety route, at the crisis question and the questions it leads
+    // to, where only buttons, numbers and close matches count, and at the
+    // gender questions, where an unclear answer is asked again so only a
+    // clearly stated Male can hide women-only services (Managing Director,
+    // 29 November 2026, on James Cross's review of #81)
     const genderGate = GENDER_GATES.has(session.currentGate);
-    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !genderGate) {
+    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !strictGate && !genderGate) {
       parsed = await interpretWithClaude(message, currentPhrase.options);
     }
     
@@ -273,6 +291,21 @@ export async function POST(request: NextRequest) {
         });
       }
       
+      // At the strict crisis questions: ask once more; after that, show help
+      // at once (#93).
+      if (strictGate && session.unclearCount >= 2) {
+        session.unclearCount = 0;
+        return respond(session, crisisQuestionFallback(session));
+      }
+      if (strictGate) {
+        return NextResponse.json({
+          s: encodeState(session),
+          m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
+          o: currentPhrase?.options,
+          e: false
+        });
+      }
+
       // Level 1 escalation at 2 unclear
       if (session.unclearCount === 2) {
         const level1 = getPhrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
@@ -315,7 +348,15 @@ export async function POST(request: NextRequest) {
     const input = isRawGate ? message : String(parsed);
     const pool = await servicePoolFor(session, input);
     const result = runWithServicePool(pool, () => processInput(session, input));
-    session = { ...session, ...result.stateUpdates };
+    return respond(session, result);
+    
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+function respond(before: SessionState, result: RoutingResult) {
+    const session: SessionState = { ...before, ...result.stateUpdates };
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
     
@@ -343,8 +384,9 @@ export async function POST(request: NextRequest) {
       responseType: result.responseType,
       ms: result.multiSelect,
     });
-    
-  } catch (error) {
+}
+
+function errorResponse(error: unknown) {
     console.error('[VA] Error:', error);
     
     // Graceful fallback
@@ -356,5 +398,4 @@ Shelter Emergency Helpline
 https://england.shelter.org.uk`, 
       e: true 
     }, { status: 500 });
-  }
 }
