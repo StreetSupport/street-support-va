@@ -1,4 +1,4 @@
-> **Version 2.1, for trustee ratification, 13 November 2026 (version 2.0, 11 November 2026).** This is the full text the trustees are asked to ratify. The pull request shows each change against v2.0 on VA #54. Built from v2.0 on VA #54 (not yet reviewed), with the alignments to the 11 November 2026 decisions listed in the document history. v2.0 is still a draft, so these are made in v2.0 itself rather than as a new version.
+> **Version 2.2, 2 December 2026 (version 2.1 sent to trustees, 13 November 2026; version 2.0, 11 November 2026).** Version 2.1 was changed after it was sent, so this is version 2.2. This is the full text the trustees are asked to ratify. The pull request shows each change against v2.0 on VA #54. Built from v2.0 on VA #54 (not yet reviewed), with the alignments to the 11 November 2026 decisions listed in the document history. v2.0 is still a draft, so these are made in v2.0 itself rather than as a new version.
 
 # Data Minimisation and Lawful Basis Note
 
@@ -6,7 +6,7 @@
 |---|---|
 | **Status** | For trustee ratification |
 | **Date** | November 2026 |
-| **Version** | 2.1 |
+| **Version** | 2.2 |
 | **Author** | Matt Lambert |
 | **Related documents** | Service Matching and Questions Design Note v1.1; Service Matching Contract v3.1; Safeguarding Contract v3.3; Data Protection Impact Assessment v1.1; Terms and Conditions v3; VA Analytics Contract v2.1; Privacy Policy; How We Work: Our Governing Principles |
 
@@ -182,7 +182,7 @@ For the technical lead's review with the build.
 | 1.1 | March 2026 | Operational intelligence fields added |
 | 2.0 | November 2026 | 11 November alignments: declined or skipped answers treated as not stated, so dependent services are not selected (Service Matching Contract v3.0); the general domestic abuse and sexual assault exit (Safeguarding Contract v3.3); the quick route asks no population questions; the restriction record adds no field; hosting location noted; the AI provider account and hosting checks set as release conditions. Earlier in this version: brought into line with the Service Matching and Questions Design Note. Sensitive questions state their purpose and rest on explicit consent; substantial public interest no longer relied on, and the paragraph 12 citation corrected. Criminal offence data, pregnancy, ethnicity and information given by choosing help added. The AI provider recorded as a processor. Only aggregate counts kept. Field and pathway table rebuilt for the V4 question map |
 | 2.1 | 13 November 2026 | "Not sure" who the help is for no longer leads straight to a place to start (Managing Director, 13 November 2026; Service Matching and Questions Design Note v1.1) |
-| 2.1 | 23 November 2026 | Alignment: retention and location as they are; the Ethnicity row confirmed; a problem report's reply email on consent; release conditions 2 and 5 updated from Anthropic's Commercial Terms (Managing Director, 23 November 2026) |
+| 2.2 | 19 to 23 November 2026 | Alignment: decision 5 (19 November); the Ethnicity row to the 9 November rule and the care fields stored by VA #82 (20 November); retention and location as they are; the Ethnicity row confirmed; a problem report's reply email on consent; release conditions 2 and 5 updated from Anthropic's Commercial Terms (Managing Director, 23 November 2026) |
 
 ## Sources
 
