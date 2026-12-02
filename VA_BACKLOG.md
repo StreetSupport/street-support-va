@@ -603,7 +603,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Status:** To do, 2 December 2026.
 **Scope:** Check each council route number in areaRoutes.json outside the West Midlands (24 areas) against the council's own current page. Correct only where the page clearly shows something different; flag anything that cannot be confirmed rather than filling it. Luton's listing (01582 510370) needs correcting to the council's own 01582 510371.
 **Widened (Managing Director, 2 December 2026).** The rest of the country is the main review, not the West Midlands. Outside the seven West Midlands councils the assistant holds no council contacts: every council route falls back to GOV.UK's find your local council. Three sources to bring into line, checked at source: the website's areaRoutes.json; the council Housing Options listings in the national handover (pipeline #264), which are not for use until re-verified; then national council endpoints for the assistant, built from the checked list, where needed.
-**Open:** whether the assistant goes live outside the West Midlands at the switch or after the trial. That sets whether the assistant's national endpoints come before the switch.
+**The assistant's council endpoints** for each area outside the West Midlands are built and checked as item 36 step 6, before the assistant goes live in that area. Not part of this item.
 
 ### 106. West Midlands council and partner contacts checked at source
 **Status:** Done, 2 December 2026. VA #120 and #121, into staging, for James.
