@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { EXIT_TAB_TITLE, EXIT_URL, TRANSPARENT_ICON, createShiftCounter, performExit, shouldReloadOnPageShow } from '@/lib/quickExit';
+import { EXIT_TAB_TITLE, EXIT_URL, NO_REFERRER_META, SHIFT_WINDOW_MS, TRANSPARENT_ICON, createShiftCounter, performExit, shiftPrompt, shouldReloadOnPageShow } from '@/lib/quickExit';
 import type { ServiceCard } from '@/lib/types';
 
 // True when the VA is shown inside another page's iframe.
@@ -945,6 +945,11 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
         cover.setAttribute('aria-hidden', 'true');
         cover.style.cssText = 'position:fixed;inset:0;background:#ffffff;z-index:2147483647';
         document.body.appendChild(cover);
+        // The next page is told nothing about where the person came from.
+        const meta = document.createElement('meta');
+        meta.name = NO_REFERRER_META.name;
+        meta.content = NO_REFERRER_META.content;
+        document.head.appendChild(meta);
         // The tab itself: an ordinary title and no icon, at once.
         document.title = EXIT_TAB_TITLE;
         document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach(l => { l.href = TRANSPARENT_ICON; });
@@ -971,14 +976,31 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     });
   }, [clearConversation]);
 
-  // Shift pressed three times within five seconds, anywhere on the page.
+  // Shift pressed three times within five seconds, anywhere on the page, counted
+  // as GOV.UK's (lib/quickExit.ts). Each counted press is announced.
+  const [shiftAnnouncement, setShiftAnnouncement] = useState('');
   useEffect(() => {
     const counter = createShiftCounter();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (counter.onKeyDown(e.key, Date.now(), e.repeat)) exitNow();
+    let clearTimer: ReturnType<typeof setTimeout> | undefined;
+    const onKeyDown = (e: KeyboardEvent) => counter.onKeyDown(e.key, e.repeat);
+    const onKeyUp = (e: KeyboardEvent) => {
+      const remaining = counter.onKeyUp(e.key, Date.now());
+      if (remaining === null) return;
+      if (remaining === 0) { exitNow(); return; }
+      setShiftAnnouncement(shiftPrompt(remaining));
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => setShiftAnnouncement(''), SHIFT_WINDOW_MS);
     };
+    const onPointerDown = (e: PointerEvent) => counter.onPointerDown(e.shiftKey);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      clearTimeout(clearTimer);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [exitNow]);
 
   // A page restored from the back-forward cache reloads empty.
@@ -1050,6 +1072,9 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
       >
         Exit this page
       </a>
+      <div role="status" aria-live="polite" className="sr-only" data-quick-exit="shift-status">
+        {shiftAnnouncement}
+      </div>
 
       {/* Header - SSN teal */}
       <div 
