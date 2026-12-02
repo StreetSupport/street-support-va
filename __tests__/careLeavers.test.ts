@@ -513,7 +513,7 @@ describe('one wording for how long leaving care support can continue, 18 to 24',
   });
 
   test('no care phrase treats 21 as the end of support', () => {
-    for (const k of Object.keys(phrasebank).filter(k => /^(CARE_|C3Q11)/.test(k))) {
+    for (const k of Object.keys(phrasebank).filter(key => /^(CARE_|C3Q11)/.test(key))) {
       expect([k, /\b21\b/.test(phrasebank[k].text)]).toEqual([k, false]);
     }
   });

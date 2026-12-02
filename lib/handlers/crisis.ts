@@ -177,6 +177,22 @@ interface DVLocalOrg {
   ooh_fallback?: string;
 }
 
+interface SpecificLine { name: string; phone: string; availability: string | null; url: string; email?: string }
+const specificLines = (safeguardingEndpoints as unknown as {
+  safety_from_harm_national: { forced_marriage_unit: SpecificLine; nspcc_fgm_helpline: SpecificLine };
+}).safety_from_harm_national;
+
+// Forced marriage or FGM chosen on the Safety route: its national line, after
+// the domestic abuse lines (Managing Director, 29 November 2026). Empty otherwise.
+export function specificHarmLine(session: SessionState): string {
+  const l = session.safetyHarmDetail === 'FORCED_MARRIAGE' ? ['FORCED MARRIAGE', specificLines.forced_marriage_unit]
+    : session.safetyHarmDetail === 'FGM' ? ['FEMALE GENITAL MUTILATION (FGM)', specificLines.nspcc_fgm_helpline] : null;
+  if (!l) return '';
+  const [heading, line] = l as [string, SpecificLine];
+  const hours = line.availability ? ` (${line.availability})` : '';
+  return `\n\n${heading}\n${line.name}\n${line.phone}${hours}\n${line.url}` + (line.email ? `\n${line.email}` : '');
+}
+
 export function buildLocalDVInfo(session: SessionState): string {
   const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
   if (!la) return '';
@@ -303,8 +319,10 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
   const localDV = buildLocalDVInfo(session);
   // Reached from the Safety route: its local sections too (safetyLocal.ts).
   // From the crisis gate: unchanged.
-  const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.dvGender) : '';
-  return { ...result, text: withQuickExitNote(result.text + localDV + safetyLocal) };
+  const fromRoute = reachedFromSafetyRoute(session);
+  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
+  const specific = fromRoute ? specificHarmLine(session) : '';
+  return { ...result, text: withQuickExitNote(result.text + specific + localDV + safetyLocal) };
 }
 
 export function handleSAGenderAsk(session: SessionState, choice: number | null): RoutingResult {
