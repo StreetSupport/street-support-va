@@ -239,14 +239,14 @@
     "name": "Sandwell",
     "housingOptions": {
       "name": "Sandwell Council Housing Solutions",
-      "phone": "0121 368 1166",
+      "phone": "0121 569 7474",
       "phoneOption": "option 2",
       "phoneHours": "Mon-Fri office hours",
       "phoneOOH": "01323 690856",
       "website": "https://www.sandwell.gov.uk/housing",
       "verified": "2026-12-02",
       "verifiedSource": "sandwell.gov.uk/homeless",
-      "verifiedNote": "Out-of-hours number confirmed by the Managing Director (outsourced out-of-hours provider)"
+      "verifiedNote": "Daytime: 0121 569 7474, the number Sandwell's own homelessness page gives for anyone with nowhere to stay tonight (sandwell.gov.uk/find-home/homeless-risk-losing-home, read 2 December 2026). Replaces 0121 368 1166 option 2, which is on the council's duty-to-refer page but not its homelessness page. The council's site is often out of date, so West Midlands Coordinator to confirm with Sandwell which number it wants people to use; the platform listing still shows 0121 368 1166 (Managing Director, 2 December 2026). Out-of-hours number confirmed by the Managing Director (outsourced out-of-hours provider)"
     },
     "childrenServices": {
       "name": "Sandwell Children's Trust",
