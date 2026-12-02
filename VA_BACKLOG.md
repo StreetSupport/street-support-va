@@ -610,6 +610,18 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **What:** Every council and partner contact in `housing-pathway-endpoints.json` and `safeguarding-endpoints.json` checked against the organisation's own page, with a source and date on each entry (#120): Dudley and Walsall out-of-hours housing numbers corrected (Dudley's held number was the repairs line); Refugee and Migrant Centre numbers and website corrected; Glebe Centre removed as Walsall's navigator (closed, no replacement, supersedes item 44b); P3 Wolverhampton leads with the council's Navigator number; CYPSAS 0808 196 2340 (Managing Director); Sandwell's out-of-hours number 01323 690856 confirmed by the Managing Director. The results now show each council's out-of-hours number beside its Housing Options line (#121). Blue Sky unchanged until confirmed from a primary source.
 **Checks:** 1,378 tests passing across the two, lint and type check clean.
 
+### 107. Analytics and reporting from the assistant (WMCA schedule review)
+**Status:** To do, 2 December 2026. Decisions of the Managing Director, 2 December 2026, made in reviewing the WMCA grant schedule.
+**Build, before the switch (already planned):** the store for totals. The session record is kept in the hosting logs for one day (Data Minimisation Note v2.2, section 9), so counts are drawn off daily. Sensitive answers are kept out of the logs and held only as counts.
+**What is reported:** totals by local authority area each quarter from launch: conversations, who was using it (person, supporter alongside, professional), age band, need, housing situation, routes and pathway position (by fixed rules, not AI), services opened and contacted, where no suitable local option was found, safety exits, and the optional used-before, helpful and returning-user contact answers. Raw numbers are meaningful because questions follow relevance; percentages carry a note. No usage volumes are promised; reviewed with WMCA after two quarters.
+**Small numbers:** no blanket threshold. The separation of knowledge (Street Support staff hold counts and know no individuals in the boroughs; local workers know who used it but never see records; WMCA sees totals) makes linking impractical. Two sensitive answers are never combined within one area. To be written up in the Data Minimisation Note.
+**For the trustee papers, 8 December (principles 23 and 29):**
+- Add counts of immigration status, recourse to public funds and gender to the Note's section 9.
+- Change the opening sentence ("Anything you tell me is used only to find help for you…") to tell people answers are counted anonymously to help improve local services. Counting starts only once the wording is live, never for earlier answers.
+**Align staging with the design (James signs off, principle 30):** remove the old extra-questions consent screen (C2_CONSENT_GATE, "Your answers are only used to match you…"), which the Note says was removed; the ethnicity question states both purposes, as the Note's appendix does.
+**Not reported:** LGBTQ+ is asked as whether specialist services are relevant, not identity, and its question says the answer is used only to find services.
+**Related:** the WMCA progress report of 2 December 2026 (Connecting Local Support: West Midlands project); WMCA Reporting and Review Workflow, items 23, 28 and 40.
+
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
 
