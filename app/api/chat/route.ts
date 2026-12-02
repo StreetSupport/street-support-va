@@ -24,7 +24,7 @@ import { loadServicesNear } from '@/lib/data/platformServices';
 import { placesPoolForTurn, poolForTurn } from '@/lib/data/liveReadGates';
 import { loadPlacesToStartNear, runWithPlacesPool, type PlacesPool } from '@/lib/data/placesToStart';
 import { areaSlug, loadAdvice, runWithAdvice, type AdviceRead } from '@/lib/data/websiteAdvice';
-import { adviceAnswer, adviceReadNeeded } from '@/lib/handlers/advice';
+import { adviceTypedConfirm, adviceReadNeeded } from '@/lib/handlers/advice';
 
 // Which turns read live, and why, is in lib/data/liveReadGates.ts. `input` is
 // what the state machine is given for this turn.
@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
 
     // Get current phrase for option parsing. The advice topics and a topic's
     // questions are built on the fly, so they are read from what was shown.
-    const builtScreen = (session.currentGate === 'ADVICE_TOPIC' || session.currentGate === 'ADVICE_QUESTION') ? session.adviceScreen ?? null : null;
+    const builtScreen = (session.currentGate === 'ADVICE_TOPIC' || session.currentGate === 'ADVICE_QUESTION' || session.currentGate === 'ADVICE_TYPED_CONFIRM') ? session.adviceScreen ?? null : null;
     const currentPhrase = builtScreen ?? getPhrase(
       session.currentGate === 'B5_SECOND_SCREEN' ? secondScreenPhraseKey(session.v4Option) : session.currentGate,
       session.isSupporter,
@@ -149,13 +149,14 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Check for advice questions (tangent handling): the website's answer to
-      // the matching question, then the bridge.
+      // Check for advice questions (tangent handling). AI's reading is reflected
+      // back first, and the website's answer is shown only on the person's yes:
+      // the assistant never acts on AI's reading of typed text alone.
       const adviceQuestionId = await detectAdviceQuestion(message);
       if (adviceQuestionId) {
         console.log(`[VA] Advice tangent detected: ${adviceQuestionId}`);
         const advice = await adviceFor(session);
-        const answer = runWithAdvice(advice, () => adviceAnswer({ ...session, intentType: 'ADVICE' }, adviceQuestionId));
+        const answer = runWithAdvice(advice, () => adviceTypedConfirm({ ...session, intentType: 'ADVICE' }, adviceQuestionId));
         session = { ...session, intentType: 'ADVICE', ...answer.stateUpdates };
         return NextResponse.json({
           s: encodeState(session),

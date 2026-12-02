@@ -45,6 +45,7 @@ export type GateType =
   | 'ADVICE_HOUSING_SITUATION'
   | 'ADVICE_QUESTION'
   | 'ADVICE_SITUATION_CONFIRM'
+  | 'ADVICE_TYPED_CONFIRM'
   | 'ADVICE_BRIDGE'
   // Core Profiling
   | 'B1_LOCAL_AUTHORITY'
@@ -185,6 +186,8 @@ export interface SessionState {
   // The advice screen built on the fly (topics, or a topic's questions), so a
   // typed answer can be read against what was shown.
   adviceScreen?: { text: string; options: string[] } | null;
+  // The question AI read from typed text, shown only once the person confirms it.
+  adviceTyped?: string | null;
   // A situation question the person read before "Connect me to support
   // services" (for example situations.armed_forces). It counts only once they
   // confirm it applies (Managing Director, 1 December 2026).

@@ -211,6 +211,21 @@ This is entirely up to you - which would you prefer?
     text: `If any of these apply to them`
   },
 
+  // Typed text AI reads as an advice question is reflected back first, and the
+  // answer is shown only on the person's yes (the commitment on AI reading typed
+  // text; the v7 phrasebank's ADVICE_TANGENT_CONFIRMATION pattern). {question} is
+  // the website's question title, or the topic where the title can't be read.
+  ADVICE_TYPED_CONFIRM: {
+    text: `It sounds like you're asking about this:
+{question}
+
+Is that right?
+
+1. Yes, show me the answer
+2. Not quite, show me the topics`,
+    options: ["Yes, show me the answer", "Not quite, show me the topics"]
+  },
+
   ADVICE_SITUATION_CONFIRM: {
     text: `You looked at advice for {situation}. Does that apply to you?
 

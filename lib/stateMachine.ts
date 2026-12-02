@@ -91,7 +91,7 @@ import {
 } from './handlers/sectionC';
 import { careSections } from './handlers/careLeavers';
 import { areaSlug } from './data/websiteAdvice';
-import { findHelpUrl, adviceAfterHousingSituation, adviceAfterQuestion, adviceAfterTopic, adviceSituationAnswer, adviceSituationConfirm, adviceTopicChosen, adviceTopicMenu, pendingFirstOption, readMoreBlock } from './handlers/advice';
+import { findHelpUrl, adviceAfterHousingSituation, adviceAfterQuestion, adviceAfterTypedConfirm, adviceAfterTopic, adviceSituationAnswer, adviceSituationConfirm, adviceTopicChosen, adviceTopicMenu, pendingFirstOption, readMoreBlock } from './handlers/advice';
 import {
   handleTerminalAdditionalNeeds,
   handleEscalationLevel1,
@@ -1853,6 +1853,9 @@ export function processInput(session: SessionState, input: string): RoutingResul
 
     case 'ADVICE_QUESTION':
       return adviceAfterQuestion(session, choice);
+
+    case 'ADVICE_TYPED_CONFIRM':
+      return adviceAfterTypedConfirm(session, choice);
 
     case 'ADVICE_BRIDGE':
       switch (choice) {

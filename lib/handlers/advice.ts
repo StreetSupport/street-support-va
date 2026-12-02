@@ -152,6 +152,8 @@ export function adviceReadNeeded(session: SessionState, choice: number | null): 
       return !!choice && choice >= 1 && choice <= 3;
     case 'ADVICE_QUESTION':
       return !!choice && choice >= 1 && choice <= (session.adviceList?.length ?? 0);
+    case 'ADVICE_TYPED_CONFIRM':
+      return choice === 1 && !!session.adviceTyped;
     default:
       return false;
   }
@@ -190,6 +192,41 @@ function questionsOrAnswer(session: SessionState, ids: string[], websiteTopic: s
     stateUpdates: { currentGate: 'ADVICE_QUESTION', adviceList: ids, adviceScreen: { text, options: labels }, ...base },
     sessionEnded: false,
   };
+}
+
+/**
+ * Typed text AI read as an advice question: reflect the reading back, and show
+ * the answer only on the person's yes. AI's reading alone is never acted on.
+ */
+export function adviceTypedConfirm(session: SessionState, id: string): RoutingResult {
+  const title = adviceQuestion(id)?.title;
+  const topic = offeredTopics().find(o =>
+    o.topic.questions.includes(id) || (o.topic.id === 'housing' && [...HOUSING_KEEP, ...HOUSING_NEED, ...HOUSING_MOVED].includes(id)));
+  const about = title ?? (topic ? (session.isSupporter ? topic.labelSupporter : topic.label) : null);
+  if (!about) return adviceTopicMenu(session);
+  const p = getPhrase('ADVICE_TYPED_CONFIRM', session.isSupporter);
+  const text = (p?.text ?? '').replace('{question}', about);
+  const options = p?.options ?? [];
+  return {
+    text,
+    options,
+    stateUpdates: { currentGate: 'ADVICE_TYPED_CONFIRM', intentType: 'ADVICE', adviceTyped: id, adviceScreen: { text, options } },
+    sessionEnded: false,
+  };
+}
+
+/** The answer to the reflect-back: yes shows the answer, not quite goes to the topics. */
+export function adviceAfterTypedConfirm(session: SessionState, choice: number | null): RoutingResult {
+  const id = session.adviceTyped;
+  if (choice === 1 && id) {
+    const r = adviceAnswer(session, id);
+    return { ...r, stateUpdates: { ...r.stateUpdates, adviceTyped: null } };
+  }
+  if (choice === 2 || !id) {
+    const r = adviceTopicMenu(session);
+    return { ...r, stateUpdates: { ...r.stateUpdates, adviceTyped: null } };
+  }
+  return adviceTypedConfirm(session, id);
 }
 
 /** A question chosen from the list. */

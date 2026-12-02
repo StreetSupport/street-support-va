@@ -6,7 +6,7 @@ import type { SessionState } from '../lib/types';
 import { createSession, processInput } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
 import { adviceTopics } from '../lib/claudeClassifiers';
-import { ADVICE_QUESTION_IDS, adviceAnswer, adviceLinkIds, adviceReadNeeded, readMoreBlock } from '../lib/handlers/advice';
+import { ADVICE_QUESTION_IDS, adviceAnswer, adviceLinkIds, adviceReadNeeded, adviceTypedConfirm, readMoreBlock } from '../lib/handlers/advice';
 import { runWithServicePool } from '../lib/data/servicePool';
 import {
   ADVICE_FRESH_MS,
@@ -348,3 +348,46 @@ function getTopicNumber(at: SessionState, label: string): number {
   const options = r.options ?? [];
   return options.indexOf(label) + 1;
 }
+
+describe('A typed question is reflected back before any answer', () => {
+  const typed = (read: AdviceRead | null = ready, over: Partial<SessionState> = {}) => {
+    const r = runWithAdvice(read, () => adviceTypedConfirm(sessionAt('GATE1_INTENT', over), 'money.benefits'));
+    return { r, s: { ...sessionAt('GATE1_INTENT', over), ...r.stateUpdates } as SessionState };
+  };
+
+  test('someone who types a question is asked whether AI read it right, and shown no answer yet', () => {
+    const { r, s } = typed();
+    expect(r.text).toContain("It sounds like you're asking about this:\nQuestion money.benefits");
+    expect(r.text).not.toContain('/advice');
+    expect(s.currentGate).toBe('ADVICE_TYPED_CONFIRM');
+  });
+
+  test('someone who says yes sees the answer, read from the website then', () => {
+    const { s } = typed();
+    expect(adviceReadNeeded(s, 1)).toBe(true);
+    const yes = step(s, '1');
+    expect(yes.r.text).toContain(questionUrl('birmingham', 'money.benefits'));
+    expect(yes.s.adviceTyped).toBeNull();
+  });
+
+  test('someone who says not quite goes to the advice topics, with no answer and no website read', () => {
+    const { s } = typed();
+    expect(adviceReadNeeded(s, 2)).toBe(false);
+    const no = step(s, '2');
+    expect(no.s.currentGate).toBe('ADVICE_TOPIC');
+    expect(no.r.text).not.toContain('/advice');
+  });
+
+  test('where the website cannot be read, the topic is reflected back in place of the question', () => {
+    const { r } = typed(unavailable);
+    expect(r.text).toContain("It sounds like you're asking about this:");
+    expect(r.text).not.toContain('Question money.benefits');
+    expect(r.options).toEqual(['Yes, show me the answer', 'Not quite, show me the topics']);
+  });
+
+  test('anything else typed at the reflect-back asks it again', () => {
+    const { s } = typed();
+    const again = step(s, 'hmm');
+    expect(again.s.currentGate).toBe('ADVICE_TYPED_CONFIRM');
+  });
+});
