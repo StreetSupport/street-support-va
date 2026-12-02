@@ -311,14 +311,39 @@ export function withQuickExitNote(text: string): string {
 export function handleDVGenderAsk(session: SessionState, choice: number | null): RoutingResult {
   const dvGenders = ['Female', 'Male', 'Non-binary or other', 'Prefer not to say'];
   const dvGender = choice ? dvGenders[choice - 1] : null;
-  // No answer at all: the general exit. "Prefer not to say" is still asked
-  // about children, because a Yes now adds Children's Services.
+  // No answer at all: the general exit. "Prefer not to say" is still offered
+  // Children's Services, because a Yes adds them.
   if (!dvGender) {
     return buildGeneralDVExit({ ...session, dvGender });
   }
+  // The contacts first, then the offer to add Children's Services, so nobody
+  // waits for help on the children question (technical lead's review of #105;
+  // Managing Director, 2 December 2026). Everyone is still asked (30 November).
+  const first = handleDVChildrenAsk({ ...session, dvGender }, 2);
+  const offer = phrase('DV_CHILDREN_OFFER', session.userType);
   return {
-    ...phrase('DV_CHILDREN_ASK', session.userType),
-    stateUpdates: { currentGate: 'DV_CHILDREN_ASK', dvGender }
+    ...first,
+    text: withOfferBeforeClose(first.text, offer.text),
+    options: offer.options,
+    stateUpdates: { ...first.stateUpdates, currentGate: 'DV_CHILDREN_ASK', dvGender },
+    sessionEnded: false,
+  };
+}
+
+/** The offer goes after the contacts and before how to leave quickly, so the
+ * closing 999 line stays last (Supporter Professional Language Review v1.1). */
+function withOfferBeforeClose(text: string, offer: string): string {
+  const i = text.lastIndexOf(QUICK_EXIT_NOTE);
+  return i < 0 ? `${text}\n\n${offer}` : `${text.slice(0, i)}${offer}\n\n${text.slice(i)}`;
+}
+
+/** The answer to the offer: Yes gives the screen again with Children's Services added; No closes. */
+export function handleDVChildrenOffer(session: SessionState, choice: number | null): RoutingResult {
+  if (choice === 1) return handleDVChildrenAsk(session, 1);
+  return {
+    ...phrase('TERMINAL_GOODBYE', session.userType),
+    stateUpdates: { currentGate: 'SESSION_END', timestampEnd: new Date().toISOString() },
+    sessionEnded: true,
   };
 }
 

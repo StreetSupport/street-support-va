@@ -127,7 +127,7 @@ describe('local listings on the Safety results screen', () => {
 
   test('domestic abuse, OK to carry on: the crisis gate flow, then its exit shows the listings too', () => {
     // Female, no children: everyone is asked about children (children restoration, bcbc536)
-    const text = walk(['1', '1', '1', '2'], LIVE()).text;
+    const text = walk(['1', '1', '1'], LIVE()).text; // the contacts come at the gender answer (#105 review)
     expect(text).toContain(NATIONAL_DA);
     expect(text).toContain('Listing da');
     expect(text).toContain(QUICK_EXIT_NOTE);
@@ -151,12 +151,12 @@ describe('local listings on the Safety results screen', () => {
 
   test('only a stated restriction hides a listing: women-only is hidden for a stated Male, and shown otherwise', () => {
     const pool = () => poolOf([row('w', 'domestic-abuse', 'Women only refuge and support.'), row('any', 'domestic-abuse')]);
-    const male = walk(['1', '1', '2', '2'], pool()).text;
+    const male = walk(['1', '1', '2'], pool()).text;
     expect(male).toContain('Listing any');
     expect(male).not.toContain('Listing w\n');
     // Everyone on the domestic abuse route is asked about children (children
     // restoration, bcbc536), including prefer not to say, before the general exit
-    for (const path of [['1', '1', '1', '2'], ['1', '1', '3', '2'], ['1', '1', '4', '2']]) {
+    for (const path of [['1', '1', '1'], ['1', '1', '3'], ['1', '1', '4']]) {
       expect(walk(path, pool()).text).toContain('Listing w\n');
     }
     expect(walk(DA_NOW, pool()).text).toContain('Listing w\n');
@@ -259,7 +259,7 @@ describe("16 and 17: Children's Services on the Safety route", () => {
     });
 
   test('after the OK to carry on flow too', () => {
-    expect(walk(['1', '1', '1', '2'], null, { ageCategory: '16-17' }).text).toContain(COVENTRY_CS); // female, no children (children restoration)
+    expect(walk(['1', '1', '1'], null, { ageCategory: '16-17' }).text).toContain(COVENTRY_CS); // female: the contacts come at the gender answer (#105 review)
   });
 
   test('even when the read fails', () => {

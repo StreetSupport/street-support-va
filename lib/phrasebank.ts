@@ -1521,6 +1521,24 @@ What is their gender?
     options: ["Yes", "No"]
   },
 
+  // Asked after the contacts, so nobody waits for help on it (technical lead's
+  // review of #105; Managing Director, 2 December 2026).
+  DV_CHILDREN_OFFER: {
+    text: `Do you have dependent children? If you do, I can add your council's Children's Services.
+
+1. Yes
+2. No`,
+    options: ["Yes", "No"]
+  },
+
+  DV_CHILDREN_OFFER__SUPPORTER: {
+    text: `Do they have dependent children? If they do, I can add their council's Children's Services.
+
+1. Yes
+2. No`,
+    options: ["Yes", "No"]
+  },
+
   SA_GENDER_ASK: {
     text: `I'm really sorry this has happened. So I can point you to the right support, I need to ask:
 

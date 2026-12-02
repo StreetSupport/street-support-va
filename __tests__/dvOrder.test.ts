@@ -11,6 +11,7 @@ import { createSession, processInput } from '../lib/stateMachine';
 import { crisisQuestionFallback, genderedDVText } from '../lib/handlers/crisis';
 import { QUICK_EXIT_NOTE, phrasebank } from '../lib/phrasebank';
 import type { GateType, SessionState } from '../lib/types';
+import { dvExitFirstShown } from '../test-utils/dvExit';
 
 const at = (gate: GateType, extra: Partial<SessionState> = {}): SessionState =>
   ({ ...createSession('test'), currentGate: gate, localAuthority: 'Coventry', ...extra });
@@ -49,17 +50,17 @@ describe('Gender given: the gendered exits in the one order', () => {
   });
 
   test("Who each local service is for: a man sees that Valley House is for anyone aged 16 and over", () => {
-    const r = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Male' }), '2');
+    const r = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender: 'Male' }));
     expect(r.text).toContain('Valley House\nFor anyone aged 16 and over');
     expect(r.text).toContain('Coventry Haven: Safe to Talk Helpline\nFor women');
     expect(r.text).not.toContain(FAMILY_CS);
   });
 
   test('Supporter and professional wording keep their sign-off before the quick exit and 999', () => {
-    const s = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Female', isSupporter: true, userType: 'SUPPORTER' }), '2');
+    const s = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender: 'Female', isSupporter: true, userType: 'SUPPORTER' }));
     expect(s.text.startsWith("If they're in immediate danger, call 999.")).toBe(true);
     expectInOrder(s.text, [LOCAL, SHELTER, "You don't have to work this out on your own.", QUICK_EXIT_NOTE, "If they're in immediate danger, call 999."]);
-    const p = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Female', userType: 'PROFESSIONAL' }), '2');
+    const p = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender: 'Female', userType: 'PROFESSIONAL' }));
     expectInOrder(p.text, [LOCAL, SHELTER, "You'll know your next steps from here.", QUICK_EXIT_NOTE, 'call 999.']);
   });
 

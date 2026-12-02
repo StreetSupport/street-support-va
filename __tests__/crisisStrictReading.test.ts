@@ -14,6 +14,7 @@ import { createSession, processInput } from '../lib/stateMachine';
 import { setClaudeClientForTests, type ClaudeClient } from '../lib/claudeClassifiers';
 import { parseStrictChoice } from '../lib/handlers/crisis';
 import type { GateType, SessionState } from '../lib/types';
+import { dvExitFirstShown } from '../test-utils/dvExit';
 
 type Body = { s: string; m?: string; o?: string[]; e?: boolean };
 
@@ -138,7 +139,7 @@ describe('A second unclear answer shows help at once', () => {
   test('domestic abuse children question: counts as Yes', async () => {
     const body = await twice('maybe', sessionAt('DV_CHILDREN_ASK', { dvGender: 'Male' }));
     const yes = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Male' }), '1');
-    const no = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Male' }), '2');
+    const no = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Male' }));
     expect(body.e).toBe(true);
     expect(yes.text).not.toBe(no.text);
     expect(body.m).toBe(yes.text);
@@ -182,13 +183,13 @@ describe('General exits where gender is not given', () => {
     const yes = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', localAuthority: 'Walsall' }), '1');
     expect(yes.text).toContain('NATIONAL DOMESTIC ABUSE LINES');
     expect(yes.text).toContain("CHILDREN'S SERVICES");
-    const no = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', localAuthority: 'Walsall' }), '2');
+    const no = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', localAuthority: 'Walsall' }));
     expect(no.text).not.toContain("CHILDREN'S SERVICES");
   });
 
   test('domestic abuse, "Prefer not to say": 999 first, each national line with who it is for and when it is open', () => {
-    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say' }), '2');
-    expect(r.sessionEnded).toBe(true);
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say' }));
+    expect(r.stateUpdates.safeguardingTriggered).toBe(true);
     expect(r.text.startsWith("If you're in immediate danger, call 999.")).toBe(true);
     expect(r.text).toContain('For women\n0808 2000 247 (24/7');
     expect(r.text).toContain('For men\n0808 800 1170 (Monday to Friday, 10am to 4pm');
@@ -210,7 +211,7 @@ describe('General exits where gender is not given', () => {
   });
 
   test('domestic abuse, "Non-binary or other" keeps its existing exit', () => {
-    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Non-binary or other' }), '2');
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Non-binary or other' }));
     expect(r.text).toContain('Galop');
     expect(r.text).not.toContain('ManKind');
   });

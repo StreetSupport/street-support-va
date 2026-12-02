@@ -35,7 +35,7 @@ import {
   handleCrisisUnder16Location,
   handleCrisisFireFloodLocation,
   handleDVGenderAsk,
-  handleDVChildrenAsk,
+  handleDVChildrenOffer,
   handleSAGenderAsk,
 } from './handlers/crisis';
 import { isSafetyRouteEnabled } from './safetyRouteSwitch';
@@ -1743,7 +1743,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
       return handleDVGenderAsk(session, choice);
 
     case 'DV_CHILDREN_ASK':
-      return handleDVChildrenAsk(session, choice);
+      return handleDVChildrenOffer(session, choice);
 
     // ========================================
     // SA ROUTING (handlers in lib/handlers/crisis.ts)

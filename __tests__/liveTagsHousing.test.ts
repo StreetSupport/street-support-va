@@ -797,8 +797,8 @@ describe('the domestic abuse and sexual violence gender questions', () => {
   // DV: the gender answer, then "No" to children, to reach the helpline.
   const dvExit = (answer: string, isSupporter: boolean) => {
     const s = at('DV_GENDER_ASK', isSupporter);
-    const s2 = { ...s, ...processInput(s, answer).stateUpdates } as SessionState;
-    return processInput(s2, '2').text;
+    // The contacts are shown at the gender answer, with the children offer after them.
+    return processInput(s, answer).text;
   };
   const saExit = (answer: string, isSupporter: boolean) => processInput(at('SA_GENDER_ASK', isSupporter), answer).text;
 

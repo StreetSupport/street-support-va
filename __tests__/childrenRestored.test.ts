@@ -6,6 +6,8 @@
 import { createSession, processInput } from '../lib/stateMachine';
 import { crisisQuestionFallback } from '../lib/handlers/crisis';
 import type { GateType, SessionState } from '../lib/types';
+import { dvExitFirstShown } from '../test-utils/dvExit';
+import { parseServiceContent } from '../components/ChatWidget';
 
 const at = (gate: GateType, extra: Partial<SessionState> = {}): SessionState =>
   ({ ...createSession('test'), currentGate: gate, ...extra });
@@ -17,14 +19,14 @@ afterEach(() => logSpy.mockRestore());
 describe("Domestic abuse: a Yes to children adds the council's Children's Services", () => {
   test.each(['Female', 'Male', 'Non-binary or other', 'Prefer not to say'])('%s: Yes adds it, No does not', (dvGender) => {
     const yes = processInput(at('DV_CHILDREN_ASK', { dvGender, localAuthority: 'Walsall' }), '1');
-    const no = processInput(at('DV_CHILDREN_ASK', { dvGender, localAuthority: 'Walsall' }), '2');
+    const no = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender, localAuthority: 'Walsall' }));
     expect(yes.text).toContain("CHILDREN'S SERVICES\nWalsall Children's Services");
     expect(no.text).not.toContain("CHILDREN'S SERVICES");
   });
 
   test("area not known yet (crisis question first): how to find Children's Services", () => {
     const yes = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Female' }), '1');
-    expect(yes.text).toContain("ask for Children's Services:\nhttps://www.gov.uk/find-local-council");
+    expect(yes.text).toContain("Ask your local council for Children's Services\nhttps://www.gov.uk/find-local-council");
   });
 
   test("Children's Services sits before the exit's closing 999 line", () => {
@@ -117,7 +119,7 @@ describe('Review fixes, 26 November', () => {
     expect(urgent.text).toContain("THE COUNCIL'S HOUSING OPTIONS TEAM");
     expect(urgent.text).not.toContain("YOUR COUNCIL'S");
     const dv = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Female', isSupporter: true, userType: 'SUPPORTER' }), '1');
-    expect(dv.text).toContain("Contact their local council and ask for Children's Services");
+    expect(dv.text).toContain("Ask their local council for Children's Services");
   });
 
   test('supporters get their own family advice', () => {
@@ -135,7 +137,7 @@ describe('Review fixes, 26 November', () => {
 
   test.each([['Female', '1'], ['Male', '2'], ['Non-binary or other', '1'], ['Prefer not to say', '2']])(
     "every domestic abuse exit gives the council's Housing Options (%s, answer %s)", (dvGender, answer) => {
-      const r = processInput(at('DV_CHILDREN_ASK', { dvGender, localAuthority: 'Coventry' }), answer);
+      const r = (answer === '2' ? dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender, localAuthority: 'Coventry' })) : processInput(at('DV_CHILDREN_ASK', { dvGender, localAuthority: 'Coventry' }), answer));
       expect(r.text).toContain('HOUSING OPTIONS');
       expect(r.text).toContain('024 7683 4025');
     });
@@ -158,13 +160,58 @@ describe('Second review fixes, 26 November', () => {
   });
 
   test("with no council known, supporters are pointed to 'their' local council", () => {
-    const r = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Male', isSupporter: true, userType: 'SUPPORTER' }), '2');
-    expect(r.text).toContain('Find their local council');
+    const r = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender: 'Male', isSupporter: true, userType: 'SUPPORTER' }));
+    expect(r.text).toContain("Their local council's housing team");
     expect(r.text).not.toContain('Find your local council');
   });
 
   test("a contact's note is shown (Solihull)", () => {
-    const r = processInput(at('DV_CHILDREN_ASK', { dvGender: 'Female', localAuthority: 'Solihull' }), '2');
+    const r = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender: 'Female', localAuthority: 'Solihull' }));
     expect(r.text).toContain('Automatically transfers to out-of-hours service');
+  });
+});
+
+describe('The contacts first, then the children offer (technical lead\'s review of #105, 2 December 2026)', () => {
+  const female = () => processInput(at('DV_GENDER_ASK', { localAuthority: 'Walsall' }), '1');
+
+  test('the gender answer gives the contacts straight away, with the offer after them', () => {
+    const r = female();
+    expect(r.text).toContain('0808 2000 247');
+    expect(r.text).toContain('HOUSING OPTIONS');
+    expect(r.text).not.toContain("CHILDREN'S SERVICES");
+    const offer = r.text.indexOf("Do you have dependent children? If you do, I can add your council's Children's Services.");
+    expect(offer).toBeGreaterThan(r.text.indexOf('0808 2000 247'));
+    expect(r.options).toEqual(['Yes', 'No']);
+    expect(r.stateUpdates.currentGate).toBe('DV_CHILDREN_ASK');
+    expect(r.stateUpdates.safeguardingTriggered).toBe(true);
+  });
+
+  test('the offer sits before how to leave quickly, and the closing 999 line stays last', () => {
+    const r = processInput(at('DV_GENDER_ASK', { isSupporter: true, userType: 'SUPPORTER' }), '2');
+    const offer = r.text.indexOf("Do they have dependent children? If they do, I can add their council's Children's Services.");
+    expect(offer).toBeGreaterThan(-1);
+    expect(offer).toBeLessThan(r.text.indexOf('Need to leave quickly?'));
+    expect(/call 999\.?$/.test(r.text.trim().split('\n').pop() ?? '')).toBe(true);
+  });
+
+  test('Yes gives the screen again with Children\'s Services added; No closes', () => {
+    const s = { ...at('DV_GENDER_ASK', { localAuthority: 'Walsall' }), ...female().stateUpdates } as SessionState;
+    const yes = processInput(s, '1');
+    expect(yes.text).toContain("CHILDREN'S SERVICES");
+    expect(yes.sessionEnded).toBe(true);
+    const no = processInput(s, '2');
+    expect(no.text).toBe('Take care of yourself. You can come back anytime if you need more help.');
+    expect(no.sessionEnded).toBe(true);
+  });
+
+  test('with the area not known yet, each council card has a short name and its link below', () => {
+    const s = { ...at('DV_GENDER_ASK'), ...processInput(at('DV_GENDER_ASK'), '1').stateUpdates } as SessionState;
+    const cards = parseServiceContent(processInput(s, '1').text).services;
+    const ho = cards.find(c => c.category === 'HOUSING OPTIONS');
+    const cs = cards.find(c => c.category === "CHILDREN'S SERVICES");
+    expect(ho?.name).toBe("Your local council's housing team");
+    expect(ho?.website).toBe('https://www.gov.uk/find-local-council');
+    expect(cs?.name).toBe("Ask your local council for Children's Services");
+    expect(cs?.website).toBe('https://www.gov.uk/find-local-council');
   });
 });

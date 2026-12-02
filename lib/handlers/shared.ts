@@ -91,7 +91,9 @@ export function childrensServicesBlock(session: SessionState): string {
   const whose = isSelf(session) ? 'your' : 'their';
   const body = cs
     ? contactLines(cs, false)
-    : `Contact ${whose} local council and ask for Children's Services:\nhttps://www.gov.uk/find-local-council`;
+    // A short name on its own line, then the link, so the widget reads it as a
+    // card (technical lead's review of #105, 2 December 2026).
+    : `Ask ${whose} local council for Children's Services\nhttps://www.gov.uk/find-local-council`;
   return `\n\nCHILDREN'S SERVICES\n${body}`;
 }
 
@@ -99,8 +101,7 @@ export function childrensServicesBlock(session: SessionState): string {
 export function housingOptionsBlock(session: SessionState): string {
   const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
   const ho = housingOptionsData[la];
-  const whose = isSelf(session) ? 'your' : 'their';
-  return ho ? contactLines(ho, true) : `Find ${whose} local council: https://www.gov.uk/find-local-council`;
+  return ho ? contactLines(ho, true) : `${isSelf(session) ? 'Your' : 'Their'} local council's housing team\nhttps://www.gov.uk/find-local-council`;
 }
 
 /** Heading for the Housing Options block, in the right voice. */

@@ -5,6 +5,7 @@ import type { SessionState } from '../lib/types';
 import { createSession, processInput } from '../lib/stateMachine';
 import { QUICK_EXIT_NOTE } from '../lib/phrasebank';
 import { EXIT_REPLACE_URL, EXIT_REPLACES_HISTORY, EXIT_URL, createShiftCounter, performExit, shouldReloadOnPageShow } from '../lib/quickExit';
+import { dvExitFirstShown } from '../test-utils/dvExit';
 
 function sessionAt(gate: SessionState['currentGate'], over: Partial<SessionState> = {}): SessionState {
   return { ...createSession('test'), currentGate: gate, localAuthority: 'Wolverhampton', ...over };
@@ -114,14 +115,14 @@ describe('The safety note', () => {
   });
 
   test('someone at the domestic abuse exit is shown help first, then how to leave quickly', () => {
-    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Female' }), '2');
-    expect(r.sessionEnded).toBe(true);
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Female' }));
+    expect(r.stateUpdates.safeguardingTriggered).toBe(true);
     expect(r.text).toContain(QUICK_EXIT_NOTE);
     expect(r.text.indexOf('0808 2000 247')).toBeLessThan(r.text.indexOf(QUICK_EXIT_NOTE));
   });
 
   test('where an exit closes on its 999 line, that line stays last', () => {
-    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Female', isSupporter: true, userType: 'SUPPORTER', localAuthority: null }), '2');
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Female', isSupporter: true, userType: 'SUPPORTER', localAuthority: null }));
     expect(r.text).toContain(QUICK_EXIT_NOTE);
     expect(r.text.trim().endsWith("If they're in immediate danger, call 999.")).toBe(true);
   });
@@ -155,7 +156,8 @@ describe('The safety note on every domestic abuse and sexual violence exit', () 
         for (const g of genders) {
           const dvGender = ['Female', 'Male', 'Non-binary or other', 'Prefer not to say'][Number(g) - 1];
           for (const children of ['1', '2']) {
-            const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...a, dvGender, localAuthority: la }), children);
+            const s = sessionAt('DV_CHILDREN_ASK', { ...a, dvGender, localAuthority: la });
+            const r = children === '2' ? dvExitFirstShown(s) : processInput(s, children);
             if (count(r.text) !== 1) misses.push(`DV ${who} ${dvGender} children=${children} la=${la}`);
           }
           const sa = processInput(sessionAt('SA_GENDER_ASK', { ...a, localAuthority: la }), g);
@@ -172,7 +174,8 @@ describe('The safety note on every domestic abuse and sexual violence exit', () 
       for (const g of genders) {
         const dvGender = ['Female', 'Male', 'Non-binary or other', 'Prefer not to say'][Number(g) - 1];
         for (const children of ['1', '2']) {
-          const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...a, dvGender, localAuthority: null }), children);
+          const s = sessionAt('DV_CHILDREN_ASK', { ...a, dvGender, localAuthority: null });
+          const r = children === '2' ? dvExitFirstShown(s) : processInput(s, children);
           // The general exit where gender isn't given puts 999 first instead (#93)
           if (dvGender === 'Prefer not to say') {
             if (!/999/.test(r.text.trim().split('\n')[0])) misses.push(`DV ${who} general: 999 not first`);
