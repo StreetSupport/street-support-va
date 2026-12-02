@@ -35,7 +35,7 @@
 
 import type { SessionState, RoutingResult } from '../types';
 import { housingOptionsBlock, phrase } from './shared';
-import { RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, buildSARCInfo, dvContacts, nationalDVLines, nationalSVLines } from './crisis';
+import { RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, buildSARCInfo, dvContacts, knownNation, nationalDVLines, nationalSVLines } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -158,7 +158,7 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
     // so no one is shown only a line for someone else (Managing Director,
     // 30 November 2026), by jurisdiction (1 December 2026).
     `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
-    `SEXUAL VIOLENCE\n${session.jurisdiction === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : RAPE_CRISIS}`,
+    `SEXUAL VIOLENCE\n${knownNation(session) === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : knownNation(session) === 'ENGLAND' ? RAPE_CRISIS : `${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`}`,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
     `FORCED MARRIAGE\n${line(national.forced_marriage_unit)}`,

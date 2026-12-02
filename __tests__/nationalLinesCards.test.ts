@@ -26,13 +26,13 @@ describe('national lines as cards', () => {
   });
 
   it("the crisis question's general sexual violence exit gives the same three cards", () => {
-    const session = createSession('t');
+    const session = { ...createSession('t'), jurisdictionKnown: true };
     const { text } = buildGeneralSAExit(session);
     expect(names(text)).toEqual(['Rape Crisis England & Wales', 'SurvivorsUK', 'Galop']);
   });
 
   it('the general domestic abuse exit keeps one card per line', () => {
-    const session = createSession('t');
+    const session = { ...createSession('t'), jurisdictionKnown: true };
     const { text } = buildGeneralDVExit(session);
     expect(names(text)).toEqual(['National Domestic Abuse Helpline', 'ManKind Initiative', "Men's Advice Line", 'Galop']);
   });

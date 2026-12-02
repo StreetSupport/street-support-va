@@ -2965,7 +2965,6 @@ Contact your local council's housing team to apply.`
 
 StreetLink connects people sleeping rough with local services. You can:
 - Report via the website: https://thestreetlink.org.uk
-- Use the StreetLink app
 
 Local outreach teams will try to find the person and offer support with:
 - Emergency accommodation

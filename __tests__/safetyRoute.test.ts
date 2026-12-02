@@ -248,20 +248,20 @@ describe('Safety from harm route', () => {
 
 describe('The shared national lines on the Safety route', () => {
   test('domestic abuse, help now: the four lines exactly as on the general exit', () => {
-    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'DOMESTIC_ABUSE' }), '2');
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'DOMESTIC_ABUSE' }), '2');
     expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`);
     expect(r.text).toContain('Monday to Friday, 10am to 4pm, not bank holidays');
     expect(r.text).toContain("see galop.org.uk for today's hours");
   });
 
   test('sexual violence, help now: the three lines exactly as on the general exit', () => {
-    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
     expect(r.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
     expect(r.text).toContain('Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252');
   });
 
   test('the general Safety screen uses the same blocks, with all four domestic abuse lines', () => {
-    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'OTHER' }), '1');
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'OTHER' }), '1');
     expect(r.text).toContain(`DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`);
     expect(r.text).toContain(RAPE_CRISIS);
   });
@@ -282,7 +282,7 @@ describe('The shared national lines on the Safety route', () => {
 // postcode, so these sessions set it directly.
 
 describe('Scotland: the national lines by jurisdiction', () => {
-  const scot = { jurisdiction: 'SCOTLAND' } as Partial<SessionState>;
+  const scot = { jurisdiction: 'SCOTLAND', jurisdictionKnown: true } as Partial<SessionState>;
   const SCOTLAND_DV = `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`;
 
   test('the general domestic abuse exit shows the Scottish helpline, ManKind and Galop', () => {

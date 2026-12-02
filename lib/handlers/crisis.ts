@@ -156,20 +156,46 @@ function getSAExitKey(gender: string | null): string {
 // saying who it is for, alongside the adult routes; no question is put in front
 // of help (Service Matching and Questions Design Note, Safety pathway; Managing
 // Director, 22 November 2026; VA backlog item 88).
+// Where the West Midlands centres don't cover the person's area, how to find
+// the nearest one, read at source 2 December 2026: the NHS's search in
+// England (nhs.uk/SARCs); in Scotland, NHS 24's sexual assault self-referral
+// line (nhsinform.scot/turn-to-sarcs; self-referral is for people aged 16 and
+// over, within 7 days). Technical lead's review of #106, 2 December 2026.
+export const SARC_FINDER_ENGLAND = `Find your nearest sexual assault referral centre
+In England, from the NHS
+https://www.nhs.uk/SARCs`;
+export const SARC_SCOTLAND = `NHS Scotland sexual assault self-referral phone service
+In Scotland, for anyone aged 16 and over, if it happened in the last 7 days
+0800 148 88 88 (free, 24/7)
+https://www.nhsinform.scot/turn-to-sarcs`;
+
 export function buildSARCInfo(session: SessionState, bothWhereAgeUnknown = false): string {
   const age = session.detailedAge || session.ageCategory;
   const isYoung = age === 'Under 16' || age === '16-17';
   const sarcBlock = (sarc: typeof safeguardingEndpoints.sarc.adult | typeof safeguardingEndpoints.sarc.under_18, forWhom?: string) =>
     `${sarc.name}\n${forWhom ? `${forWhom}\n` : ''}${sarc.phone} (${sarc.availability})\n${sarc.url}\n${sarc.referral_note}`;
 
+  // The two West Midlands services only for the areas they cover; elsewhere,
+  // how to find the nearest centre. Where the area isn't known yet, the West
+  // Midlands services say so, and the ways to find one elsewhere follow.
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  const covered = !!la && (safeguardingEndpoints.sarc.adult.covers as string[]).includes(la);
+  const nation = knownNation(session);
+  if (!covered && nation === 'SCOTLAND') return `\n\nSEXUAL ASSAULT REFERRAL CENTRE\n${SARC_SCOTLAND}`;
+  if (!covered && nation === 'ENGLAND') return `\n\nSEXUAL ASSAULT REFERRAL CENTRE\n${SARC_FINDER_ENGLAND}`;
+  const where = covered ? '' : 'In the West Midlands. ';
+  const elsewhere = covered ? '' : `\n\nSEXUAL ASSAULT REFERRAL CENTRES ELSEWHERE\n${SARC_FINDER_ENGLAND}\n\n${SARC_SCOTLAND}`;
+
   if (bothWhereAgeUnknown && !age) {
     // Each centre under its own heading, so each shows as its own card with who
     // it is for (independent review, 30 November 2026).
     const supporter = session.userType === 'SUPPORTER' || session.userType === 'PROFESSIONAL' || session.isSupporter === true;
-    return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(safeguardingEndpoints.sarc.adult, 'For people aged 18 and over')
-      + '\n\nUNDER 18 SEXUAL ASSAULT SERVICE\n' + sarcBlock(safeguardingEndpoints.sarc.under_18, supporter ? "If they're under 18" : "If you're under 18");
+    return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(safeguardingEndpoints.sarc.adult, `${where}For people aged 18 and over`)
+      + '\n\nUNDER 18 SEXUAL ASSAULT SERVICE\n' + sarcBlock(safeguardingEndpoints.sarc.under_18, `${where}${supporter ? "If they're under 18" : "If you're under 18"}`)
+      + elsewhere;
   }
-  return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(isYoung ? safeguardingEndpoints.sarc.under_18 : safeguardingEndpoints.sarc.adult);
+  return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(isYoung ? safeguardingEndpoints.sarc.under_18 : safeguardingEndpoints.sarc.adult, covered ? undefined : 'In the West Midlands')
+    + elsewhere;
 }
 
 interface DVLocalOrg {
@@ -352,9 +378,9 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
 // Director, 1 December 2026).
 function matchedNationalLine(gender: string, session: SessionState): string {
   const g = gender.toLowerCase();
-  const scotland = session.jurisdiction === 'SCOTLAND';
-  if (g === 'female') return scotland ? SDAFMH : NDAH;
-  if (g === 'male') return scotland ? MANKIND : `${MANKIND}\n\n${MENS_ADVICE_LINE}`;
+  const nation = knownNation(session);
+  if (g === 'female') return nation === 'SCOTLAND' ? SDAFMH : nation === 'ENGLAND' ? NDAH : `${NDAH_EW}\n\n${SDAFMH}`;
+  if (g === 'male') return nation === 'SCOTLAND' ? MANKIND : nation === 'ENGLAND' ? `${MANKIND}\n\n${MENS_ADVICE_LINE}` : `${MANKIND}\n\n${MENS_ADVICE_LINE_EW}`;
   return GALOP;
 }
 
@@ -380,8 +406,12 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   const exit = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
   // Scotland: Rape Crisis Scotland in place of Rape Crisis England & Wales
   // (Managing Director, 1 December 2026).
-  const result = session.jurisdiction === 'SCOTLAND'
-    ? { ...exit, text: exit.text.replace('Rape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk', RAPE_CRISIS_SCOTLAND) }
+  // Until the nation is known, Rape Crisis Scotland follows the England and
+  // Wales line (technical lead's review of #106).
+  const ewLine = 'Rape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk';
+  const nation = knownNation(session);
+  const result = nation === 'SCOTLAND' ? { ...exit, text: exit.text.replace(ewLine, RAPE_CRISIS_SCOTLAND) }
+    : nation === null ? { ...exit, text: exit.text.replace(ewLine, `${ewLine}\n\n${RAPE_CRISIS_SCOTLAND}`) }
     : exit;
   const fromRoute = reachedFromSafetyRoute(session);
   const sarcInfo = buildSARCInfo(session, fromRoute);
@@ -535,17 +565,34 @@ For anyone in Scotland aged 13 and over
 08088 01 03 02 (free, every day, 5pm to midnight)
 https://www.rapecrisisscotland.org.uk`;
 
-// The national lines by jurisdiction, as getShelterInfo does
-// (serviceMatcher.ts). Jurisdiction is set from the postcode; until then the
-// session's initial value, England, applies.
+/**
+ * The nation, once a postcode or a chosen council has told us. Null until then:
+ * the crisis question comes first, so most people reach these lines before
+ * giving a postcode. Until we know, both nations' lines are shown, each saying
+ * where it is for, and narrowed once we know (technical lead's review of #106,
+ * 2 December 2026). The councils offered by name are all in England.
+ */
+export function knownNation(session: SessionState): 'ENGLAND' | 'SCOTLAND' | null {
+  if (session.jurisdictionKnown) return session.jurisdiction;
+  if (session.localAuthority && session.localAuthority !== 'Other') return 'ENGLAND';
+  return null;
+}
+
+const NDAH_EW = NDAH.replace('\nFor women\n', '\nFor women in England and Wales\n');
+const MENS_ADVICE_LINE_EW = MENS_ADVICE_LINE.replace('\nFor men\n', '\nFor men in England and Wales\n');
+
+// The national lines by nation, as getShelterInfo does (serviceMatcher.ts).
 export function nationalDVLines(session: SessionState): string {
-  return session.jurisdiction === 'SCOTLAND'
-    ? `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`
-    : `${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
+  const nation = knownNation(session);
+  if (nation === 'SCOTLAND') return `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`;
+  if (nation === 'ENGLAND') return `${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
+  return `${NDAH_EW}\n\n${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE_EW}\n\n${GALOP}`;
 }
 
 export function nationalSVLines(session: SessionState): string {
-  const rapeCrisis = session.jurisdiction === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : RAPE_CRISIS;
+  const nation = knownNation(session);
+  const rapeCrisis = nation === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND
+    : nation === 'ENGLAND' ? RAPE_CRISIS : `${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`;
   return `${rapeCrisis}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
 }
 
@@ -601,9 +648,11 @@ function crisisUnclearHelp(session: SessionState): RoutingResult {
     `I'm not sure I've understood, so here is who can help right now. ${self ? 'You' : 'They'} can choose who to contact.`,
     // The same lines as the general domestic abuse exit, Galop included.
     `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
-    session.jurisdiction === 'SCOTLAND'
+    knownNation(session) === 'SCOTLAND'
       ? `SEXUAL VIOLENCE\nRape Crisis Scotland\n08088 01 03 02 (free, every day, 5pm to midnight)`
-      : `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
+      : knownNation(session) === 'ENGLAND'
+        ? `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`
+        : `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)\n\nRape Crisis Scotland\n08088 01 03 02 (free, every day, 5pm to midnight)`,
     self ? `IF YOU'RE THINKING ABOUT HARMING YOURSELF\nSamaritans\n116 123 (free, 24/7)` : `IF THEY'RE THINKING ABOUT HARMING THEMSELVES\nSamaritans\n116 123 (free, 24/7)`,
     self ? `IF YOU'RE UNDER 16\nChildline\n0800 1111` : `IF THEY'RE UNDER 16\nChildline\n0800 1111`,
     `If none of these is what ${self ? 'you need' : 'they need'}, we can carry on and find other support.`,
