@@ -1079,7 +1079,7 @@ function buildTerminalServices(session: SessionState): TerminalResult {
       text += `HOUSING OPTIONS\n`;
       text += `---------------\n`;
       text += `${councilOrg.name}\n`;
-      if (councilOrg.phone) text += `${councilOrg.phone}\n`;
+      if (councilOrg.phone) text += `${councilPhoneLine(councilOrg)}\n`;
       if (councilOrg.website) text += `${councilOrg.website}\n`;
       // No staff referral line here: for 16 and 17 year olds it sits under
       // Children's Services (youthStaffLine).
@@ -1139,7 +1139,7 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   if (councilOrg) {
     text += `${councilOrg.name}\n`;
     if (councilOrg.phone) {
-      text += `${councilOrg.phone}\n`;
+      text += `${councilPhoneLine(councilOrg)}\n`;
     }
     if (councilOrg.website) {
       text += `${councilOrg.website}\n`;
@@ -1709,6 +1709,12 @@ export function interceptUnder16Age(session: SessionState, input: string): Routi
 // ============================================================
 // MAIN ROUTING
 // ============================================================
+
+// The council's housing line with its out-of-hours number, as the fire and flood exit shows it, so someone with
+// nowhere to stay in the evening is not given only a line that is closed (2 December 2026).
+function councilPhoneLine(org: { phone: string | null; phoneOOH?: string | null }): string {
+  return org.phoneOOH && org.phoneOOH !== org.phone ? `${org.phone} (out of hours: ${org.phoneOOH})` : `${org.phone}`;
+}
 
 export function processInput(session: SessionState, input: string): RoutingResult {
   const gate = session.currentGate;

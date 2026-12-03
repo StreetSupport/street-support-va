@@ -309,6 +309,8 @@ export interface MatchedService {
 export interface DefaultOrg {
   name: string;
   phone: string | null;
+  // The council's out-of-hours number, shown beside the main line on the results.
+  phoneOOH?: string | null;
   website: string | null;
   email?: string | null;
   description: string;
