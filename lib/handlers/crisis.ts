@@ -158,12 +158,12 @@ function getSAExitKey(gender: string | null): string {
 // Director, 22 November 2026; VA backlog item 88).
 // Where the West Midlands centres don't cover the person's area, how to find
 // the nearest one, read at source 2 December 2026: the NHS's search in
-// England (nhs.uk/SARCs); in Scotland, NHS 24's sexual assault self-referral
+// England (the NHS finder); in Scotland, NHS 24's sexual assault self-referral
 // line (nhsinform.scot/turn-to-sarcs; self-referral is for people aged 16 and
 // over, within 7 days). Technical lead's review of #106, 2 December 2026.
 export const SARC_FINDER_ENGLAND = `Find your nearest sexual assault referral centre
 In England, from the NHS
-https://www.nhs.uk/SARCs`;
+https://www.nhs.uk/service-search/sexual-health-services/find-a-rape-and-sexual-assault-referral-centre/`;
 export const SARC_SCOTLAND = `NHS Scotland sexual assault self-referral phone service
 In Scotland, for anyone aged 16 and over, if it happened in the last 7 days
 0800 148 88 88 (free, 24/7)
