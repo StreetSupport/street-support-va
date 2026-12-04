@@ -13,7 +13,7 @@
  */
 
 import type { SessionState, RoutingResult } from '../types';
-import { phrase, safeguardingExit, buildUnder16Exit } from './shared';
+import { phrase, safeguardingExit, buildUnder16Exit, childrensServicesBlock, housingOptionsBlock } from './shared';
 import { getPronouns } from '../utils/pronouns';
 import endpointsData from '../data/housing-pathway-endpoints.json';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
@@ -152,19 +152,56 @@ function getSAExitKey(gender: string | null): string {
 // Local safeguarding info builders
 // ============================================================================
 
-export function buildSARCInfo(session: SessionState): string {
-  const age = session.ageCategory;
-  const isYoung = age === 'Under 16' || age === '16-17';
-  const sarc = isYoung
-    ? safeguardingEndpoints.sarc.under_18
-    : safeguardingEndpoints.sarc.adult;
+// No question is put in front of help (Service Matching and Questions Design
+// Note, Safety pathway; Managing Director, 22 November 2026; VA backlog item 88).
+// Where age is not known, both centres show, each with who it is for: on the
+// Safety route (independent review, 30 November 2026) and from the crisis
+// question too, so a young person is never shown only the adult centre
+// (Managing Director, 4 December 2026).
+// Where the West Midlands centres don't cover the person's area, how to find
+// the nearest one, read at source 2 December 2026: the NHS's search in
+// England (the NHS finder); in Scotland, NHS 24's sexual assault self-referral
+// line (nhsinform.scot/turn-to-sarcs; self-referral is for people aged 16 and
+// over, within 7 days). Technical lead's review of #106, 2 December 2026.
+export const SARC_FINDER_ENGLAND = `Find your nearest sexual assault referral centre
+In England, from the NHS
+https://www.nhs.uk/service-search/sexual-health-services/find-a-rape-and-sexual-assault-referral-centre/`;
+export const SARC_SCOTLAND = `NHS Scotland sexual assault self-referral phone service
+In Scotland, for anyone aged 16 and over, if it happened in the last 7 days
+0800 148 88 88 (free, 24/7)
+https://www.nhsinform.scot/turn-to-sarcs`;
 
-  let text = '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n';
-  text += `${sarc.name}\n`;
-  text += `${sarc.phone} (${sarc.availability})\n`;
-  text += `${sarc.url}\n`;
-  text += sarc.referral_note;
-  return text;
+export function buildSARCInfo(session: SessionState): string {
+  const age = session.detailedAge || session.ageCategory;
+  const isYoung = age === 'Under 16' || age === '16-17';
+  const sarcBlock = (sarc: typeof safeguardingEndpoints.sarc.adult | typeof safeguardingEndpoints.sarc.under_18, forWhom?: string) =>
+    `${sarc.name}\n${forWhom ? `${forWhom}\n` : ''}${sarc.phone} (${sarc.availability})\n${sarc.url}\n${sarc.referral_note}`;
+
+  // The two West Midlands services only for the areas they cover; elsewhere,
+  // how to find the nearest centre. Where the area isn't known yet, the West
+  // Midlands services say so, and the ways to find one elsewhere follow.
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  const covered = !!la && (safeguardingEndpoints.sarc.adult.covers as string[]).includes(la);
+  const nation = knownNation(session);
+  // Each line under its own heading, so each shows as its own card (technical
+  // lead's review of #106, 4 December 2026).
+  const england = `\n\nSEXUAL ASSAULT REFERRAL CENTRES IN ENGLAND\n${SARC_FINDER_ENGLAND}`;
+  const scotland = `\n\nSEXUAL ASSAULT SERVICES IN SCOTLAND\n${SARC_SCOTLAND}`;
+  if (!covered && nation === 'SCOTLAND') return scotland;
+  if (!covered && nation === 'ENGLAND') return england;
+  const where = covered ? '' : 'In the West Midlands. ';
+  const elsewhere = covered ? '' : england + scotland;
+
+  if (!age) {
+    // Each centre under its own heading, so each shows as its own card with who
+    // it is for (independent review, 30 November 2026).
+    const supporter = session.userType === 'SUPPORTER' || session.userType === 'PROFESSIONAL' || session.isSupporter === true;
+    return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(safeguardingEndpoints.sarc.adult, `${where}For people aged 18 and over`)
+      + '\n\nUNDER 18 SEXUAL ASSAULT SERVICE\n' + sarcBlock(safeguardingEndpoints.sarc.under_18, `${where}${supporter ? "If they're under 18" : "If you're under 18"}`)
+      + elsewhere;
+  }
+  return '\n\nLOCAL SEXUAL ASSAULT REFERRAL CENTRE\n' + sarcBlock(isYoung ? safeguardingEndpoints.sarc.under_18 : safeguardingEndpoints.sarc.adult, covered ? undefined : 'In the West Midlands')
+    + elsewhere;
 }
 
 interface DVLocalOrg {
@@ -175,6 +212,7 @@ interface DVLocalOrg {
   availability: string;
   url: string;
   ooh_fallback?: string;
+  text_line?: string;
 }
 
 interface SpecificLine { name: string; phone: string; availability: string | null; url: string; email?: string }
@@ -191,36 +229,6 @@ export function specificHarmLine(session: SessionState): string {
   const [heading, line] = l as [string, SpecificLine];
   const hours = line.availability ? ` (${line.availability})` : '';
   return `\n\n${heading}\n${line.name}\n${line.phone}${hours}\n${line.url}` + (line.email ? `\n${line.email}` : '');
-}
-
-export function buildLocalDVInfo(session: SessionState): string {
-  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
-  if (!la) return '';
-
-  const dvLocal = (safeguardingEndpoints.dv_local as unknown as Record<string, DVLocalOrg | DVLocalOrg[]>)[la];
-  if (!dvLocal) return '';
-
-  const orgs = Array.isArray(dvLocal) ? dvLocal : [dvLocal];
-  let text = '\n\nLOCAL DOMESTIC ABUSE SUPPORT\n';
-
-  for (let i = 0; i < orgs.length; i++) {
-    if (i > 0) text += '\n';
-    const org = orgs[i];
-    text += `${org.name}\n`;
-    if (org.phone_24hr) {
-      text += `${org.phone_24hr} (24hr crisis line)`;
-      if (org.phone_office) text += ` / ${org.phone_office} (office hours)`;
-    } else if (org.phone) {
-      text += `${org.phone}`;
-    }
-    text += ` — ${org.availability}\n`;
-    text += `${org.url}\n`;
-    if (org.ooh_fallback) {
-      text += `${org.ooh_fallback}\n`;
-    }
-  }
-
-  return text;
 }
 
 // ============================================================================
@@ -306,38 +314,89 @@ export function withQuickExitNote(text: string): string {
 export function handleDVGenderAsk(session: SessionState, choice: number | null): RoutingResult {
   const dvGenders = ['Female', 'Male', 'Non-binary or other', 'Prefer not to say'];
   const dvGender = choice ? dvGenders[choice - 1] : null;
-  // Gender not given: straight to the general exit. The children question
-  // would change nothing there, and we don't ask what changes nothing
-  // (Managing Director, 26 November 2026).
-  if (!dvGender || dvGender === 'Prefer not to say') {
+  // No answer at all: the general exit. "Prefer not to say" is still offered
+  // Children's Services, because a Yes adds them.
+  if (!dvGender) {
     return buildGeneralDVExit({ ...session, dvGender });
   }
-  // Women's exits are the same with or without children, so the children
-  // question changes nothing for them either: straight to the exit.
-  if (dvGender === 'Female') {
-    const exit = handleDVChildrenAsk({ ...session, dvGender }, null);
-    return { ...exit, stateUpdates: { ...exit.stateUpdates, dvGender } };
-  }
+  // The contacts first, then the offer to add Children's Services, so nobody
+  // waits for help on the children question (technical lead's review of #105;
+  // Managing Director, 2 December 2026). Everyone is still asked (30 November).
+  const first = handleDVChildrenAsk({ ...session, dvGender }, 2);
+  const offer = phrase('DV_CHILDREN_OFFER', session.userType);
   return {
-    ...phrase('DV_CHILDREN_ASK', session.userType),
-    stateUpdates: { currentGate: 'DV_CHILDREN_ASK', dvGender }
+    ...first,
+    text: withOfferBeforeClose(first.text, offer.text),
+    options: offer.options,
+    stateUpdates: { ...first.stateUpdates, currentGate: 'DV_CHILDREN_ASK', dvGender },
+    sessionEnded: false,
+  };
+}
+
+/** The offer goes after the contacts and before how to leave quickly, so the
+ * closing 999 line stays last (Supporter Professional Language Review v1.1). */
+function withOfferBeforeClose(text: string, offer: string): string {
+  const i = text.lastIndexOf(QUICK_EXIT_NOTE);
+  return i < 0 ? `${text}\n\n${offer}` : `${text.slice(0, i)}${offer}\n\n${text.slice(i)}`;
+}
+
+/** The answer to the offer: Yes gives the screen again with Children's Services added; No closes. */
+export function handleDVChildrenOffer(session: SessionState, choice: number | null): RoutingResult {
+  if (choice === 1) return handleDVChildrenAsk(session, 1);
+  return {
+    ...phrase('TERMINAL_GOODBYE', session.userType),
+    stateUpdates: { currentGate: 'SESSION_END', timestampEnd: new Date().toISOString() },
+    sessionEnded: true,
   };
 }
 
 export function handleDVChildrenAsk(session: SessionState, choice: number | null): RoutingResult {
   // Gender not given: the general exit (Safeguarding Contract 3.3). A
   // non-binary or other answer is an answer, and keeps its exit.
-  if (!session.dvGender || session.dvGender === 'Prefer not to say') return buildGeneralDVExit(session);
+  // A Yes adds the council's Children's Services, as the original phrasebank
+  // (v7.1) did for every "children: yes" exit (restored, Managing Director,
+  // 26 November 2026).
+  // Every exit also gives the council's Housing Options, as all twelve of the
+  // original's domestic abuse exits did (restored, same decision).
   const dvChildren = choice === 1;
+  const children = dvChildren ? childrensServicesBlock(session) : '';
+  const housing = `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
+  if (!session.dvGender || session.dvGender === 'Prefer not to say') {
+    return buildGeneralDVExit(session, { housing, children });
+  }
   const dvExitKey = getDVExitKey(session.dvGender, dvChildren);
   const result = safeguardingExit(dvExitKey, session.userType, 'DOMESTIC_ABUSE');
-  const localDV = buildLocalDVInfo(session);
-  // Reached from the Safety route: its local sections too (safetyLocal.ts).
-  // From the crisis gate: unchanged.
-  const fromRoute = reachedFromSafetyRoute(session);
-  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
-  const specific = fromRoute ? specificHarmLine(session) : '';
-  return { ...result, text: withQuickExitNote(result.text + specific + localDV + safetyLocal) };
+  const text = genderedDVText(result.text, matchedNationalLine(session.dvGender, session), session, { housing, children });
+  // Should the phrasebank entry ever lose its shape, the general exit, which
+  // carries every line, rather than a screen in the wrong order.
+  if (!text) return buildGeneralDVExit(session, { housing, children });
+  return { ...result, text };
+}
+
+// The national line matched to the answer, with who it is for and when it is
+// open, as on the general exits (one order, Managing Director, 30 November 2026).
+// In England and Wales men also see the Men's Advice Line; in Scotland the
+// Scottish helpline replaces the National Domestic Abuse Helpline (Managing
+// Director, 1 December 2026).
+function matchedNationalLine(gender: string, session: SessionState): string {
+  const g = gender.toLowerCase();
+  const nation = knownNation(session);
+  if (g === 'female') return nation === 'SCOTLAND' ? SDAFMH : nation === 'ENGLAND' ? NDAH : `${NDAH_EW}\n\n${SDAFMH}`;
+  if (g === 'male') return nation === 'SCOTLAND' ? MANKIND : nation === 'ENGLAND' ? `${MANKIND}\n\n${MENS_ADVICE_LINE}` : `${MANKIND}\n\n${MENS_ADVICE_LINE_EW}`;
+  return GALOP;
+}
+
+// A gendered exit from the phrasebank, in the one order: 999 first, as on every
+// domestic abuse screen (Managing Director, 30 November 2026); its opening; the
+// contacts (dvContacts); then its sign-off, how to leave quickly, and its
+// closing 999 line, which stays last (Supporter Professional Language Review
+// v1.1). Empty if the entry is not the expected opening, line, Shelter, close.
+export function genderedDVText(phraseText: string, national: string, session: SessionState, extra: DVExtra): string {
+  const paras = phraseText.split('\n\n');
+  if (!paras[1]?.startsWith('DOMESTIC ABUSE SUPPORT\n') || !paras[2]?.startsWith('HOUSING ADVICE\n') || paras.length < 4) return '';
+  const close = paras.slice(3).join('\n\n');
+  const first = audienceOf(session) === 'SELF' ? `If you're in immediate danger, call 999.` : `If they're in immediate danger, call 999.`;
+  return withQuickExitNote(first + '\n\n' + paras[0] + dvContacts(session, 'DOMESTIC ABUSE SUPPORT', national, extra) + '\n\n' + close);
 }
 
 export function handleSAGenderAsk(session: SessionState, choice: number | null): RoutingResult {
@@ -346,9 +405,22 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   // Gender not given: the general exit (Safeguarding Contract 3.3).
   if (!saGender || saGender === 'Prefer not to say') return buildGeneralSAExit(session);
   const saExitKey = getSAExitKey(saGender);
-  const result = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
+  const exit = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
+  // Scotland: Rape Crisis Scotland in place of Rape Crisis England & Wales
+  // (Managing Director, 1 December 2026).
+  // Until the nation is known, Rape Crisis Scotland follows the England and
+  // Wales line (technical lead's review of #106).
+  // The whole England and Wales entry, its online chat included (#104), so the
+  // chat never ends up under Rape Crisis Scotland (#106 meeting #104;
+  // independent review, 4 December 2026).
+  const ewLine = 'Rape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk\nOnline chat: https://247sexualabusesupport.org.uk';
+  const nation = knownNation(session);
+  const result = nation === 'SCOTLAND' ? { ...exit, text: exit.text.replace(ewLine, RAPE_CRISIS_SCOTLAND) }
+    : nation === null ? { ...exit, text: exit.text.replace(ewLine, `${ewLine}\n\n${RAPE_CRISIS_SCOTLAND}`) }
+    : exit;
+  const fromRoute = reachedFromSafetyRoute(session);
   const sarcInfo = buildSARCInfo(session);
-  const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, saGender) : '';
+  const safetyLocal = fromRoute ? safetyLocalSections(session, saGender) : '';
   return { ...result, text: withQuickExitNote(result.text + sarcInfo + safetyLocal) };
 }
 
@@ -405,12 +477,14 @@ function opening(audience: Audience, sorry: string): string {
 
 // Who each local organisation is for, in public words (Managing Director,
 // 25 November 2026), from the target field in safeguarding-endpoints.json.
+// Checked against each organisation's own pages with the Managing Director,
+// 4 December 2026.
 const LOCAL_DV_FOR: Record<string, string> = {
   "Birmingham & Solihull Women's Aid": 'For women and children',
   'Valley House': 'For anyone aged 16 and over',
-  'Coventry Haven — Safe to Talk Helpline': 'For women',
-  "Black Country Women's Aid": 'For women and children. Men can call the office line to be referred',
-  'The Haven Wolverhampton': 'For women and children, including LGBTQ+ people',
+  'Coventry Haven — Safe to Talk Helpline': 'Open to everyone',
+  "Black Country Women's Aid": 'For women, men and children. Advisers support women and men aged 16 and over',
+  'The Haven Wolverhampton': 'For women and children',
 };
 
 function localDVForEveryone(session: SessionState): string {
@@ -429,6 +503,9 @@ function localDVForEveryone(session: SessionState): string {
     } else if (org.phone) {
       lines.push(`${org.phone} (${org.availability})`);
     }
+    // A text, WhatsApp or text relay line where the organisation gives one
+    // (Managing Director, 4 December 2026).
+    if (org.text_line) lines.push(org.text_line);
     lines.push(org.url);
     return lines.join('\n');
   });
@@ -465,7 +542,8 @@ https://galop.org.uk`;
 export const RAPE_CRISIS = `Rape Crisis England & Wales
 For anyone aged 16 and over
 0808 500 2222 (free, confidential, 24/7)
-https://rapecrisis.org.uk`;
+https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk`;
 
 // As corrected on the technical lead's review of #69 (26 November 2026).
 export const SURVIVORS_UK = `SurvivorsUK
@@ -474,27 +552,93 @@ For men, boys, trans and non-binary people
 Webchat every day, 12pm to 8pm: https://survivorsuk.org
 Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252`;
 
+// Men's Advice Line, for men in England and Wales, alongside ManKind
+// (Managing Director, 1 December 2026). Number and hours from
+// mensadviceline.org.uk, read 1 December 2026.
+export const MENS_ADVICE_LINE = `Men's Advice Line
+For men
+0808 801 0327 (free, Monday to Friday, 10am to 5pm)
+https://mensadviceline.org.uk`;
+
+// Scotland: these two in place of the England-only lines (National Domestic
+// Abuse Helpline; Rape Crisis England & Wales) where the postcode puts the
+// person in Scotland (Managing Director, 1 December 2026). Read 1 December
+// 2026: Scotland's Domestic Abuse and Forced Marriage Helpline from Citizens
+// Advice Scotland's page ("24 hours a day, 7 days a week"; men and women);
+// Rape Crisis Scotland from rapecrisisscotland.org.uk/help-helpline.
+export const SDAFMH = `Scotland's Domestic Abuse and Forced Marriage Helpline
+For anyone in Scotland
+0800 027 1234 (24/7)
+https://sdafmh.org.uk`;
+
+export const RAPE_CRISIS_SCOTLAND = `Rape Crisis Scotland
+For anyone in Scotland aged 13 and over
+08088 01 03 02 (free, every day, 5pm to midnight)
+https://www.rapecrisisscotland.org.uk`;
+
+/**
+ * The nation, once a postcode or a chosen council has told us. Null until then:
+ * the crisis question comes first, so most people reach these lines before
+ * giving a postcode. Until we know, both nations' lines are shown, each saying
+ * where it is for, and narrowed once we know (technical lead's review of #106,
+ * 2 December 2026). The councils offered by name are all in England.
+ */
+export function knownNation(session: SessionState): 'ENGLAND' | 'SCOTLAND' | null {
+  if (session.jurisdictionKnown) return session.jurisdiction;
+  if (session.localAuthority && session.localAuthority !== 'Other') return 'ENGLAND';
+  return null;
+}
+
+const NDAH_EW = NDAH.replace('\nFor women\n', '\nFor women in England and Wales\n');
+const MENS_ADVICE_LINE_EW = MENS_ADVICE_LINE.replace('\nFor men\n', '\nFor men in England and Wales\n');
+
+// The national lines by nation, as getShelterInfo does (serviceMatcher.ts).
+export function nationalDVLines(session: SessionState): string {
+  const nation = knownNation(session);
+  if (nation === 'SCOTLAND') return `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`;
+  if (nation === 'ENGLAND') return `${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
+  return `${NDAH_EW}\n\n${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE_EW}\n\n${GALOP}`;
+}
+
+export function nationalSVLines(session: SessionState): string {
+  const nation = knownNation(session);
+  const rapeCrisis = nation === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND
+    : nation === 'ENGLAND' ? RAPE_CRISIS : `${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`;
+  return `${rapeCrisis}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
+}
+
 const SHELTER_DV = `HOUSING ADVICE
 Shelter - Domestic Violence Advice
 https://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse`;
 
-export function buildGeneralDVExit(session: SessionState): RoutingResult {
+export interface DVExtra { housing?: string; children?: string }
+
+// One order for every domestic abuse screen (Managing Director, 30 November
+// 2026), after 999 and the opening: the local domestic abuse services, each
+// with who it is for and when it is open (Safeguarding Contract 3.3); the
+// national lines; the forced marriage or FGM line; the council's Housing
+// Options; Children's Services where there are children; Shelter; and, from
+// the Safety route, its local section, which sits below the contacts (3.4).
+export function dvContacts(session: SessionState, heading: string, national: string, extra: DVExtra = {},
+  fromRoute = reachedFromSafetyRoute(session)): string {
+  return localDVForEveryone(session)
+    + `\n\n${heading}\n${national}`
+    + (fromRoute ? specificHarmLine(session) : '')
+    + (extra.housing ?? '') + (extra.children ?? '')
+    + `\n\n${SHELTER_DV}`
+    + (fromRoute ? safetyLocalSections(session, session.dvGender) : '');
+}
+
+export function buildGeneralDVExit(session: SessionState, extra: DVExtra = {}): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this is happening.")
-    + localDVForEveryone(session)
-    + `\n\nNATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}\n\n${SHELTER_DV}`;
-  // As every domestic abuse exit on the build line: the Safety route's local
-  // sections where reached from it, and the quick exit note (merge of #93 with
-  // the build line, 26 November 2026).
-  const fromRoute = reachedFromSafetyRoute(session);
-  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
-  const specific = fromRoute ? specificHarmLine(session) : '';
-  return { ...safeguardingExit('DV_GENERAL', session.userType, 'DOMESTIC_ABUSE'), text: withQuickExitNote(text + specific + safetyLocal) };
+    + dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', nationalDVLines(session), extra);
+  return { ...safeguardingExit('DV_GENERAL', session.userType, 'DOMESTIC_ABUSE'), text: withQuickExitNote(text) };
 }
 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this has happened.")
     + buildSARCInfo(session)
-    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
+    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`;
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
   return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };
 }
@@ -514,8 +658,14 @@ function crisisUnclearHelp(session: SessionState): RoutingResult {
       : `If they're in immediate danger, call 999. If they can't speak, call 999 and cough or tap if they can. On a mobile, press 55 when asked.`,
     `I'm not sure I've understood, so here is who can help right now. ${self ? 'You' : 'They'} can choose who to contact.`,
     // The same lines as the general domestic abuse exit, Galop included.
-    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-    `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
+    `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
+    // By nation (#106), with each line as checked on 4 December 2026 (#104),
+    // the online chat included.
+    knownNation(session) === 'SCOTLAND'
+      ? `SEXUAL VIOLENCE\n${RAPE_CRISIS_SCOTLAND}`
+      : knownNation(session) === 'ENGLAND'
+        ? `SEXUAL VIOLENCE\n${RAPE_CRISIS}`
+        : `SEXUAL VIOLENCE\n${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`,
     self ? `IF YOU'RE THINKING ABOUT HARMING YOURSELF\nSamaritans\n116 123 (free, 24/7)` : `IF THEY'RE THINKING ABOUT HARMING THEMSELVES\nSamaritans\n116 123 (free, 24/7)`,
     self ? `IF YOU'RE UNDER 16\nChildline\n0800 1111` : `IF THEY'RE UNDER 16\nChildline\n0800 1111`,
     `If none of these is what ${self ? 'you need' : 'they need'}, we can carry on and find other support.`,
@@ -531,8 +681,9 @@ export function handleCrisisUnclearHelp(session: SessionState): RoutingResult {
 /** What a second unclear answer at a strict question leads to. */
 export function crisisQuestionFallback(session: SessionState): RoutingResult {
   switch (session.currentGate) {
-    case 'DV_GENDER_ASK':
-      return buildGeneralDVExit(session);
+    case 'DV_GENDER_ASK': {
+      return buildGeneralDVExit(session, { housing: `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` });
+    }
     case 'DV_CHILDREN_ASK':
       // As if Yes (Managing Director, 25 November 2026)
       return handleDVChildrenAsk(session, 1);

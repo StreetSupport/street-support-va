@@ -1,0 +1,242 @@
+/**
+ * Places to start and youth provision on the "not sure where to start" route
+ * (design paper 3.4 and 3.5, work items 20 and 22; Managing Director,
+ * 30 November 2026). All places, people and inputs here are made up for the
+ * tests, apart from the youth provision entries, which are read from the data
+ * files.
+ */
+
+process.env.ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY ?? 'test-key-not-used';
+
+import { createSession, processInput } from '../lib/stateMachine';
+import { visibleFirstOptions } from '../lib/data/v4Categories';
+import { getPhrase } from '../lib/phrasebank';
+import {
+  NO_PLACE_TO_START, notSureOptions, placeToStartLead, youthProvisionLead,
+} from '../lib/noticing';
+import {
+  mapPlaces, runWithPlacesPool, PLACE_TO_START_PAGE, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
+} from '../lib/data/placesToStart';
+import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
+import { youthProvisionFor, MAX_SHOWN } from '../lib/placeToStart';
+import type { SessionState } from '../lib/types';
+
+// A made-up point in central Wolverhampton.
+const HERE = { latitude: 52.586, longitude: -2.128 };
+
+const at = (over: Partial<SessionState> = {}): SessionState =>
+  ({ ...createSession('test'), currentGate: 'B5_MAIN_SUPPORT_NEED', localAuthority: 'Wolverhampton', routeType: 'QUICK', ...HERE, ...over });
+const firstNumber = (id: string) => String(visibleFirstOptions().findIndex(o => o.id === id) + 1);
+const pick = (label: string) => String(notSureOptions().indexOf(label) + 1);
+const step = (s: SessionState, input: string, pool: PlacesPool | null = null) => {
+  const r = runWithPlacesPool(pool, () => processInput(s, input));
+  return { r, s: { ...s, ...r.stateUpdates } as SessionState };
+};
+const toAge = (label: string, over: Partial<SessionState> = {}) =>
+  step(step(at(over), firstNumber('not-sure')).s, pick(label)).s;
+
+const place = (n: number, over: Partial<PlaceToStart> = {}): PlaceToStart => ({
+  id: `aaaaaaaaaaaaaaaaaaaaaaa${n}`, title: `Test Drop-in ${n}`, text: `Made-up text ${n}.`, orgName: `Test Org ${n}`,
+  restriction: null, address: `${n} Test Street, Wolverhampton`, distanceKm: n / 2, ...over,
+});
+const ready = (places: PlaceToStart[]): PlacesPool => ({ status: 'ready', places });
+const AGE = { under16: '1', youth: '2', young: '3', adult: '4' };
+const additional = getPhrase('TERMINAL_ADDITIONAL_NEEDS', false)!;
+
+describe('the read: which places to start are shown', () => {
+  const doc = (over: Partial<RawPlaceToStart>): RawPlaceToStart => ({
+    _id: 'bbbbbbbbbbbbbbbbbbbbbbbb', OrganisationKey: 'test-org', ListingId: 'test-org#L1', Title: 'A Test Drop-in',
+    Text: 'Made-up card text.', Publish: 'show at the switch',
+    Addresses: [{ StreetLine1: '1 Test Street', City: 'Wolverhampton', Postcode: 'WV1 1AA', Location: { coordinates: [HERE.longitude, HERE.latitude + 0.01] } }],
+    ...over,
+  });
+  const orgs = new Map([['test-org', 'Test Org']]);
+
+  test('"show at the switch" within 5 km: shown, with its title, text, address and distance', () => {
+    const [p] = mapPlaces([doc({})], orgs, HERE.latitude, HERE.longitude);
+    expect(p.title).toBe('A Test Drop-in');
+    expect(p.text).toBe('Made-up card text.');
+    expect(p.address).toBe('1 Test Street, Wolverhampton WV1 1AA');
+    expect(p.distanceKm).toBeGreaterThan(1);
+    expect(p.distanceKm).toBeLessThan(1.2);
+  });
+
+  test('"confirm first", or any other Publish value: not shown', () => {
+    for (const Publish of ['confirm first', 'Show at the switch', '', undefined]) {
+      expect(mapPlaces([doc({ Publish })], orgs, HERE.latitude, HERE.longitude)).toEqual([]);
+    }
+  });
+
+  test('beyond 5 km: not shown, and the radius is not widened', () => {
+    const far = doc({ Addresses: [{ City: 'Elsewhere', Location: { coordinates: [HERE.longitude, HERE.latitude + 0.06] } }] });
+    expect(mapPlaces([far], orgs, HERE.latitude, HERE.longitude)).toEqual([]);
+  });
+
+  test('an organisation that is not published: not shown', () => {
+    expect(mapPlaces([doc({})], new Map(), HERE.latitude, HERE.longitude)).toEqual([]);
+  });
+
+  test('nearest first, by its nearest address', () => {
+    const a = doc({ _id: 'a', Addresses: [{ Location: { coordinates: [HERE.longitude, HERE.latitude + 0.03] } }] });
+    const b = doc({ _id: 'b', Addresses: [
+      { Location: { coordinates: [HERE.longitude, HERE.latitude + 0.04] } },
+      { Location: { coordinates: [HERE.longitude, HERE.latitude + 0.005] } },
+    ] });
+    expect(mapPlaces([a, b], orgs, HERE.latitude, HERE.longitude).map(p => p.id)).toEqual(['b', 'a']);
+  });
+
+  test('a restricted place carries the same line as the website', () => {
+    const [p] = mapPlaces([doc({ ListingId: 'fwt-a-centre-for-women#PTS-organisation' })], orgs, HERE.latitude, HERE.longitude);
+    expect(p.restriction).toBe('For women only');
+  });
+
+  test('every family hub network carries the families line, and Aspiring Futures is for women and young people', () => {
+    const ids = [
+      'birmingham-family-hubs#PTS-confirm-first', 'coventry-family-hubs#PTS-organisation',
+      'sandwell-family-hubs#PTS-organisation', 'solihull-family-hubs#PTS-organisation',
+      'walsall-family-hubs#PTS-organisation', 'wolverhampton-best-start-family-hubs#PTS-organisation',
+      'family-hub-network-dudley#O1',
+    ];
+    for (const id of ids) {
+      const [p] = mapPlaces([doc({ ListingId: id })], orgs, HERE.latitude, HERE.longitude);
+      expect(p.restriction).toBe('For parents and families');
+    }
+    const [af] = mapPlaces([doc({ ListingId: 'aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04' })], orgs, HERE.latitude, HERE.longitude);
+    expect(af.restriction).toBe('For women and young people');
+  });
+});
+
+describe('the offer, 18 and over', () => {
+  test.each([
+    ["I'd rather talk to someone in person", 'asked'],
+    ["I'm not sure", 'not-sure'],
+    ['Family or relationships', 'no-topic'],
+  ] as const)('%s: the lead for that reason, the cards, then "anything else"', (label, reason) => {
+    const { r, s } = step(toAge(label), AGE.adult, ready([place(1), place(2)]));
+    expect(r.text.startsWith(placeToStartLead(reason, false))).toBe(true);
+    expect(r.text).toContain('Test Drop-in 1\nTest Org 1\nMade-up text 1.\n1 Test Street, Wolverhampton\n0.5 km away\n');
+    expect(r.text).toContain(`${PLACE_TO_START_PAGE}aaaaaaaaaaaaaaaaaaaaaaa1`);
+    expect(r.text.endsWith(additional.text)).toBe(true);
+    expect(s.currentGate).toBe('TERMINAL_ADDITIONAL_NEEDS');
+    expect(s.placeToStartReason).toBeNull();
+    expect(s.ageCategory).toBe('25+');
+  });
+
+  test('at most five, counted as results', () => {
+    const { r } = step(toAge("I'm not sure"), AGE.young, ready([1, 2, 3, 4, 5, 6, 7].map(n => place(n))));
+    expect(r.text).toContain('Test Drop-in 5');
+    expect(r.text).not.toContain('Test Drop-in 6');
+    expect(MAX_SHOWN).toBe(5);
+  });
+
+  test('none near, or the read failed: the honest line and the first question again', () => {
+    for (const pool of [ready([]), { status: 'unavailable' } as PlacesPool, null]) {
+      const { r, s } = step(toAge("I'm not sure"), AGE.adult, pool);
+      expect(r.text.startsWith(NO_PLACE_TO_START)).toBe(true);
+      expect(s.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
+      expect(s.notSureInPersonShown).toBe(true);
+    }
+  });
+
+  test('a supporter gets the supporter wording', () => {
+    const s = step(at({ isSupporter: true, userType: 'SUPPORTER' }), firstNumber('not-sure')).s;
+    const { r } = step(s, AGE.adult, ready([place(1)]));
+    expect(r.text.startsWith(placeToStartLead('not-sure', true))).toBe(true);
+  });
+
+  test('none of the place to start wording mentions housing', () => {
+    for (const reason of ['asked', 'not-sure', 'no-topic'] as const) {
+      for (const supporter of [false, true]) expect(placeToStartLead(reason, supporter)).not.toMatch(/housing|homeless/i);
+    }
+    expect(NO_PLACE_TO_START).not.toMatch(/housing|homeless/i);
+  });
+});
+
+describe('under 16: never a place to start', () => {
+  test('"Under 16" takes the under-16 exit, whatever places are near', () => {
+    const { r, s } = step(toAge("I'd rather talk to someone in person"), AGE.under16, ready([place(1)]));
+    expect(r.text).not.toContain('Test Drop-in 1');
+    expect(s.currentGate).not.toBe('TERMINAL_ADDITIONAL_NEEDS');
+  });
+
+  test('the read never starts on that answer', () => {
+    expect(placesReadThisTurn(toAge("I'd rather talk to someone in person"), AGE.under16)).toBe(false);
+  });
+
+  test('an answer that cannot be read asks the age question again, so no one is offered a place without an age', () => {
+    const { s } = step(toAge("I'm not sure"), 'not telling', ready([place(1)]));
+    expect(s.currentGate).toBe('B5_PROFILE_AGE');
+    expect(s.placeToStartReason).toBe('not-sure');
+  });
+});
+
+describe('16 and 17: youth provision in their borough first', () => {
+  test('Wolverhampton: the Young Persons Team and Base 25, not places to start', () => {
+    const { r, s } = step(toAge("I'd rather talk to someone in person"), AGE.youth, ready([place(1)]));
+    expect(r.text.startsWith(youthProvisionLead(false))).toBe(true);
+    expect(r.text).toContain('Young Persons Team (Wolverhampton Homes)');
+    expect(r.text).toContain('Base 25 Wellbeing Hub');
+    expect(r.text).not.toContain('Test Drop-in 1');
+    expect(s.currentGate).toBe('TERMINAL_ADDITIONAL_NEEDS');
+  });
+
+  test('the distance shows where the entry has a location, and not where it has none', () => {
+    const { r } = step(toAge("I'm not sure"), AGE.youth);
+    const base25 = r.text.slice(r.text.indexOf('Base 25 Wellbeing Hub'));
+    expect(base25.split('\n\n')[0]).toMatch(/\d\.\d km away/);
+    const ypt = r.text.slice(r.text.indexOf('Young Persons Team'));
+    expect(ypt.split('\n\n')[0]).not.toMatch(/km away/);
+  });
+
+  test.each([
+    ['Birmingham', "St Basil's Birmingham"],
+    ['Coventry', 'Bardsley Youth Project'],
+    ['Coventry', "St Basil's Coventry Youth Hub"],
+    ['Solihull', "St Basil's Solihull Youth Hub"],
+    ['Dudley', 'ROUTES Youth Advice Hub (Cranstoun)'],
+  ])('%s: %s', (la, name) => {
+    expect(youthProvisionFor(la).map(e => e.name)).toContain(name);
+  });
+
+  test('matched by borough, not distance: no adult navigators', () => {
+    expect(youthProvisionFor('Coventry').map(e => e.name)).not.toContain('P3 Coventry');
+    expect(youthProvisionFor('Birmingham').map(e => e.name)).not.toContain('SIFA Fireside');
+  });
+
+  test('Sandwell and Walsall have none, so a place to start is offered', () => {
+    expect(youthProvisionFor('Sandwell')).toEqual([]);
+    expect(youthProvisionFor('Walsall')).toEqual([]);
+    const { r } = step(toAge("I'm not sure", { localAuthority: 'Sandwell' }), AGE.youth, ready([place(1)]));
+    expect(r.text.startsWith(placeToStartLead('not-sure', false))).toBe(true);
+    expect(r.text).toContain('Test Drop-in 1');
+  });
+});
+
+describe('when the read runs', () => {
+  test('on the age answer of the in-person route, for 16 and over', () => {
+    const s = toAge("I'd rather talk to someone in person");
+    for (const a of [AGE.youth, AGE.young, AGE.adult]) expect(placesReadThisTurn(s, a)).toBe(true);
+  });
+
+  test('never at the age question anywhere else', () => {
+    expect(placesReadThisTurn(at({ currentGate: 'B5_PROFILE_AGE', supportNeed: 'V4:health' }), AGE.adult)).toBe(false);
+  });
+
+  test('never without a location', () => {
+    const s = toAge("I'd rather talk to someone in person", { latitude: null, longitude: null });
+    expect(placesReadThisTurn(s, AGE.adult)).toBe(false);
+  });
+
+  test('where age is already known, on the answer that takes the in-person route, and the offer follows at once', () => {
+    const s = step(at({ ageCategory: '25+' }), firstNumber('not-sure')).s;
+    expect(placesReadThisTurn(s, pick("I'd rather talk to someone in person"))).toBe(true);
+    expect(placesReadThisTurn(s, pick('Money, work or bills'))).toBe(false);
+    const { r } = step(s, pick("I'd rather talk to someone in person"), ready([place(1)]));
+    expect(r.text.startsWith(placeToStartLead('asked', false))).toBe(true);
+  });
+
+  test('the services read is unchanged at the first question', () => {
+    expect(readsLiveAt(at(), firstNumber('not-sure'))).toBe(true);
+    expect(placesReadThisTurn(at(), firstNumber('not-sure'))).toBe(false);
+  });
+});

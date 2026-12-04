@@ -47,6 +47,7 @@ import {
   interceptUnder16Age,
 } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
+import { dvExitFirstShown } from '../test-utils/dvExit';
 
 // Helper: create session at specific gate with profile data
 function sessionAt(gate: GateType, profile: Partial<SessionState> = {}): SessionState {
@@ -391,7 +392,7 @@ describe('Domestic Abuse Disclosure', () => {
         isSupporter: true,
         userType: 'SUPPORTER',
       });
-      const result = select(session, childrenOption);
+      const result = childrenOption === 2 ? dvExitFirstShown(session) : select(session, childrenOption);
       return {
         variant: `${dvGender} / children=${childrenOption === 1 ? 'yes' : 'no'}`,
         ends999: result.text.trim().endsWith(NINE_NINE_NINE),
@@ -418,7 +419,7 @@ describe('Domestic Abuse Disclosure', () => {
         isSupporter: false,
         userType: 'SELF',
       });
-      const result = select(session, childrenOption);
+      const result = childrenOption === 2 ? dvExitFirstShown(session) : select(session, childrenOption);
       return !result.text.includes(NINE_NINE_NINE);
     });
     // Every DV SELF exit must include the 999 line.
@@ -778,9 +779,12 @@ describe('Non-Housing Terminal Path', () => {
 
 describe('DV Pregnancy Path', () => {
 
-  test('DV children question includes pregnancy wording', () => {
+  // Pregnancy taken out of the DV children question (Managing Director,
+  // 26 November 2026): one topic per question, as the original phrasebank
+  // required, and pregnancy changed nothing on this route. Added 11 March 2026.
+  test('DV children question asks about children only', () => {
     const phrase = getPhrase('DV_CHILDREN_ASK', false);
-    expect(phrase?.text?.toLowerCase()).toContain('pregnant');
+    expect(phrase?.text?.toLowerCase()).not.toContain('pregnant');
   });
 
   test('answering yes to DV children question routes to children-specific exit', () => {
@@ -1492,7 +1496,7 @@ describe('Quick route: age for housing, under-16 exit, Children\'s Services firs
     const { result } = converse([...quickHousing(WOLVERHAMPTON), '2', '3', '6', '2']); // not sure about social worker; sleeping rough or nowhere tonight, no Housing Options
     expect(result.text).toContain('make a StreetLink alert');
     expect(result.text).toContain('OUTREACH SUPPORT');
-    expect(result.text).toContain('https://streetlink.org.uk');
+    expect(result.text).toContain('https://thestreetlink.org.uk');
     expect(result.text.indexOf('Children\'s Services or a social worker')).toBeLessThan(result.text.indexOf('HOUSING OPTIONS'));
   });
 
