@@ -44,8 +44,11 @@ export function handleEscalationLevel1(
   restartSession: () => RoutingResult
 ): RoutingResult {
   switch (choice) {
-    case 1: // Explain differently -> retry current
-      return phrase(session.currentGate, session.isSupporter);
+    case 1: { // Explain differently -> back to the question it interrupted
+      const back = session.escalationReturnGate ?? 'GATE0_CRISIS_DANGER';
+      const again = phrase(back, session.isSupporter);
+      return { ...again, stateUpdates: { ...again.stateUpdates, currentGate: back, escalationReturnGate: null } };
+    }
     case 2: // Skip
       // Would need to track "next gate" - for now go to terminal
       const result = buildTerminalServices(session);
@@ -58,8 +61,11 @@ export function handleEscalationLevel1(
       };
     case 3: // Restart
       return restartSession();
-    default:
-      return phrase('ESCALATION_LEVEL_1', session.isSupporter);
+    default: {
+      // The three choices again, still on this step.
+      const again = phrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
+      return { ...again, stateUpdates: { currentGate: 'ESCALATION_LEVEL_1' } };
+    }
   }
 }
 
