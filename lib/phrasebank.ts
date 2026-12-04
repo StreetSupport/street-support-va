@@ -1506,7 +1506,7 @@ What is their gender?
   },
 
   DV_CHILDREN_ASK: {
-    text: `Do you have dependent children, or are you currently pregnant?
+    text: `Do you have dependent children?
 
 1. Yes
 2. No`,
@@ -1514,7 +1514,25 @@ What is their gender?
   },
 
   DV_CHILDREN_ASK__SUPPORTER: {
-    text: `Do they have dependent children, or are they currently pregnant?
+    text: `Do they have dependent children?
+
+1. Yes
+2. No`,
+    options: ["Yes", "No"]
+  },
+
+  // Asked after the contacts, so nobody waits for help on it (technical lead's
+  // review of #105; Managing Director, 2 December 2026).
+  DV_CHILDREN_OFFER: {
+    text: `Do you have dependent children? If you do, I can add your council's Children's Services.
+
+1. Yes
+2. No`,
+    options: ["Yes", "No"]
+  },
+
+  DV_CHILDREN_OFFER__SUPPORTER: {
+    text: `Do they have dependent children? If they do, I can add their council's Children's Services.
 
 1. Yes
 2. No`,
@@ -2114,6 +2132,7 @@ SEXUAL VIOLENCE SUPPORT
 Rape Crisis England & Wales
 0808 500 2222 (Free, confidential, 24/7)
 https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk
 
 If you're in immediate danger, call 999.`
   },
@@ -2125,6 +2144,7 @@ SEXUAL VIOLENCE SUPPORT
 Rape Crisis England & Wales
 0808 500 2222 (Free, confidential, 24/7)
 https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk
 
 You don't have to work this out on your own.
 
@@ -2147,6 +2167,7 @@ SEXUAL VIOLENCE SUPPORT
 Rape Crisis England & Wales
 0808 500 2222 (Free, confidential, 24/7)
 https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk
 
 You'll know your next steps from here.
 
@@ -2612,6 +2633,16 @@ In the meantime, keep chatting with me. I can help you look for more support now
     text: `For people aged 16 or 17, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
   },
 
+  // Age not known, on the domestic abuse and sexual violence results (Managing
+  // Director, 22 November 2026; VA backlog item 88). As the 16 and 17 line.
+  SAFETY_CHILDRENS_SERVICES_IF_UNDER_18: {
+    text: `If you're under 18, Children's Services can help with staying safe. You can call their duty team directly, or ask someone you trust to help you make contact.`
+  },
+
+  SAFETY_CHILDRENS_SERVICES_IF_UNDER_18__SUPPORTER: {
+    text: `If they're under 18, Children's Services can help with staying safe. They can call their duty team directly, or ask someone they trust to help them make contact.`
+  },
+
   SAFETY_LOCAL_SERVICES_INTRO: {
     text: `These local services also work with people in this situation.`
   },
@@ -2713,13 +2744,72 @@ Citizens Advice: https://www.citizensadvice.org.uk/housing/
 They can check if the notice is valid and explain your options.`
   },
 
+  // Restored from the original phrasebank (v7.1), Managing Director,
+  // 26 November 2026. The council's contact is added in code, in place of
+  // the original's offer to look it up, and the conversation carries on.
   ESCALATION_LEVEL_2_CHILDREN_RISK: {
-    text: `When children are involved and housing is at risk, it's worth getting help as early as you can.
+    text: `It sounds like there are children in the household and that the situation around your housing feels urgent.
 
-Please contact your local council's Housing Options team as soon as possible and explain your situation.
+When children are involved, councils usually take extra care to understand what is happening and what support may be available to help prevent homelessness.
 
-Shelter: 0808 800 4444 (free)
-https://england.shelter.org.uk`
+A helpful next step is often to contact your local council's Housing Options or homelessness team and explain your situation.
+
+You may want to tell them:
+- that children live in the household
+- that there is a risk of losing your home
+- that you are looking for help to prevent homelessness
+
+The council should assess your situation and explain what support they may be able to offer, or what will happen next.
+
+You may also find it helpful to speak with Shelter, who can explain how the system usually works for families:
+
+Shelter Emergency Helpline
+0808 800 4444
+Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.`
+  },
+
+  ESCALATION_LEVEL_2_CHILDREN_RISK__SUPPORTER: {
+    text: `It sounds like there are children in the household and that the housing situation feels urgent.
+
+When children are involved, councils usually take extra care to understand what is happening and what support may be available to help prevent homelessness.
+
+A helpful next step is often for them to contact the local council's Housing Options or homelessness team and explain their situation.
+
+They may want to tell the council:
+- that children live in the household
+- that there is a risk of losing their home
+- that they are looking for help to prevent homelessness
+
+The council should assess the situation and explain what support may be available, or what will happen next.
+
+They may also find it helpful to speak with Shelter, who can explain how the system usually works for families:
+
+Shelter Emergency Helpline
+0808 800 4444
+Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.`
+  },
+
+  // Restored from the original phrasebank (v7.1), Managing Director,
+  // 26 November 2026. Family Fund's line corrected to who it is for, from
+  // its own site (26 November 2026).
+  PREVENTION_ADVICE_CHILDREN_SUPPORT: {
+    text: `Because you have children, local support services may prioritise your case. Family support services can also help with childcare, food banks, and benefits advice if needed.
+
+Turn2us (support with benefits and grants):
+https://www.turn2us.org.uk/
+
+Family Fund (grants for families on a low income raising a disabled or seriously ill child):
+https://www.familyfund.org.uk/`
+  },
+
+  PREVENTION_ADVICE_CHILDREN_SUPPORT__SUPPORTER: {
+    text: `Because they have children, local support services may prioritise their case. Family support services can also help with childcare, food banks, and benefits advice if needed.
+
+Turn2us (support with benefits and grants):
+https://www.turn2us.org.uk/
+
+Family Fund (grants for families on a low income raising a disabled or seriously ill child):
+https://www.familyfund.org.uk/`
   },
 
   ESCALATION_LEVEL_2_HEALTH_CRISIS: {

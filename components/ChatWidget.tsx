@@ -175,6 +175,17 @@ const SECTION_HEADERS: Record<string, string> = {
   // The shared national lines (crisis.ts), one card per line.
   'NATIONAL DOMESTIC ABUSE LINES': 'National Domestic Abuse Lines',
   'NATIONAL SEXUAL VIOLENCE LINES': 'National Sexual Violence Lines',
+  'LOCAL SEXUAL ASSAULT REFERRAL CENTRE': 'Local Sexual Assault Referral Centre',
+  'LOCAL DOMESTIC ABUSE SUPPORT': 'Local Domestic Abuse Support',
+  'HOUSING OPTIONS': 'Housing Options',
+  'UNDER 18 SEXUAL ASSAULT SERVICE': 'Under 18 Sexual Assault Service',
+  // Headings the care leavers, prison, veterans and housing screens use
+  // (independent review of #104, 4 December 2026).
+  'YOUR SOCIAL WORKER OR PERSONAL ADVISER': 'Your Social Worker or Personal Adviser',
+  'LEAVING CARE TEAM': 'Leaving Care Team',
+  'SERVICES FOR PEOPLE LEAVING PRISON': 'Services for People Leaving Prison',
+  'SUPPORT FOR VETERANS': 'Support for Veterans',
+  'LOCAL HOUSING ADVICE': 'Local Housing Advice',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -189,6 +200,28 @@ interface ParsedContent {
   outro: string;
   isServiceResponse: boolean;
 }
+
+// The lines that close a set of contacts: how to leave quickly, an exit's
+// sign-off and its closing 999 line. They are said to the person, not part of
+// the last card, so they go below the cards.
+const CLOSING_LINE = [
+  /^need to leave quickly\?/i,
+  /^if (you're|you are|they're|they are) in immediate danger, call 999\.?$/i,
+  /^you don't have to work this out on your own\.?$/i,
+  /^you'll know your next steps from here\.?$/i,
+  /^if you need help with anything else/i,
+];
+
+// A line that introduces a section rather than naming a service. Read as a
+// card's name, it took the first listing's phone number (technical lead's
+// review of #104, 2 December 2026), so the cards skip it.
+const SECTION_INTRO_LINE = [
+  /^these local services also work with people in this situation\.?$/i,
+];
+
+// A web address written without https:// (as in safeguarding-endpoints.json),
+// such as valleyhouse.org.uk: the card's link, not its description.
+const BARE_WEB_ADDRESS = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(org\.uk|co\.uk|gov\.uk|nhs\.uk|ac\.uk|uk|org|com|net)(\/\S*)?$/i;
 
 export function parseServiceContent(text: string): ParsedContent {
   const isServiceResponse =
@@ -208,7 +241,34 @@ export function parseServiceContent(text: string): ParsedContent {
   let outro = '';
   let reachedFirstSection = false;
   let collectingOutro = false;
+  // Closing lines after the contacts; a new section header ends them.
+  let closing = false;
+  // A sentence straight after a heading leads in to the section. It goes on
+  // the first card that follows, or, where no card follows, on a card named
+  // for the section, so it never shows as a card of its own with no way to
+  // reach anyone (independent review of #104, 4 December 2026).
+  let leadIn = '';
+  const flushLeadIn = () => {
+    if (!leadIn) return;
+    services.push({ name: SECTION_HEADERS[currentCategory] ?? currentCategory, category: currentCategory, description: leadIn } as ServiceCard);
+    leadIn = '';
+  };
   
+  // Whether a phone number or a web address follows before the next gap or
+  // heading. Straight after a card's lines, a line starts a new card only if
+  // one does: otherwise it describes the card above. After a gap, a name-like
+  // line is always a new card, so a listing without contact details is never
+  // folded into another organisation's card (independent review of #104,
+  // 4 December 2026).
+  const contactFollows = (from: number): boolean => {
+    for (let j = from + 1; j < lines.length; j++) {
+      const t = lines[j].trim();
+      if (!t || t in SECTION_HEADERS || t === '---') return false;
+      if (/^0\d/.test(t) || t.includes('(free') || /https?:\/\//.test(t) || BARE_WEB_ADDRESS.test(t)) return true;
+    }
+    return false;
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -219,6 +279,7 @@ export function parseServiceContent(text: string): ParsedContent {
         services.push(currentService as ServiceCard);
         currentService = null;
       }
+      flushLeadIn();
       collectingOutro = true;
       continue;
     }
@@ -232,10 +293,12 @@ export function parseServiceContent(text: string): ParsedContent {
       if (currentService?.name) {
         services.push(currentService as ServiceCard);
       }
+      flushLeadIn();
       
       currentCategory = trimmed;
       currentService = null;
       reachedFirstSection = true;
+      closing = false;
       
       // Special handling for "IF YOU NEED MORE HELP" - create Shelter Helpline card immediately
       if (trimmed === 'IF YOU NEED MORE HELP') {
@@ -261,6 +324,27 @@ export function parseServiceContent(text: string): ParsedContent {
       outro += line + '\n';
       continue;
     }
+
+    if (!currentService && SECTION_INTRO_LINE.some(re => re.test(trimmed))) continue;
+
+    if (!currentService && /[.!?…]$/.test(trimmed) && !/^0\d|\b0\d{3}|https?:\/\//.test(trimmed)
+        && !CLOSING_LINE.some(re => re.test(trimmed)) && !closing) {
+      leadIn = leadIn ? `${leadIn} ${trimmed}` : trimmed;
+      continue;
+    }
+
+    if (!closing && CLOSING_LINE.some(re => re.test(trimmed))) {
+      if (currentService?.name) services.push(currentService as ServiceCard);
+      currentService = null;
+      flushLeadIn();
+      closing = true;
+    }
+    if (closing) {
+      outro += line + '\n';
+      continue;
+    }
+
+    const bareWebsite = BARE_WEB_ADDRESS.test(trimmed) ? 'https://' + trimmed : null;
     
     // For "IF YOU NEED MORE HELP" section - all content goes to description
     if (currentCategory === 'IF YOU NEED MORE HELP' && currentService) {
@@ -301,6 +385,15 @@ export function parseServiceContent(text: string): ParsedContent {
     // Standard parsing for other sections
     const looksLikeOrgName = 
       !trimmed.startsWith('http') && 
+      // A line with a web address in it, or a way to contact the line above,
+      // is never an organisation's name (SurvivorsUK's webchat and text lines).
+      !trimmed.includes('http') &&
+      !trimmed.toLowerCase().startsWith('webchat') &&
+      !trimmed.toLowerCase().startsWith('text or whatsapp') &&
+      // An out-of-hours note about another line belongs to the card above.
+      !trimmed.toLowerCase().includes('covers outside hours') &&
+      // A line describing the card above (ManKind's "Confidential support for men...").
+      !trimmed.toLowerCase().startsWith('confidential ') &&
       !trimmed.startsWith('0') && 
       // A line with a link or a phone number in it belongs to the card above
       // (SurvivorsUK's webchat and text lines), never starts a new one.
@@ -328,6 +421,10 @@ export function parseServiceContent(text: string): ParsedContent {
       !trimmed.toLowerCase().startsWith('young people') &&
       !trimmed.toLowerCase().startsWith('once you') &&
       !trimmed.toLowerCase().startsWith('out of hours') &&
+      // A full sentence is a note on the card above, not a name: the centres'
+      // booking notes became cards of their own (independent review of #104,
+      // 4 December 2026).
+      !/[.!?]$/.test(trimmed) &&
       trimmed.length < 80 &&
       (trimmed.includes('Council') || 
        trimmed.includes('Shelter') || 
@@ -343,18 +440,43 @@ export function parseServiceContent(text: string): ParsedContent {
        trimmed.includes('Hub') ||
        /^[A-Z]/.test(trimmed));
     
+    // A link or a number straight after a heading (or its lead-in) belongs to
+    // a card named for the section, so it stays a working button
+    // (independent review of #104, 4 December 2026).
+    if (!currentService && (/^https?:\/\//.test(trimmed) || bareWebsite || /^0\d/.test(trimmed))) {
+      currentService = {
+        name: SECTION_HEADERS[currentCategory] ?? currentCategory,
+        category: currentCategory,
+        ...(leadIn ? { description: leadIn } : {}),
+        ...(/^0\d/.test(trimmed) ? { phone: trimmed } : { website: bareWebsite ?? trimmed }),
+      };
+      leadIn = '';
+      continue;
+    }
+
     if (!currentService) {
       currentService = { 
         name: trimmed, 
         category: currentCategory,
         isDropIn: currentCategory === 'LOCAL SUPPORT',
-        isVerified: currentCategory === 'YOUR FIRST STEP'
+        isVerified: currentCategory === 'YOUR FIRST STEP',
+        ...(leadIn ? { description: leadIn } : {}),
       };
+      leadIn = '';
     } else if (trimmed.startsWith('http')) {
       currentService.website = trimmed;
+    } else if (bareWebsite && !currentService.website) {
+      currentService.website = bareWebsite;
     } else if (/^0\d/.test(trimmed) || trimmed.includes('(free')) {
-      currentService.phone = trimmed;
-    } else if (looksLikeOrgName && currentService.phone) {
+      // A second phone line stays as well as the first: Black Country Women's
+      // Aid's office line was overwriting its 24-hour line (independent
+      // review of #104, 4 December 2026).
+      if (currentService.phone) {
+        currentService.extraPhones = [...(currentService.extraPhones ?? []), trimmed];
+      } else {
+        currentService.phone = trimmed;
+      }
+    } else if (looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())) {
       services.push(currentService as ServiceCard);
       currentService = { 
         name: trimmed, 
@@ -364,7 +486,8 @@ export function parseServiceContent(text: string): ParsedContent {
       };
     } else {
       if (currentService.description) {
-        currentService.description += ' ' + trimmed;
+        // Lines read as separate sentences on the card.
+        currentService.description += (/[.!?:]$/.test(currentService.description) ? ' ' : '. ') + trimmed;
       } else {
         currentService.description = trimmed;
       }
@@ -374,6 +497,7 @@ export function parseServiceContent(text: string): ParsedContent {
   if (currentService?.name) {
     services.push(currentService as ServiceCard);
   }
+  flushLeadIn();
   
   return { 
     intro: intro.trim(), 
@@ -386,6 +510,14 @@ export function parseServiceContent(text: string): ParsedContent {
 // ============================================================
 // SERVICE CARD - Clean white style matching website
 // ============================================================
+
+// The number a call link dials: the first phone number on the line, without
+// the hours in brackets after it. "0330 223 0099 (24/7, 365 days)" was
+// dialling 03302230099247365 (independent review of #104, 4 December 2026).
+export function telHref(phoneLine: string): string {
+  const m = phoneLine.match(/\+?\d[\d ]*\d/);
+  return `tel:${(m ? m[0] : phoneLine.split('(')[0]).replace(/[^\d+]/g, '')}`;
+}
 
 function ServiceCardComponent({ service }: { service: ServiceCard }) {
   return (
@@ -442,18 +574,19 @@ function ServiceCardComponent({ service }: { service: ServiceCard }) {
       
       {/* Contact details - clear tappable buttons */}
       <div className="space-y-2 mb-3">
-        {service.phone && (
+        {[service.phone, ...(service.extraPhones ?? [])].filter((p): p is string => !!p).map((p, idx) => (
           <a 
-            href={`tel:${service.phone.replace(/[^\d+]/g, '')}`} 
+            key={`${idx}-${p}`}
+            href={telHref(p)} 
             className={`flex items-center min-h-[44px] font-semibold text-sm bg-white rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50 ${FOCUS_RING}`}
             style={{ color: SSN_COLORS.primary, border: `1px solid ${SSN_COLORS.grayBorder}` }}
           >
             <svg aria-hidden="true" className="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
-            {service.phone}
+            {p}
           </a>
-        )}
+        ))}
         {service.website && (
           <a 
             href={service.website} 
@@ -1055,7 +1188,8 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
           </ul>
           
           {parsed.outro && (
-            <p className="text-sm leading-relaxed mt-4 pt-3" style={{ color: '#555555', borderTop: `1px solid ${SSN_COLORS.grayBorder}` }}>
+            // One line each: how to leave quickly, a sign-off, the closing 999 line.
+            <p className="text-sm leading-relaxed mt-4 pt-3 whitespace-pre-line" style={{ color: '#555555', borderTop: `1px solid ${SSN_COLORS.grayBorder}` }}>
               {parsed.outro}
             </p>
           )}

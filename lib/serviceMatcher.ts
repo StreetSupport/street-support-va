@@ -74,7 +74,6 @@ interface DVOrg {
   hours?: string;
   oohNote?: string;
   website?: string;
-  text_whatsapp?: string;
 }
 
 interface ImmigrationOrg {
@@ -718,11 +717,22 @@ const SAFETY_SUB_BY_HARM: Record<string, string | null> = {
   OTHER: null,
 };
 
+// Sex work services sit under Safety from harm with no subcategory, tagged for
+// sex workers (Platform Scope v4). The sexual violence route includes them as
+// candidates (Service Matching and Questions Design Note, Safety pathway;
+// Managing Director, 8 November 2026; VA backlog item 92). The assistant never
+// identifies anyone as a sex worker: they are listed, not asked about.
+function isSexWorkListing(s: Service): boolean {
+  return s.category.parent === 'safety-from-harm' && s.category.sub === '' && s.client_groups.includes('sex-workers');
+}
+
 export function getSafetyFromHarmServices(harm: string | null | undefined, profile: UserProfile): MatchedService[] {
   const sub = harm ? SAFETY_SUB_BY_HARM[harm] : null;
-  const constraints = sub ? { 'safety-from-harm': [sub] } : undefined;
+  const withSexWork = harm === 'SEXUAL_VIOLENCE';
+  const constraints = sub && !withSexWork ? { 'safety-from-harm': [sub] } : undefined;
   return liveThenFixed(() => {
     const found = getServicesByCategory(profile.localAuthority, ['safety-from-harm'], undefined, constraints)
+      .filter(s => !withSexWork || s.category.sub === sub || isSexWorkListing(s))
       .filter(s => matchesGender(s, profile.gender));
     return rankServices(found, profile, 5);
   });

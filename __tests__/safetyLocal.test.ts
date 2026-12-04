@@ -70,7 +70,8 @@ const DA_NOW = ['1', '2'], SV_NOW = ['4', '2'], MS = ['5', '1'], OTHER = ['7', '
 
 const NATIONAL_DA = 'National Domestic Abuse Helpline';
 const LOCAL_DA = 'LOCAL DOMESTIC ABUSE SUPPORT';
-const COVENTRY_CS = "Coventry Children's Services\n024 7678 8555 (out of hours: 024 7683 2222)\nhttps://www.coventry.gov.uk/childrens-services";
+// The council's name is the card's title, then the lead line, then the numbers.
+const COVENTRY_CS = "024 7678 8555 (out of hours: 024 7683 2222)\nhttps://www.coventry.gov.uk/childrens-services";
 
 describe('local listings on the Safety results screen', () => {
   test('domestic abuse, help now: the local domestic abuse listings, below every contact already shown, before how to leave quickly', () => {
@@ -92,6 +93,26 @@ describe('local listings on the Safety results screen', () => {
     expect(text).not.toContain('Listing da');
   });
 
+  // VA backlog item 92: sex work services, under Safety from harm with no
+  // subcategory and tagged for sex workers, are candidates on the sexual
+  // violence route (design note, Safety pathway; Managing Director, 8 November 2026).
+  test('sexual violence, help now: sex work listings are included; untagged ones with no subcategory are not', () => {
+    const tagged = { ...row('swt', ''), ClientGroupKeys: ['sex-workers'] };
+    const pool = poolOf([row('sv', 'sexual-violence'), tagged, row('sw', ''), row('da', 'domestic-abuse')]);
+    const text = walk(SV_NOW, pool).text;
+    expect(text).toContain('Listing sv');
+    expect(text).toContain('Listing swt');
+    expect(text).not.toContain('Listing sw\n');
+    expect(text).not.toContain('Listing da');
+  });
+
+  test('domestic abuse does not take the sex work listings', () => {
+    const tagged = { ...row('swt', ''), ClientGroupKeys: ['sex-workers'] };
+    const text = walk(DA_NOW, poolOf([row('da', 'domestic-abuse'), tagged])).text;
+    expect(text).toContain('Listing da');
+    expect(text).not.toContain('Listing swt');
+  });
+
   test('modern slavery: the modern slavery listings, after both national lines', () => {
     const text = walk(MS, LIVE()).text;
     expect(text.indexOf('MODERN SLAVERY AND EXPLOITATION')).toBeLessThan(text.indexOf('Listing ms'));
@@ -105,8 +126,8 @@ describe('local listings on the Safety results screen', () => {
   });
 
   test('domestic abuse, OK to carry on: the crisis gate flow, then its exit shows the listings too', () => {
-    // Female: straight to the exit, no children question (#93; Managing Director, 26 November 2026)
-    const text = walk(['1', '1', '1'], LIVE()).text;
+    // Female, no children: everyone is asked about children (children restoration, bcbc536)
+    const text = walk(['1', '1', '1'], LIVE()).text; // the contacts come at the gender answer (#105 review)
     expect(text).toContain(NATIONAL_DA);
     expect(text).toContain('Listing da');
     expect(text).toContain(QUICK_EXIT_NOTE);
@@ -130,12 +151,12 @@ describe('local listings on the Safety results screen', () => {
 
   test('only a stated restriction hides a listing: women-only is hidden for a stated Male, and shown otherwise', () => {
     const pool = () => poolOf([row('w', 'domestic-abuse', 'Women only refuge and support.'), row('any', 'domestic-abuse')]);
-    const male = walk(['1', '1', '2', '2'], pool()).text;
+    const male = walk(['1', '1', '2'], pool()).text;
     expect(male).toContain('Listing any');
     expect(male).not.toContain('Listing w\n');
-    // Female and prefer not to say go straight to their exits; non-binary or
-    // other is asked about children (#93; Managing Director, 26 November 2026)
-    for (const path of [['1', '1', '1'], ['1', '1', '3', '2'], ['1', '1', '4']]) {
+    // Everyone on the domestic abuse route is asked about children (children
+    // restoration, bcbc536), including prefer not to say, before the general exit
+    for (const path of [['1', '1', '1'], ['1', '1', '3'], ['1', '1', '4']]) {
       expect(walk(path, pool()).text).toContain('Listing w\n');
     }
     expect(walk(DA_NOW, pool()).text).toContain('Listing w\n');
@@ -233,12 +254,12 @@ describe("16 and 17: Children's Services on the Safety route", () => {
   test.each([['domestic abuse', DA_NOW], ['sexual violence', SV_NOW], ['modern slavery', MS], ['something else', OTHER]])(
     '%s: the local Children\'s Services, with out of hours', (_l, inputs) => {
       const text = walk(inputs, null, { ageCategory: '16-17' }).text;
-      expect(text).toContain("CHILDREN'S SERVICES\nFor people aged 16 or 17, Children's Services can help with staying safe. You can call their duty team directly, or ask someone you trust to help you make contact.");
+      expect(text).toContain("CHILDREN'S SERVICES\nCoventry Children's Services\nFor people aged 16 or 17, Children's Services can help with staying safe. You can call their duty team directly, or ask someone you trust to help you make contact.");
       expect(text).toContain(COVENTRY_CS);
     });
 
   test('after the OK to carry on flow too', () => {
-    expect(walk(['1', '1', '1'], null, { ageCategory: '16-17' }).text).toContain(COVENTRY_CS); // female: straight to the exit (#93)
+    expect(walk(['1', '1', '1'], null, { ageCategory: '16-17' }).text).toContain(COVENTRY_CS); // female: the contacts come at the gender answer (#105 review)
   });
 
   test('even when the read fails', () => {
@@ -251,8 +272,65 @@ describe("16 and 17: Children's Services on the Safety route", () => {
     expect(text).toContain(COVENTRY_CS);
   });
 
-  test('adults, and anyone whose age is not known, see no Children\'s Services section', () => {
+  test('adults see no Children\'s Services section', () => {
     expect(walk(DA_NOW, null, { ageCategory: '25+' }).text).not.toContain("CHILDREN'S SERVICES");
-    expect(walk(DA_NOW, null).text).not.toContain("CHILDREN'S SERVICES");
+  });
+
+  // Age not known: domestic abuse and sexual violence results show Children's
+  // Services "if you're under 18" (Managing Director, 22 November 2026; VA
+  // backlog item 88). Modern slavery and the general screen do not.
+  test('age not known: Children\'s Services "if you\'re under 18" on domestic abuse and sexual violence only', () => {
+    for (const inputs of [DA_NOW, SV_NOW]) {
+      const t = walk(inputs, null).text;
+      expect(t).toContain("CHILDREN'S SERVICES\nCoventry Children's Services\nIf you're under 18, Children's Services can help with staying safe.");
+    }
+    for (const inputs of [MS, OTHER]) expect(walk(inputs, null).text).not.toContain("CHILDREN'S SERVICES");
+  });
+
+  test('age not known, a supporter: "if they\'re under 18"', () => {
+    const t = walk(DA_NOW, null, { isSupporter: true, userType: 'SUPPORTER' }).text;
+    expect(t).toContain("If they're under 18, Children's Services can help with staying safe.");
+  });
+});
+
+describe('Both sexual assault centres where age is not known (VA backlog item 88)', () => {
+  test('sexual violence, help now, age not known: the adult centre and the under-18 service, each saying who it is for', () => {
+    const t = walk(SV_NOW, null).text;
+    expect(t).toContain('LOCAL SEXUAL ASSAULT REFERRAL CENTRE\nHorizon SARC\nFor people aged 18 and over\n0330 223 0099');
+    expect(t).toContain("UNDER 18 SEXUAL ASSAULT SERVICE\nWest Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)\nIf you're under 18\n0330 223 0099");
+  });
+
+  test('a supporter: "if they\'re under 18" on the under-18 service', () => {
+    const t = walk(SV_NOW, null, { isSupporter: true, userType: 'SUPPORTER' }).text;
+    expect(t).toContain("(CYPSAS)\nIf they're under 18\n");
+  });
+
+  // The crisis flows reached from the route: OK to carry on, then gender.
+  test.each([['Female', ['4', '1', '1']], ['Prefer not to say', ['4', '1', '4']]])(
+    'reached from the route, OK to carry on, %s, age not known: both centres', (_g, inputs) => {
+      const t = walk(inputs as string[], null).text;
+      expect(t).toContain('Horizon SARC\nFor people aged 18 and over');
+      expect(t).toContain('UNDER 18 SEXUAL ASSAULT SERVICE');
+    });
+
+  // From the crisis question too, so a young person is never shown only the
+  // adult centre (Managing Director, 4 December 2026).
+  test("the crisis question's own sexual violence exit, age not known: both centres", () => {
+    const r = processInput(sessionAt('SA_GENDER_ASK', { localAuthority: 'Coventry' }), '1');
+    expect(r.text).toContain('Horizon SARC\nFor people aged 18 and over');
+    expect(r.text).toContain('UNDER 18 SEXUAL ASSAULT SERVICE');
+    expect(r.text).toContain('(CYPSAS)');
+  });
+
+  test('a known adult sees the adult centre only', () => {
+    const t = walk(SV_NOW, null, { ageCategory: '25+' }).text;
+    expect(t).toContain('Horizon SARC');
+    expect(t).not.toContain('CYPSAS');
+  });
+
+  test('a known 16 or 17 year old sees the under-18 service only', () => {
+    const t = walk(SV_NOW, null, { ageCategory: '16-17' }).text;
+    expect(t).toContain('CYPSAS');
+    expect(t).not.toContain('Horizon SARC');
   });
 });

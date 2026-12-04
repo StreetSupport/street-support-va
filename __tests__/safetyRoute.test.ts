@@ -129,9 +129,9 @@ describe('Safety from harm route', () => {
 
   test('domestic abuse followed through: the exit marks the session as a domestic abuse safeguarding exit', () => {
     const { session } = walk(1, 1);
-    // Female: straight to the exit, no children question (#93; Managing Director, 26 November 2026)
+    // Female: the contacts come straight away, with the children offer after
+    // them (technical lead's review of #105, 2 December 2026)
     const r = processInput(session, '1');
-    expect(r.sessionEnded).toBe(true);
     expect(r.stateUpdates?.safeguardingTriggered).toBe(true);
     expect(r.stateUpdates?.safeguardingType).toBe('DOMESTIC_ABUSE');
     expect(r.text).toContain('999');
@@ -168,14 +168,10 @@ describe('Safety from harm route', () => {
       expect(now.text.indexOf('National Domestic Abuse Helpline')).toBeLessThan(now.text.indexOf(name));
       // Every gender answer, through to its exit.
       for (const gender of ['1', '2', '3', '4']) {
-        let { session } = walk(opt, 1, extra);
-        let ended = false;
-        for (const a of [gender, '2']) {
-          const r = processInput(session, a);
-          session = { ...session, ...r.stateUpdates };
-          if (r.sessionEnded) { expect([gender, r.text.includes(name), r.text.includes(phone)]).toEqual([gender, true, true]); ended = true; break; }
-        }
-        expect([gender, ended]).toEqual([gender, true]);
+        // The gender answer gives the exit straight away (#105 review)
+        const { session } = walk(opt, 1, extra);
+        const r = processInput(session, gender);
+        expect([gender, r.stateUpdates?.safeguardingTriggered, r.text.includes(name), r.text.includes(phone)]).toEqual([gender, true, true, true]);
       }
     });
 

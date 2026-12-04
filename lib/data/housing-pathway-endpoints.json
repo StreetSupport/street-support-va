@@ -68,7 +68,7 @@
       "womensAid": {
         "name": "Birmingham and Solihull Women's Aid",
         "phone": "0808 800 0028",
-        "hours": "Mon-Fri 9:30am-5pm",
+        "hours": "Monday to Friday, 9:30am to 5pm, excluding some bank holidays",
         "oohNote": "National DV Helpline (0808 2000 247) covers out of hours",
         "website": "https://bswaid.org",
         "verified": "2026-12-02",
@@ -154,11 +154,11 @@
       "womensAid": {
         "name": "Coventry Haven Women's Aid",
         "phone": "0800 111 4998",
-        "hours": "Mon-Fri 8:30am-5:30pm, Sat-Sun 10am-1pm",
+        "hours": "Monday to Friday, 8:30am to 5:30pm",
         "website": "https://www.coventryhaven.co.uk",
-        "verified": "2026-12-02",
-        "verifiedSource": "coventry.gov.uk temporary accommodation domestic abuse page",
-        "verifiedNote": "Safe to Talk: Mon to Fri 8.30am to 5.30pm, Sat and Sun 10am to 1pm"
+        "verified": "2026-12-04",
+        "verifiedSource": "coventryhaven.co.uk contact page, checked with the Managing Director (governance/Helpline_Check_2026-12-04.md)",
+        "verifiedNote": "Weekend hours on the council's page are not on Coventry Haven's own pages, so they are left out (Managing Director, 4 December 2026)"
       },
       "allGenders": {
         "name": "Valley House",
@@ -338,7 +338,7 @@
       "womensAid": {
         "name": "Birmingham and Solihull Women's Aid",
         "phone": "0808 800 0028",
-        "hours": "Mon-Fri 9:30am-5pm",
+        "hours": "Monday to Friday, 9:30am to 5pm, excluding some bank holidays",
         "oohNote": "National DV Helpline (0808 2000 247) covers out of hours",
         "website": "https://bswaid.org",
         "verified": "2026-12-02",
