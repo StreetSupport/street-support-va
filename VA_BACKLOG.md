@@ -1,7 +1,7 @@
 # Street Support VA: Implementation Backlog
 
 **Purpose:** Track what we should be considering working on next.
-**Last updated:** 12 November 2026
+**Last updated:** 2 December 2026
 
 ---
 
@@ -85,6 +85,13 @@ This log records Tier 2 and Tier 3 governance decisions for trustee visibility. 
 **Status:** Complete. PR #16 merged 15 Apr 2026. Post-merge governance docs updated 15 Apr 2026.
 **Post-merge governance completed:** Design Note v1.2 produced (Section 14 implementation record added). Safeguarding Contract v3.2 produced (test count updated, mid-conversation age detection moved from pending to implemented). Safeguarding Governance Note v3.3 produced (test count updated, mid-conversation age detection row added to test table). Trustee-Accessible Safeguarding Boundary Summary remains a standalone approval paper.
 
+### 88. Safety route: local listings, and Children's Services for 16 and 17 year olds
+**Update, 30 November 2026:** the 22 November additions are built. Where age is not known: both sexual assault centres, each under its own heading with who it is for, and Children's Services "if you're under 18" on the domestic abuse and sexual violence results, on #104 (into #93). The council housing team on the domestic abuse results comes with the children restoration, now #105 (into #104). Both independently reviewed or checked through the widget's parser, for James with the safety batch.
+**Status:** Built on the care leaver branch `feat/care-leavers-safety-local-2026-11-20`, with C1, and goes to James in #82. Safeguarding-adjacent, so for James.
+**Scope:** The Safety screen shows local Safety listings live, beside the contacts. 16 and 17 year olds on the Safety route get Children's Services.
+**Source:** Session close-out, 20 November 2026.
+**Update, 22 November 2026 (review on VA #50; design note VA #83):** the council's housing team is a fixed contact on the domestic abuse results, from housing-pathway-endpoints.json, and does not depend on the live read of local Safety listings. Where age is not known, the domestic abuse and sexual violence results show both the under-18 sexual assault centre and Children's Services ("if you're under 18") with the adult routes, and age may be asked after "OK to carry on". Not built.
+
 ---
 
 ## LGBTQ+ Pathway
@@ -111,7 +118,8 @@ This log records Tier 2 and Tier 3 governance decisions for trustee visibility. 
 
 #### C1. Care leavers (18–20): previously_looked_after field missing
 **Priority:** High
-**Status:** Not started. Scoped Feb 2026. Launch blocker — not yet progressed.
+**Status:** Built for 16 to 24 on the care leaver branch `feat/care-leavers-safety-local-2026-11-20` (head `f5e2647`). Goes to James in #82, stacked on #81. It carries VA #46 (one age question in four bands; care questions for everyone 16 to 24; no 18 to 20 split), which can close. Scoped Feb 2026. Launch blocker.
+**Update, 20 November 2026:** the scope is now 16 to 24 under Pathway Review 5.2: the care question, the council question and endpoints E1 to E7. That supersedes the Required list, the 18 to 20 framing and the Note below. The Future item "Care leavers: extend pathway from 20 to 24" is folded into this one (Pathway Review 5.2, Documents affected). Prefer not to say counts as not stated (Managing Director, 11 November 2026). The seven councils' leaving care contacts are in the data (C1a). The two "not sure" answers keep the local leaving care team, each with a caveat line (Managing Director, 20 November 2026); the caveat lines are in #82 (a93f7d3). Children's Services for 16 and 17 year olds who have left care is for James's safeguarding review on #82. Open: C1b. Gap: C1c.
 **Issue:** `previously_looked_after` field does not exist in the codebase. WatsonX had this as a routing variable. Codebase only has generic "contact Leaving Care team" text (stateMachine.ts:942) with no LA-specific lookup.
 **Required:**
 - Add `previously_looked_after` to UserProfile (types.ts)
@@ -122,6 +130,17 @@ This log records Tier 2 and Tier 3 governance decisions for trustee visibility. 
 **Files:** types.ts, sectionC.ts, stateMachine.ts / relevant handler, housing-pathway-endpoints.json
 **Note:** Care leavers 21–24 is a separate future item (see Future section). This item covers 18–20 only.
 **Tests needed:** 18-20 + previously looked after reaches Children's Services + navigator; 18-20 + not previously looked after does not
+
+#### C1a. Leaving care contacts for the seven councils
+**Status:** Done, 20 November 2026. The Managing Director confirmed all seven from the councils' and trusts' own pages. They are in `lib/data/housing-pathway-endpoints.json` on the care leaver branch (`4a0860c`), each with its source and verified date. An entry without both is never shown.
+**Source:** care leaver branch, `4a0860c`.
+
+#### C1b. Out-of-area care leavers aged 18 to 24: optional local leaving care support
+**Status:** Closed, 26 November 2026 (Managing Director; design paper H6, on #94). Was: open, for the Managing Director. The build shows no local leaving care team to someone looked after outside the area, and shows local Housing Options instead (Decided by the Managing Director, 20 November 2026. `e84a66d`). The open point is whether to show the local leaving care team as optional extra support. The reasoning is recorded in the paper "Care leavers living in a different area" (https://claude.ai/artifact/2TEeYnWDCYHF8HQTsf56B2).
+
+#### C1c. 16 and 17, left care, council named, living outside the seven councils
+**Status:** Done, 26 November 2026. Where no Children's Services number is held for the council, the screen gives the find-your-council route, so no unverified number is shown (Managing Director, 26 November 2026; design paper D.7). On #82 at `4ef799d`, carried to #95, #93 and #57. Was: found in review. On the "left care, council named" screen, Children's Services where they are now is shown only where it is held for that council. A 16 or 17 year old living outside the seven councils gets no Children's Services there.
+**Source:** `lib/handlers/careLeavers.ts` on the care leaver branch, `f5e2647`.
 
 #### C2. Conviction routing: full redesign
 **Priority:** Medium
@@ -380,6 +399,12 @@ The feedback loop is now built and operational. Three components landed (writeba
 
 **Adjacent evidence (May 2026):** The May 2026 review pass confirmed this as a real failure mode in production data. Non Violentiam CIC was misclassified on a weak signal alone ("pregnant women" as gender restriction). The website confirms Non Violentiam is genuinely women-only DV refuge so the verdict ended up correct, but the reasoning was wrong — the classifier saw "pregnant women" as a population mention in the description rather than as an explicit gender restriction. Need-statement vs population-mention distinction is the deeper fix. Carried by precedent log for Non Violentiam; structural fix is at the gender extractor level when this item is implemented.
 
+### 87. Typed gender answers read on whole words
+**Status:** Built on VA #81 (`cb6677b`), open, for James.
+**Scope:** Typed gender answers at B4, B5, C3Q4 and the DV and SA questions are read on whole words, with trans read first, so a trans answer never meets hard gate B. A negation such as "not male" names nothing. Buttons and numbers are unchanged. Known and unchanged: "woman to man" goes to the AI reading, and single-letter fragments use the old fallback.
+**Related:** items 10 and 10b concern the enrichment data, not typed answers. Whether VA #81 affects either is not established.
+**Source:** VA #81 description.
+
 ---
 
 ## Refactoring: Ready to Implement (Low Risk)
@@ -485,6 +510,118 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Priority:** High (design work)
 **Issue:** Service descriptions use varied language for the same eligibility criteria. Language quality becomes a bias factor if not normalised.
 **Required:** Define a standardised vocabulary for each eligibility field. Enrichment instructions include explicit normalisation rules. This sits in the AI interpretation step (enrichment pipeline), not the matching algorithm.
+
+### 86. Population tags lift services
+**Status:** Built on VA #81 (`cb6677b`), open, for James.
+**Scope:** Tags come from the platform's V4 population keys. A tag lifts a service and never hides one, and hard gate B is unchanged. The answers that lift, and the tag each lifts, are tabled in the VA #81 description. Ethnicity: any answer except White British lifts services for ethnic minority communities (Managing Director, 9 November 2026). The answer stays in the session and is not logged. The trans answers, Non-binary or other and Prefer not to say lift nothing.
+**Governance:** the design note's section 6 ethnicity row contradicts the build and is to be aligned; the lawful basis is recorded in the Data Minimisation and Lawful Basis Note.
+**Update, 22 November 2026:** the design note's ethnicity row now agrees with the build, and the question takes the VA #63 wording with both purposes stated (VA #83). Declined answers: the Service Matching Contract's 11 November rule stands (VA #84). It applies to "only for" and "designed for" services, which a tag alone cannot identify, so #81 applies it once the WMCA record of restrictions exists (pipeline backlog item 23; comment on #81). Whether an "Ethnic minority communities" lift can work at all is to be explored with James (Managing Director, 22 November 2026). **Update, 29 November 2026:** the question no longer says it "helps us check we're reaching every community", as nothing counts the answer yet, and the question and lift are switched off (item 99).
+**Update, 23 November 2026:** the declined-answer rule is built on VA #92 from the record of restrictions (item 91), switched off until December.
+**Source:** VA #81 description; `lib/serviceMatcher.ts` on VA #81.
+
+### 90. Ethnicity question: census-group options
+**Status:** Decided 9 November 2026, not built. The question on VA #81 (`C3Q6_ETHNICITY`) offers six options and Prefer not to say.
+**Scope:** The answers use the five census high-level groups, with a short list beneath each (Service Matching and Questions Design Note, section 3.1).
+**Related:** item 86.
+
+### 91. The record of restrictions in the matcher
+**Status:** Built on VA #92 (`387600f`), switched off (`VA_RESTRICTIONS=on` switches it on), open, for James. 808/808 tests; an independent reader checked it and its three bugs are fixed.
+**Scope:** `lib/restrictions.ts` reads the reviewed WMCA record (pipeline item 23, #255). Only gates A and B exclude, and only on a stated answer; services designed for a group, or shown only where a condition applies, are recommended only where the person has said it applies, and stay under See all; either-or groups count if either applies; either-or and per-location ages are held as branches. On the Safety route only gate B applies (20 November). Group mappings: Managing Director, 23 November 2026 (pipeline decisions log 69): a child under 5 counts as Parents and families; benefits from the income or work answer; refugees, asylum seekers and migrants kept apart; leaving prison from the housing route.
+**Open:** how a live platform service is linked to its listing, so the record governs anything (James, VA #92); whether "Indefinite leave to remain" counts as Migrants (pipeline item 24); the 19 "ranks higher" entries are not yet used; the record's `exclusion_effect` text for branched ages still says "never split".
+**Source:** VA #92 description; pipeline #255.
+**Update, 1 December 2026:** the assistant's copy of the record was out of date (853 entries, the 23 November state). Refreshed from pipeline #267 to 854 entries: the 25 November rebuild (15 duplicate "how to get it" rows out, 4 Bills and energy rows in) and 12 place to start rows (#267). VA #118 (into #92, `d484095`), for James. The record is not applied to places to start: they carry a label only (item 95).
+
+### 92. Sex work listings on the sexual violence route
+**Status:** Built, 30 November 2026, on #104 (into #93): Safety from harm listings with no subcategory and the `sex-workers` tag are candidates on the sexual violence route. Nothing is asked and nothing labels the person. To check on staging: the cap of five shared with the sexual violence listings. Was: not built.
+**Scope:** The design note (Safety pathway, sex work) says the sexual violence route also includes the sex work listings as candidates. The build reads only the Sexual violence subcategory there. The sex work option itself stays after launch (design note work item 12).
+**Source:** Service Matching and Questions Design Note, Safety pathway; found 23 November 2026.
+
+### 93. Safety disclosure check
+**Status:** Built on VA #95 (`f3e0365`), on #82, for James. Independently reviewed; the fixes and the Managing Director's decisions of 26 November are in. Live once merged: it is not behind the Safety route's switch, and Yes goes to the crisis question while that is off.
+**Scope:** Fixed patterns, no AI, on every typed message after the under-16 check (Safety Disclosure Check Design Note v1.0, on #72, amended 26 November at `d4f3ba3`).
+**Open:** James's review of Appendix A and six readings listed in #95. Known false alarms and the comma limit (rule 3) wait for the first review of the list after the trial (item 94).
+**Update, 1 December 2026:** James approved #95 at `a8e57448`; the approval was dismissed by the lint fix pushed at 22:06 (`f9032ac`). Re-review requested.
+
+### 94. A visible safety route and a bounded trigger list
+**Status:** Decided and built, 30 November 2026 (Managing Director): both parts taken, built before the switch. The link "Help with staying safe"; a confirming question that states what it shows (option 2), with supporter wording; shown with the Safety route at the steps where the check runs, not at the end of a conversation. Built on #100 (into #95), independently reviewed, for James with #95. The bounded list: changes gathered and decided by the Managing Director at set review points, the first after the trial. Was: proposed (design paper H13; proposal in `governance/` on #94, `e5bc3ce`).
+**Scope:** A "Help with staying safe" link wherever the Safety route is available, asking first; the trigger list bounded after James's review and changed only at set review points.
+**Open:** the Managing Director's five decisions in the proposal; James's three questions at the top of #94.
+
+### 95. "I'm not sure where to start"
+**Status:** Built on VA #73 (`a2b2a64`), carried to #95, #93 and #57, for James. Replaces the "Not built yet" placeholder (Managing Director's decisions, 26 November 2026).
+**Scope:** The noticing question with its own opener; Feeling unsafe to the Safety route or crisis question; housing to the housing route; otherwise the first pressure ticked that has a topic, with the awareness line where several were ticked; family or relationships alone, in person or not sure to the in-person route.
+**Built (30 November 2026, VA #102):** the assistant reads places to start (work item 20). The in-person route asks age first, then offers youth provision for 16 and 17 year olds or places to start within 5 km; where none is near, the honest line and the first question again.
+**Update, 1 December 2026:** #102's who-it's-for labels now match the website after James's review of the place to start pages (fork `b95481c`): every family hub network "For parents and families", Aspiring Futures "For women and young people", "designed for" without "only". `ee4e580`, carried into #114. Still a label only: it filters nothing.
+
+### 96. The noticing question: Feeling unsafe first, and choosing more than one
+**Status:** Built on VA #73 (`53b8e64`, `e537928`), carried up to #95, #93 and #57, for James. Wording: Managing Director, 26 November 2026 (design paper A.4, item 8).
+**Open:** the tick buttons have not been tried in a browser; James asked to click through on the preview (#73).
+
+### 97. Crisis question: strict reading and general exits, with the children restoration
+**Status:** VA #93 built, for James; on 26 November moved onto #95 (`f2c7b72`), the build line merged in and its clashes resolved, so it merges cleanly after #95. The children restoration (D.1, D.6) is on its own branch, `feat/children-restore-2026-11-26` (`332aa57`), with #93's new head merged in and no pull request. It asks everyone on the domestic abuse route about children, so #93's shortcut for women is not taken there.
+**Open:** James's review. **Update, 30 November 2026:** the restoration now has its pull request, #105 (into #104, which sits on #93), with #93's latest work and #104 merged in. It asks everyone on the domestic abuse route about children. Decided, 30 November 2026 (Managing Director): everyone is asked, because a Yes now adds Children's Services, so the reason for #93's skip for women and "Prefer not to say" (their exits were the same with or without children) no longer holds. #93's skip is superseded; #105 carries the change, so #93 and #105 merge together.
+**Update, 30 November 2026 (evening):** one order on every domestic abuse screen (Managing Director, 30 November 2026): 999 first on every one; local domestic abuse services, each with who it is for and when it is open; the national lines; on the Safety route, the forced marriage or FGM line; Housing Options; Children's Services where there are children; Shelter; the route's local section; how to leave quickly; and the gendered exits' closing 999 line last. "Show me help now" gains Housing Options. In #105 (`064e0e5`), with Safeguarding Contract 3.4 (#97, `5168d37`) and the design paper (#103, `0396d3e`) aligned. Widget display fixes in #105 (`214dd7f`): closing lines below the cards, and web addresses without https:// as the card's link.
+**Update, 1 December 2026:** James's review of #93 (changes requested): on the sexual violence screens, SurvivorsUK's webchat line started a new card holding Galop's details. A line with a link or a phone number now stays on the card above (`8700ad0`), with a test that runs the national lines through the card parsing. Carried up into #104, #105 and #106. Replied; re-review requested.
+
+### 98. Confirming what AI reads
+**Status:** Built, 4 December 2026, for review (Managing Director, 27 November 2026; design paper A.4, item 9).
+**Scope:** Wherever AI reads typed text, the assistant reflects its reading back for the person to confirm, and acts only on the confirmation: reading a typed answer as an option (`interpretWithClaude`), the housing or support check (`checkScope`) and the advice topic (`detectAdviceQuestion`). If the person says no, the question comes back with its buttons. The "Did you mean..." wording is drafted from both phrasebanks.
+**Open:** James to confirm there is nowhere else AI reads typed text.
+**Update, 29 November 2026:** the gender questions no longer use the AI reading at all; an unclear answer there is asked again (Managing Director, on James's review of VA #81). This item does not apply to them.
+**Update, 4 December 2026: built** on `feat/ai-reading-confirm-98-2026-12-04`, on top of #114. Every AI reading of a typed answer is confirmed, at every question where AI reads one, including the age questions, so age is never guessed (principle 7). The housing-or-support check is confirmed before the out-of-scope reply (`AI_SCOPE_CONFIRM`). The advice-question check was already confirmed in #114. Search of the code: AI reads typed text only in `lib/claudeClassifiers.ts` (`checkScope`, `detectAdviceQuestion`, `interpretWithClaude`), all three covered; the preferred name is never sent. Decided alongside option (a): at the opening question and the advice topic screens, typed text goes to AI before the plain matching, because reading a whole sentence places people more accurately; the documents now say so (Managing Director, 4 December 2026).
+
+### 99. Ethnicity: switch back on
+**Status:** Built on VA #81 (`d8c1564`), switched off (Managing Director, 29 November 2026, on James's review of VA #81). `VA_ETHNICITY=on` switches it on. While it is off, the ethnicity question (`C3Q6_ETHNICITY`) is not asked and nothing is lifted by ethnicity, so a sensitive question is not asked when nothing uses the answer.
+**To switch on:** once the Data Minimisation Note (v2.0) covers ethnicity, with its Article 9 basis for both uses (lifting services, and counting reach), and at the same time as the analytics starts counting it.
+**Related:** items 86 and 90; session analytics.
+
+### 100. Safety exits and the matcher: contract before the route goes on
+**Status:** Decided, 30 November 2026 (Managing Director): Option A, the contract describes what the exits now do. Safeguarding Contract 3.4 in #97 (into #61); code comments in #98 (into staging). Both independently reviewed against the code on staging. The Safety route is to be switched on and tested on staging before 7 December. Was: open. Raised in James's review of VA #82 (29 November 2026). Not blocking while the Safety route is off for the trial.
+**Issue:** The Safety exits now include matched local listings and wait for the database read. The Safeguarding Contract says these exits bypass the matcher, and the comment at `stateMachine.ts` (around line 1957) says the same. The national lines still come first.
+**Required before `VA_SAFETY_ROUTE` is switched on:** update the Safeguarding Contract and that comment to describe what the exits now do, or change the exits to match the contract. A governance change: the Managing Director decides which.
+
+### 101. Housing Pathway Endpoints Contract: the single 18 to 24 care leaver route
+**Status:** Done, 30 November 2026: version 1.5 aligned to staging, with C1b and C1c, in #99 (into #76). Independently reviewed against `careLeavers.ts`. Was: open. Raised in James's review of VA #82 (29 November 2026). Needed before release.
+**Required:** update the Housing Pathway Endpoints Contract for the single 18 to 24 care leaver route built on VA #82, which replaced the separate 18 to 20 and 21 to 24 layouts.
+
+### 102. Advice: checking back on typed advice questions later in a conversation
+**Status:** Decided, later phase (Managing Director, 1 December 2026; VA and website advice design note, decision 5). Not for the first release of the website advice.
+**Scope:** Today a typed question is matched to advice only on the early screens (`GATE1_INTENT`, `B4_ADVICE_TOPIC_SELECTION`, `ADVICE_BRIDGE`; `detectAdviceQuestion`). Later in a conversation, a typed question that looks like advice gets a check-back first: "Are you looking for information about [question title]?" The assistant acts only on a yes (item 98). Never at the crisis question, the name question or the noticing step, and never on the Safety route.
+**When:** once the early advice path reads the website's advice and is working.
+**Related:** item 98; the website advice integration (design note decisions 1 to 4).
+
+### 103. Quick exit: no referrer, and Shift counted as GOV.UK's
+**Status:** Built, 1 December 2026, on VA #119 (into staging), for James. From James's review of website #445, so the VA and the website stay identical.
+**Scope:** `exitNow`'s cover step adds `<meta name="referrer" content="no-referrer">` before anything navigates. Shift counted on release; Shift held with another key, or with a click, doesn't count; each counted press announced in a live region. `lib/quickExit.ts` identical below its header to the website's. The VA keeps its reload on pageshow (it has a conversation to keep off screen).
+**Open:** the open and close signal (#101) waits on how the VA sits on the website: James's call (he offered to put the VA on the site, 24 November 2026). The website side is on fork branch `feat/quick-exit-va-signal-2026-12-01`, not opened as a PR.
+
+### 104. Website advice: other areas' old FAQs, and their local items
+**Status:** Parked (Managing Director, 2 December 2026). After the switch.
+**Scope:** The new website advice section replaces each area's old CMS FAQs (674 entries in the copy; the editor is removed from admin at the switch). For the more engaged areas outside the West Midlands, starting with Nottingham, read the old FAQs alongside the national questions and see whether city admins added anything specific that should be kept, as the West Midlands local items were. Talk it through with each area's admin personally; there are few now.
+**Related:** website PR #447; the admin branch feat/remove-faq-editor-2026-12-02.
+
+### 105. Website advice: council numbers outside the West Midlands
+**Status:** To do, 2 December 2026.
+**Scope:** Check each council route number in areaRoutes.json outside the West Midlands (24 areas) against the council's own current page. Correct only where the page clearly shows something different; flag anything that cannot be confirmed rather than filling it. Luton's listing (01582 510370) needs correcting to the council's own 01582 510371.
+**Widened (Managing Director, 2 December 2026).** The rest of the country is the main review, not the West Midlands. Outside the seven West Midlands councils the assistant holds no council contacts: every council route falls back to GOV.UK's find your local council. Three sources to bring into line, checked at source: the website's areaRoutes.json; the council Housing Options listings in the national handover (pipeline #264), which are not for use until re-verified; then national council endpoints for the assistant, built from the checked list, where needed.
+**The assistant's council endpoints** for each area outside the West Midlands are built and checked as item 36 step 6, before the assistant goes live in that area. Not part of this item.
+
+### 106. West Midlands council and partner contacts checked at source
+**Status:** Done, 2 December 2026. VA #120 and #121, into staging, for James.
+**What:** Every council and partner contact in `housing-pathway-endpoints.json` and `safeguarding-endpoints.json` checked against the organisation's own page, with a source and date on each entry (#120): Dudley and Walsall out-of-hours housing numbers corrected (Dudley's held number was the repairs line); Refugee and Migrant Centre numbers and website corrected; Glebe Centre removed as Walsall's navigator (closed, no replacement, supersedes item 44b); P3 Wolverhampton leads with the council's Navigator number; CYPSAS 0808 196 2340 (Managing Director); Sandwell's out-of-hours number 01323 690856 confirmed by the Managing Director. The results now show each council's out-of-hours number beside its Housing Options line (#121). Blue Sky unchanged until confirmed from a primary source. Sandwell's daytime Housing Options number set to 0121 569 7474 from the council's own website (technical lead's suggestion, Managing Director, 2 December 2026); the West Midlands Coordinator is to confirm it with the council, then the platform listing (still 0121 368 1166) is updated in the CMS.
+**Checks:** 1,378 tests passing across the two, lint and type check clean.
+
+### 107. Analytics and reporting from the assistant (WMCA schedule review)
+**Status:** To do, 2 December 2026. Decisions of the Managing Director, 2 December 2026, made in reviewing the WMCA grant schedule.
+**Build, before the switch (already planned):** the store for totals. The session record is kept in the hosting logs for one day (Data Minimisation Note v2.2, section 9), so counts are drawn off daily. Sensitive answers are kept out of the logs and held only as counts.
+**What is reported:** totals by local authority area each quarter from launch: conversations, who was using it (person, supporter alongside, professional), age band, need, housing situation, routes and pathway position (by fixed rules, not AI), services opened and contacted, where no suitable local option was found, safety exits, and the optional used-before, helpful and returning-user contact answers. Raw numbers are meaningful because questions follow relevance; percentages carry a note. No usage volumes are promised; reviewed with WMCA after two quarters.
+**Small numbers:** no blanket threshold. The separation of knowledge (Street Support staff hold counts and know no individuals in the boroughs; local workers know who used it but never see records; WMCA sees totals) makes linking impractical. Two sensitive answers are never combined within one area. To be written up in the Data Minimisation Note.
+**For the trustee papers, 8 December (principles 23 and 29):**
+- Add counts of immigration status, recourse to public funds and gender to the Note's section 9.
+- Change the opening sentence ("Anything you tell me is used only to find help for you…") to tell people answers are counted anonymously to help improve local services. Counting starts only once the wording is live, never for earlier answers.
+**Align staging with the design (James signs off, principle 30):** remove the old extra-questions consent screen (C2_CONSENT_GATE, "Your answers are only used to match you…"), which the Note says was removed; the ethnicity question states both purposes, as the Note's appendix does.
+**Not reported:** LGBTQ+ is asked as whether specialist services are relevant, not identity, and its question says the answer is used only to find services.
+**Related:** the WMCA progress report of 2 December 2026 (Connecting Local Support: West Midlands project); WMCA Reporting and Review Workflow, items 23, 28 and 40.
 
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
@@ -656,6 +793,11 @@ Endpoint surfacing: cards alongside the conversation (not a terminal page), coll
 
 ### 45. Solihull cross-boundary coverage: proof of concept scrape
 **Status:** Complete — 28 Mar 2026. 201 candidates checked, 23 findings, 10 HIGH confidence. Approach validated. Full WMCA run completed same day. See item 49.
+
+### 85. Housing results on the live read
+**Status:** Built on VA #81 (`cb6677b`), open, for James. Safeguarding-adjacent.
+**Scope:** Housing results read the platform's service data live, on turns that show housing results only. One 3s cap covers connecting and both queries. On a timeout, error or empty result, housing uses the fixed file, and later turns skip the read for 60s. No safeguarding, crisis or under-16 turn starts the read. Crisis contacts stay hardcoded. The fallback was decided by the Managing Director on 20 November 2026.
+**Source:** VA #81 description.
 
 ### Coverage review: pre-launch actions outstanding
 **Source:** WMCA Service Coverage Review, 27 March 2026.
@@ -941,7 +1083,7 @@ Endpoint surfacing: cards alongside the conversation (not a terminal page), coll
 
 ### 62. GATE2_ROUTE_SELECTION phrasebank: incomplete assumptions list
 **Priority:** Medium
-**Status:** Not started. Identified during WatsonX audit 15 Apr 2026 — confirmed via Claude Code phrasebank check.
+**Status:** Covered by VA #47 (`e3c199a`), open, for James. The route choice screen names the six circumstances the full route asks about and says the quicker route assumes none of them apply. Identified during WatsonX audit 15 Apr 2026 — confirmed via Claude Code phrasebank check.
 **Issue:** The quick route assumes a set of factors do not apply to the user. The current phrasebank entry lists: health conditions, immigration status, criminal convictions, and "other circumstances." Three factors present in the WatsonX assumption list are absent: pregnant or has children/dependents, LGBTQ+ identity, care leaver (young person previously looked after). A user choosing the quick route would not know they are opting out of LGBTQ+ specialist services, priority need framing for pregnancy and children, or care leaver pathways. The "things like" softening does not cover this — these are material omissions.
 **Required:** Add the three missing items to the phrasebank text so the assumptions list is complete. User must have informed consent before choosing the quick route.
 **Files:** lib/phrasebank.ts (GATE2_ROUTE_SELECTION entry)
@@ -968,8 +1110,10 @@ Endpoint surfacing: cards alongside the conversation (not a terminal page), coll
 
 ### 65. Hospital/Prison/Rehab: sleeping situation pathway
 **Priority:** Medium (pre-launch)
-**Status:** Not started. Identified during WatsonX audit 15 Apr 2026.
+**Status:** Hospital and prison built on VA #80 (`cb91593`), open, for James. Rehab stays open. Identified during WatsonX audit 15 Apr 2026.
+**Update:** Hospital and prison designed 20 November 2026 (Endpoints Contract): two answers, each its own pathway. Rehab is not part of this decision and stays open.
 **Issue:** WatsonX had "Hospital/Prison/Rehab" as a named sleeping situation option. The new system has no equivalent — these users would currently select "Other temp" and receive generic output. Each sub-population has specific needs and specific provision: prison leavers have through-the-gate services and a housing duty under the Homelessness Reduction Act 2017; hospital discharge has specific local provision (P3 hospital discharge service); rehab has specific recovery housing needs. These warrant dedicated routing and terminal content.
+**Update, 20 November 2026:** the housing duty is background, not VA wording (MD, 2 November 2026).
 **Required:** Design decision needed on whether this is one option or three. Add as named sleeping situation option(s). Design routing and terminal content for each pathway. P3 is a confirmed local provider for hospital discharge — verify current referral details before adding to endpoints file. Prison leavers and rehab need equivalent endpoint research.
 **Files:** stateMachine.ts, lib/phrasebank.ts, housing-pathway-endpoints.json
 **Source:** WatsonX audit 15 Apr 2026 — restoration and extension of WatsonX option.
@@ -984,6 +1128,13 @@ Endpoint surfacing: cards alongside the conversation (not a terminal page), coll
 **Files:** lib/phrasebank.ts
 **Source:** WatsonX audit 15 Apr 2026.
 **Tests needed:** No routing change — phrasebank edit only.
+
+### 89. Dogs question and the Dogs Trust card
+**Status:** Decided 9 November 2026, not built.
+**Scope:** "Do you have a dog with you?", with Yes, No and Prefer not to say, asked where the result is accommodation. It lifts services that take dogs and hides nothing. On a yes, the assistant shows Dogs Trust's Together Through Homelessness scheme. The wording, contact details and placement are in the Service Matching and Questions Design Note, section 3.3.
+**Open:** which West Midlands towns the vet scheme covers (design note, section 12, work item 11).
+**Update, 23 November 2026:** the Managing Director confirmed the question is asked on the housing route. The record of restrictions is already wired to it (`hasDog`, VA #92), so "People with dogs" services surface once the question is built.
+**Source:** Service Matching and Questions Design Note, sections 3.3 and 12.
 
 ---
 
@@ -1046,8 +1197,9 @@ When the service matcher returns results from enriched data, terminal outputs sh
 **Depends on:** Pipeline integration, service matcher wiring.
 
 ### Veterans / ex-forces housing pathway
-**Priority:** Medium (blocked on platform listings)
-**Status:** Org research complete 25 Mar 2026. Platform listings review sent to Eliz. Blocked on her response before VA pathway can be built.
+**Priority:** Medium
+**Status:** Built on VA #80 (`cb91593`), open, for James: the armed forces question on the full route, Op FORTITUDE always shown and local services for veterans where there are any. Local services are found only with VA #81 (item 85). Org research complete 25 Mar 2026. Platform listings review sent to Eliz.
+**Update, 20 November 2026:** Question decided 2 November 2026: "Have you ever served in the armed forces?" (the March wording, which included family, is superseded). Op FORTITUDE is the national route, always shown (MD, 20 November 2026; Endpoints Contract). No longer blocked on platform listings.
 **Profiling question:** "Have you, or a close family member, served in the UK Armed Forces?" Family included because Armed Forces Covenant covers families and services (SSAFA, Haig Housing) accept family referrals. Asked only on housing pathway where the answer changes services shown.
 
 **Platform audit (25 Mar 2026):** Searched all 936 enriched services. Only one dedicated veteran org on SSN: Royal British Legion covering Solihull and Wolverhampton. No SSAFA, no Op FORTITUDE, no Stoll, no Haig Housing.
@@ -1061,14 +1213,16 @@ When the service matcher returns results from enriched data, terminal outputs sh
 **Orgs for platform listing (pending Eliz review):** Op FORTITUDE, SSAFA (0800 260 6767), Stoll (supported housing + Veterans' Nomination Scheme), Haig Housing (1,500+ properties). RBL to expand from 2 LAs to all 7.
 
 **VA pathway routing (when listings confirmed):** Op FORTITUDE as primary referral, SSAFA, council Housing Options with veteran-specific framing (local connection exemption, priority need factors), local veteran orgs from service matcher, Shelter as floor.
+**Update, 20 November 2026:** the veteran-specific framing (local connection exemption, priority need factors) is superseded for the VA by the no duty, must or entitlement rule (MD, 2 November 2026). The advice content below is kept as possible website advice page content, not VA wording (MD, 20 November 2026).
 
 **Advice content:** One advice listing covering veteran housing rights — Armed Forces Covenant, priority need, local connection exemption, Defence Transition Service, Veterans' Nomination Scheme. Enough for someone in crisis to know their rights and reach the right channels.
 
 **Research foundation (1 Mar 2026):** WMCA "Designing Out Veterans' Homelessness" report (2020). 21,661 working age veterans across seven WMCA LAs. North Warwickshire case study: 3 to 36 veteran housing cases in 4 months when dedicated worker introduced (suppressed demand).
 
 ### Prison / custody release housing pathway
-**Priority:** Medium (blocked on platform listings)
-**Status:** Org research complete 25 Mar 2026. Platform listings review sent to Eliz. Blocked on her response before VA pathway can be built. Some orgs may be affected by exempt accommodation regulatory concerns.
+**Priority:** Medium
+**Status:** Built on VA #80 (`cb91593`) as the leaving prison answer at the housing question (item 65), open, for James. Local services are found only with VA #81 (item 85). Org research complete 25 Mar 2026. Platform listings review sent to Eliz. Some orgs may be affected by exempt accommodation regulatory concerns.
+**Update:** Designed 20 November 2026 (Endpoints Contract). The March profiling question is superseded by the housing situation trigger (MD, 3 November 2026; Endpoints Contract 1.2) and the question order in Design Note 3.3, which has no probation question. No longer blocked on platform listings.
 **Profiling question:** "Are you currently on probation, or have you recently been released from prison or custody?" Asked only on housing pathway where the answer changes services shown.
 
 **Platform audit (25 Mar 2026):** Searched all 936 enriched services. Found 7 dedicated ex-offender services: Anawim (Birmingham, women), Birmingham Mind (Birmingham, all), WAITS (Birmingham, women), St Giles Trust Reflections (Coventry, women), Black Country Women's Aid New Chance (Dudley/Sandwell, women), Dudley Youth Justice (Dudley, young people), Coventry City Council (Coventry, all). Coverage gaps: 5 of 7 services are women-only; no dedicated provision for men in Walsall, Wolverhampton or Solihull.
@@ -1078,8 +1232,10 @@ When the service matcher returns results from enriched data, terminal outputs sh
 **VA pathway routing (when listings confirmed):** Dedicated ex-offender services from service matcher (category support > ex-offender), council Housing Options, Shelter as floor. Key complicating factor to surface (not assess): licence conditions may restrict where someone can live.
 
 **Advice content:** One advice listing covering prison release housing rights — duty to refer, council obligations, maintaining tenancy during sentence, CAS-3 temporary accommodation. Enough for someone to know what to do and who to contact.
+**Update, 20 November 2026:** kept as possible website advice page content, not VA wording; the VA does not use duty, must or entitlement language (MD, 2 and 20 November 2026).
 
 ### Care leavers: extend pathway from 20 to 24
+**Status:** Folded into C1, 20 November 2026 (Pathway Review 5.2: C1 and the 21 to 24 item become one).
 **Background:** Legal check (Feb 2026) confirmed care leaver housing entitlements continue beyond 20 but weaken:
 - 18–20: Automatic priority need. Children's Services duty to accommodate (s.23C Children Act 1989). Current routing correct.
 - 21–24: Right to advice, support, and a Personal Adviser on request (s.23CZB Children and Social Work Act 2017). Duty to accommodate only if in full-time education/training (s.23CA) or assessed as vulnerable. No automatic accommodation right.
@@ -1213,6 +1369,41 @@ When enriched eligibility data is in use, confidence levels must influence langu
 
 ---
 
+## Session 1 December 2026 (late)
+
+**What changed.** James's reviews worked through: VA #93 card parsing fixed (item 97); #102 labels aligned with the website (item 95); the assistant's copy of the restriction record refreshed (#118, item 91); quick exit matched to website #445 (#119, item 103). The staging lint error (`careLeavers.test.ts`, no-shadow, on staging since #82) fixed on every open PR into staging: #102, #113, #101, #98, #119 and #114 (#95 already had it).
+
+**Committed and where.** VA: #93 `8700ad0`; #104 `3451360`; #105 `75d7013`; #106 `58d9561`; #118 `d484095`; #102 `227be1a`; #114; #113 `adda727`; #101 `7900b29`; #98 `3ded0a8`; #119; this backlog. Nothing uncommitted. None of it is on staging.
+
+**Next session picks up first**
+1. James's re-review of #93 and #95, then the merge order: #57 and #93 into #95's branch, then #95 into staging.
+2. Reviews of #102, #114, #118, #119, #113, #101 and #98.
+
+## Session 2 December 2026
+
+**What changed.** West Midlands council and partner contacts checked at source and corrected (item 106, #120). Council out-of-hours number shown on the results (#121). #98 and #113 merged to staging. Item 105 widened to the rest of the country.
+
+**Committed and where.** VA: #120 `ea85115`; #121 `7018582`; this backlog. Both into staging, awaiting James.
+
+**Next session picks up first**
+1. Item 105: the national council check, starting with areaRoutes.json, then the handover listings.
+2. The Managing Director's answer on when the assistant goes live outside the West Midlands.
+
+## Session 2 December 2026 (evening)
+
+**What changed.** Sandwell's daytime Housing Options number set to 0121 569 7474 from the council's website, as the technical lead suggested; the West Midlands Coordinator is to confirm it with the council, and the platform listing (0121 368 1166) is updated once she has (#120). Domestic abuse exits: contacts first, then the offer of Children's Services; no-area council cards name the council (#104). Crisis and Safety lines for both nations, each labelled, until a postcode or council says which; sexual assault referral centres by area; StreetLink not shown in Scotland and the app line removed; Shelter's and Shelter Scotland's own hours (#106, from the technical lead's review). #119 (quick exit) approved and merged into staging.
+
+**Committed and where.** VA: #120 `1969e81`; #104 `3d3955b`; #106 `9e4ed41`; #119 merged as `5a8c1c2`. Website (fork): advice section and quick exit rebased onto v4-copy after #444 and #438 (`fc4bc3b`, `1714826`); W5 landed as #438. Pipeline: principles paper on #263 `e328de49`; timetable to the switch in the delivery plan progress `34a99cb2`.
+
+**Left uncommitted, and why.** The accommodation handover rehearsal (`scratchpad/acc_rehearsal/handover_new.py`): direction changed to per-record placements, parked as task 87.
+
+**On a branch, not on main.** All of the above except #119.
+
+**Next session picks up first**
+1. #104: the rest of the technical lead's review (Safety route intro line, SARC links to NHS pages, Coventry to Blue Sky in #120, age lines to the phrasebank, duplicate parser checks, the childrensServices16To17 name).
+2. The dry-run holds, by Wednesday 9 December (items 2 to 7).
+3. Item 105: the national council check.
+
 ## Document History
 
 | Date | Change |
@@ -1258,3 +1449,140 @@ When enriched eligibility data is in use, confidence levels must influence langu
 | 2026-07-02 | PR #21 merged to main (items 75, 74, 77 confirmed landed, 110 tests). Backlog reconciled to GitHub. Next: Item C1 care leavers. |
 | 2026-11-12 | Item 81 added: Claude use and VA issue reporting. Claude Use and Issue Reporting Note v1.0 drafted and `CLAUDE.md` added, for James review. |
 | 2026-11-12 | AI Policy v3.0 added to governance as source (replaces v2.1a, draft for trustee approval). Governance Overview updated with document index entries and a note for the 17 November trustee meeting. |
+| 2026-11-20 | Status lines corrected: 62, 65, C1, veterans and prison. C1a to C1c and items 85 to 90 added. Session 20 November 2026 entry added. |
+| 2026-11-26 | C1b closed; C1c done. Items 93 to 97 added. Session 26 November 2026 entry added. |
+| 2026-11-26 (evening) | #85 merged to staging. James's reviews of #69 and #73 dealt with; #73 carried up the build line. Session 26 November 2026 (evening) entry added. |
+| 2026-12-02 | Item 105 widened to the rest of the country. Item 106 added: West Midlands contacts checked at source (#120, #121). Session 2 December 2026 entry added. |
+| 2026-12-02 | Evening session: #104 and #106 review fixes, #119 merged, Sandwell's daytime number in item 106. |
+
+---
+
+## Session 20 November 2026
+
+**What changed**
+- Built: 65 and the veterans and prison items (VA #80); 85, 86 and 87 (VA #81); 62 (VA #47).
+- Designed: Endpoints Contract 1.4 (VA #76); design note (VA #77); this backlog's first 20 November lines (VA #78).
+- Also today: VA #69, #73, #74, #75 and #79.
+- Built on the care leaver branch, in #82: C1 and 88. C1a done; C1b open, for the Managing Director; C1c a gap.
+- Decided, not built: 89 and 90.
+- The paper "Care leavers living in a different area" (https://claude.ai/artifact/2TEeYnWDCYHF8HQTsf56B2) is the record of the reasoning for the out-of-area decision and C1b.
+
+**Decided (Managing Director, 20 November 2026)**
+- Decisions that live in the build (code, tests, PR bodies) need no separate governance write-up. A governance document is aligned only where its existing text now contradicts the build.
+- The backlogs are updated as part of close-out.
+- The "Back on track" Doc is retired. Progress goes into the backlogs and the national plan only.
+- Ethnicity (86, 90): the lawful basis is recorded in the Data Minimisation and Lawful Basis Note, and the design note is aligned to the 9 November rule.
+
+**Committed and where.** All pushed, nothing on main. The PRs stack: #82 on #81 on #80 on #79 on #73 on #69, against staging. This backlog's newest copy is on #78's branch.
+
+**Uncommitted, and why.** Nothing in the VA: C1 and 88 are pushed on `feat/care-leavers-safety-local-2026-11-20` (head `f5e2647`), in #82. Mara's comments on the website pages draft are in the scratchpad (`mara/`), in no repository.
+
+**Next session picks up first**
+1. C1 and 88: #82, for James. Close VA #46 as carried. The 16 and 17 routing is for James's safeguarding review on #82. C1b is open, for the Managing Director; C1c is a gap.
+2. Governance alignment where the text contradicts the build: the design note's ethnicity row (86); the Endpoints Contract's care leaver sections (C1).
+3. James's Sunday review: VA #47 and #79 to #82, with the pipeline PRs in `PIPELINE_BACKLOG.md`.
+
+## Session 22 November 2026
+
+**What changed**
+- James's review of the design note on VA #50 answered: a reply, and an inline reply on each of its five threads. VA #83 carries it into the note, on #77: council housing team as a fixed contact (88); both age routes where age is not known (88); the #63 ethnicity wording (86); trans and non-binary answers exclude nothing; declined answers and where restrictions come from follow the contract. Section 16 records the review.
+- VA #84: Service Matching Contract 3.2, on #61. Questions by parent nationally, ordering by fit, and the organisation already supporting left out silently, as in the note (8 November). For trustees with the ratification.
+- VA #81: commented that the declined-answer rule waits for the WMCA record of restrictions (86).
+
+**Decided (Managing Director, 22 November 2026)**
+- For the note against the contract, the dated sources decide: the note stands on ordering, when a question is asked and the organisation already supporting; the contract on declined answers and where restrictions come from.
+- The WMCA record of restrictions is written properly, not worked around, with the Managing Director as the named person (pipeline backlog item 23).
+- The named-community ethnicity rule was dropped (9 November) because recording each community was too much work; the lift itself is to be explored with James.
+- James puts the new VA on the site at the switch.
+
+**Committed and where.** All pushed, nothing on main: VA #83 (`50ef7d3`), VA #84 (`961b1b9`). This entry is on #78's branch.
+
+**Uncommitted, and why.** Nothing in the VA.
+
+**Next session picks up first**
+1. The record of restrictions (pipeline item 23), then #81's declined-answer rule from it.
+2. Build 88's two 22 November additions with James's safeguarding review.
+3. James's reviews: VA #83 and #84.
+
+## Session 23 November 2026
+
+**What changed**
+- VA #89, on #84's branch: Service Matching Contract gates A and B. "Adults" means 18 and over; a women's or men's service is for that gender only, whether or not it says "only". For trustees with the contract amendments.
+- VA #90, on #83's branch: the design note names "adults" (18 and over) among restrictions stated in terms.
+- VA #91, on #82's branch: the Glebe Centre removed as Walsall's housing navigator (it closes at the end of November); 783/783 tests.
+- VA #92, on #82's branch: the record of restrictions in the matcher (91), switched off. Item 92 added; items 86 and 89 updated.
+
+**Decided (Managing Director, 23 November 2026).** In the pipeline decisions log on #255 (60 to 73), each in his words: adults are 18 and over; a women's group is women only; the Glebe Centre out of the endpoints; the group mappings in item 91; ages held as branches; the listing link left to James with no recommendation.
+
+**Committed and where.** All pushed, nothing on main: VA #89 (`bb7ca16`), VA #90 (`cd0dae3`), VA #91 (`158e44a`), VA #92 (`387600f`). This entry is on #78's branch.
+
+**Uncommitted, and why.** Nothing in the VA.
+
+**Not yet done.** The governance decisions log does not yet record VA #89 (a Tier 3 contract change).
+
+**Next session picks up first**
+1. James's reviews of VA #89 to #92, and the listing link on VA #92.
+2. The dogs question (89).
+3. Sex work listings on the sexual violence route (92).
+
+---
+
+## Session 26 November 2026
+
+**What changed**
+- Design paper v2.0 (VA #94): consolidated design record, with A.4 (the decisions of 26 November), D.2 and H13. A review guide for James posted on #94.
+- Safety disclosure check built (item 93), VA #95; its design note on #72 records the 26 November decisions.
+- The noticing question: Feeling unsafe first and multi-select (item 96); "I'm not sure where to start" built (item 95). All on #73, carried up the build line.
+- C1c built on #82; C1b closed.
+- #93 and #57 moved onto #95, their clashes with the build line resolved; #69 and #73 marked ready; `blocks-30-nov` and `safeguarding` labels on everything Monday needs.
+
+**Decided (Managing Director, 26 November 2026).** Recorded in the design paper (A.4, D.2, D.6, D.7, H1 to H13), the safety disclosure check note on #72, and the commit messages. Design decisions, so not added to the pipeline decisions log on #255, which records the WMCA rebuild's data decisions.
+
+**Committed and where.** All pushed, nothing on main or staging. Heads: #73 `a2b2a64`, #79 `5a91e46`, #80 `3848981`, #81 `ecf5945`, #82 `da0d73d`, #95 `f3e0365`, #93 `f2c7b72`, #57 `702500e`, #94 `9f7e19c`, #72 `d4f3ba3`. This entry is on #78's branch.
+
+**Uncommitted, and why.** Nothing. The children restoration (item 97) is pushed for safekeeping to `feat/children-restore-2026-11-26` (`332aa57`), with #93's new head merged in and no pull request; it goes to James with #93.
+
+**Not yet done.** #91 and #92 do not carry today's changes (they pick them up when rebased after #82 merges).
+
+**Next session picks up first**
+1. James's answer to the review guide on #94: which deployment the trial uses, and the live service data setting.
+2. Leave the build branches alone until James replies, unless he asks for a change or something is unsafe.
+3. The H13 decisions (item 94), and H10, the local contact line, in the week of 30 November.
+
+## Session 26 November 2026 (evening)
+
+**What changed**
+- #85 (Claude model configuration) merged to staging, `c5b8661`.
+- #69: James's two amends. The BBC Weather prefetch sends no referrer; SurvivorsUK is "for men, boys, trans and non-binary people", with no age, and its text and WhatsApp line, 0786 003 1252, every day 12pm to 8pm. Both threads answered. The push cleared his approval, so #69 waits for him to approve again.
+- #73: James's review. "Feeling unsafe" answers on its own at the noticing question and at "not sure where to start". The in-person line is James's wording: "I can't show you drop-ins yet. Choosing what's closest from these will help me find the right support." After the in-person route the first question leaves out "not sure where to start", so no one goes round in a circle. Both threads answered.
+
+**Decided (Managing Director, 26 November 2026).** The three #73 changes above; of James's two ways out of the loop, leaving the option off the second time, for now. Ending the route on the council's housing team or the national lines is for after the trial.
+
+**Committed and where.** #69 `1286491`. #73 `b04e557`, carried up: #79 `fc1eb7b`, #80 `63f1a4b`, #81 `536a134`, #82 `f90cc3a`, #95 `f0f9232` (with #95's count test updated to four answers on their own), #93 `8ebcbbb`, #57 `6c7a2d9`. Every branch type-checks and its tests pass.
+
+**Not yet done.** #91 and #92 as before. The children restoration branch (`feat/children-restore-2026-11-26`) now has #93's head `8ebcbbb` merged in, at `fdcc3a2`, all tests passing.
+
+**Next session picks up first**
+1. James's approval of #69, then its merge; #73 then points at staging.
+2. James's approval of #73.
+3. Ending the in-person route on something concrete, after the trial.
+
+## Session 30 November 2026
+
+**What changed**
+- Safety route, worked as a to-do list. H13 "Help with staying safe" link built (#100, into #95). Disclosure check stack retargeted to staging. Quick exits aligned between the VA and the website, with the VA's open and close signal (#101; website fork #1). National lines shared between the Safety route and the crisis question's general exits, under the helpline's own name (#93). Items 88 and 92 built (#104). Children restoration given its pull request (#105).
+- Safeguarding Contract 3.4 (#97), Housing Pathway Endpoints 1.5 (#99) and the code comments (#98) aligned and independently reviewed. Register rows on pipeline #263 updated.
+- One order on every domestic abuse screen, and two widget display fixes, on #105 (item 97).
+
+**Decided (Managing Director, 30 November 2026).** Option A for item 100 (the contract describes what the exits do). Everyone on the domestic abuse route is asked about children; #93's skip is superseded. One order on every domestic abuse screen, 999 first on every one, with the gendered exits' closing 999 line kept last. Housing Options on "show me help now".
+
+**Committed and where.** VA: #105 `214dd7f`; #97 `5168d37`; #103 `0396d3e` (another session's alignment PR, design paper); #104 `aa89b64`; #100 `40264a7`; #101 `55c2d5a`; #98 `951286f`; #99 `7129e48`; #93 `ea1c9f4`; this backlog `fd1e0fc` and this entry. Website fork #1 `6548f49`. Pipeline: progress record #192 `3576d9e`; register #263 `00cdafe`. Nothing uncommitted. None of it is on staging or main.
+
+**Not yet done.**
+- The sexual violence exits have not had the order work the domestic abuse exits had.
+- #57's VoiceOver check on a device, as answered on James's thread.
+
+**Next session picks up first**
+1. James's review and merge of the Safety batch: #95, #93, #100, #104, #105, #57. #57 and #105 both change `ChatWidget.tsx`; they merge without conflict.
+2. Switch the Safety route on and test it on staging before 7 December: the four domestic abuse screens in the one order, helpline cards, the cap of five shared by sex work and sexual violence results, the VA open and close signal, and the link's position on a phone.
+3. James's placement of the assistant on the website (fork #1).
