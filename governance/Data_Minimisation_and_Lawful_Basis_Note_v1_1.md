@@ -112,7 +112,7 @@ This table maps each support category to its routing purpose and the fields coll
 | Domestic abuse    | Route to specialist DV provision              | Gender, LA          | Children                                                            |
 | Sexual assault    | Route to SARC and specialist support          | Gender, LA          | LGBTQ+                                                              |
 | Health            | Route to health services                      | LA                  | LGBTQ+                                                              |
-| Advice Services   | Route to advice provision by subcategory      | LA                  | Subcategory                                                         |
+| Advice Services   | Route to advice provision                     | LA                  | None: the advice subcategory question was retired (Managing Director, 1 December 2026). Advice reads the website's answers and sends the website only the area |
 | Financial Help    | Route to financial support                    | LA                  | None                                                                |
 | Work              | Route to employment support                   | LA                  | None                                                                |
 | Training          | Route to training and careers                 | LA                  | None                                                                |
