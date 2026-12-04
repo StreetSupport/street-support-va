@@ -181,10 +181,14 @@ export function buildSARCInfo(session: SessionState, bothWhereAgeUnknown = false
   const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
   const covered = !!la && (safeguardingEndpoints.sarc.adult.covers as string[]).includes(la);
   const nation = knownNation(session);
-  if (!covered && nation === 'SCOTLAND') return `\n\nSEXUAL ASSAULT REFERRAL CENTRE\n${SARC_SCOTLAND}`;
-  if (!covered && nation === 'ENGLAND') return `\n\nSEXUAL ASSAULT REFERRAL CENTRE\n${SARC_FINDER_ENGLAND}`;
+  // Each line under its own heading, so each shows as its own card (technical
+  // lead's review of #106, 4 December 2026).
+  const england = `\n\nSEXUAL ASSAULT REFERRAL CENTRES IN ENGLAND\n${SARC_FINDER_ENGLAND}`;
+  const scotland = `\n\nSEXUAL ASSAULT SERVICES IN SCOTLAND\n${SARC_SCOTLAND}`;
+  if (!covered && nation === 'SCOTLAND') return scotland;
+  if (!covered && nation === 'ENGLAND') return england;
   const where = covered ? '' : 'In the West Midlands. ';
-  const elsewhere = covered ? '' : `\n\nSEXUAL ASSAULT REFERRAL CENTRES ELSEWHERE\n${SARC_FINDER_ENGLAND}\n\n${SARC_SCOTLAND}`;
+  const elsewhere = covered ? '' : england + scotland;
 
   if (bothWhereAgeUnknown && !age) {
     // Each centre under its own heading, so each shows as its own card with who
