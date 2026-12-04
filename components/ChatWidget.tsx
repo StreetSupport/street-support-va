@@ -186,6 +186,13 @@ const CLOSING_LINE = [
   /^if you need help with anything else/i,
 ];
 
+// A line that introduces a section rather than naming a service. Read as a
+// card's name, it took the first listing's phone number (technical lead's
+// review of #104, 2 December 2026), so the cards skip it.
+const SECTION_INTRO_LINE = [
+  /^these local services also work with people in this situation\.?$/i,
+];
+
 // A web address written without https:// (as in safeguarding-endpoints.json),
 // such as valleyhouse.org.uk: the card's link, not its description.
 const BARE_WEB_ADDRESS = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(org\.uk|co\.uk|gov\.uk|nhs\.uk|ac\.uk|uk|org|com|net)(\/\S*)?$/i;
@@ -264,6 +271,8 @@ export function parseServiceContent(text: string): ParsedContent {
       outro += line + '\n';
       continue;
     }
+
+    if (!currentService && SECTION_INTRO_LINE.some(re => re.test(trimmed))) continue;
 
     if (!closing && CLOSING_LINE.some(re => re.test(trimmed))) {
       if (currentService?.name) services.push(currentService as ServiceCard);

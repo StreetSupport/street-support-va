@@ -15,26 +15,26 @@
       "name": "Horizon SARC",
       "phone": "0330 223 0099",
       "availability": "24/7, 365 days",
-      "url": "horizonsarc.org.uk",
+      "url": "https://www.nhs.uk/services/service-directory/horizon-sarc/N10988693",
       "email": "horizon.sarc@nhs.net",
       "appointment_required": true,
       "self_referral": true,
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
       "age_range": "18+, and 16-17 if clinically appropriate",
       "referral_note": "Appointments only — call before attending. Self-referral available for 18+ without police involvement. Police and professional referrals also via same number.",
-      "verified_source": "horizonsarc.org.uk + NHS service directory (December 2025)"
+      "verified_source": "NHS service directory page, read 4 December 2026: 0330 223 0099, 24 hours. The service's own site, horizonsarc.org.uk, had an expired certificate from 1 December 2026 (technical lead's review of #104)"
     },
     "under_18": {
       "name": "West Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)",
       "phone": "0330 223 0099",
       "availability": "24/7, 365 days",
-      "url": "westmidsregionalcypsas.co.uk",
+      "url": "https://www.nhs.uk/services/service-directory/west-midlands-regional-children-and-young-people-sexual-assault-service/N11027005",
       "appointment_required": true,
       "self_referral": true,
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
       "age_range": "Birth to 17, and 18-25 with complex needs",
       "referral_note": "Under 13 must be referred by police or social care. Age 13+ can self-refer. Call before attending.",
-      "verified_source": "westmidsregionalcypsas.co.uk"
+      "verified_source": "NHS service directory page, read 4 December 2026: 0330 223 0099, 24 hours; birth to 17, and 18 to 25 with complex needs. The service's own site, westmidsregionalcypsas.co.uk, did not resolve on 2 December 2026 (technical lead's review of #104)"
     },
     "coventry_secondary": {
       "_status": "NEEDS VERIFICATION",
