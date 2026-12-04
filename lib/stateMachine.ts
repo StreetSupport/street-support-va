@@ -31,6 +31,7 @@ import {
 } from './serviceMatcher';
 import {
   handleCrisisDanger,
+  handleCrisisUnclearHelp,
   handleCrisisUnder16Location,
   handleCrisisFireFloodLocation,
   handleDVGenderAsk,
@@ -1726,6 +1727,9 @@ export function processInput(session: SessionState, input: string): RoutingResul
     case 'GATE0_CRISIS_DANGER':
       return handleCrisisDanger(session, choice);
 
+    case 'CRISIS_UNCLEAR_HELP':
+      return handleCrisisUnclearHelp(session);
+
     case 'CRISIS_UNDER16_LOCATION':
       return handleCrisisUnder16Location(session, choice);
 
@@ -1977,7 +1981,10 @@ export function processInput(session: SessionState, input: string): RoutingResul
       }
 
       if (option.id === 'safety') {
-        // Hard-coded Safety route (Safeguarding Contract 3.3): bypasses the matcher and AI.
+        // Hard-coded Safety route (Safeguarding Contract 3.4): the prescribed contacts come
+        // first and never change; the local section below them reads the matcher
+        // (safetyLocal.ts). AI does not choose the contacts, and the route's questions
+        // are read without AI (parseSafetyChoice; app/api/chat/route.ts).
         const r = startSafetyRoute(session);
         return { ...r, stateUpdates: { ...r.stateUpdates, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', needCount } };
       }

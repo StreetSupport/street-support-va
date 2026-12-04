@@ -25,7 +25,7 @@
  * Reached from the first question's Safety option (B5). The quick exit the
  * contract requires is in lib/quickExit.ts. The route stays off
  * (VA_SAFETY_ROUTE, lib/safetyRouteSwitch.ts) until its release conditions are
- * met: Safeguarding Contract 3.3 ratified by the trustees; the quick exit
+ * met: Safeguarding Contract 3.4 ratified by the trustees; the quick exit
  * verified; the strict reading at the crisis gate (Safety from harm proposal,
  * decision 6) and the general exit where gender is not given, both in #93,
  * merged; and the new helpline numbers and hours confirmed by a person.
@@ -35,7 +35,7 @@
 
 import type { SessionState, RoutingResult } from '../types';
 import { phrase } from './shared';
-import { buildLocalDVInfo, buildSARCInfo, specificHarmLine } from './crisis';
+import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK, buildLocalDVInfo, buildSARCInfo, specificHarmLine } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -154,8 +154,11 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     lead,
-    `DOMESTIC ABUSE\nNational Domestic Violence Helpline\n0808 2000 247 (24/7, free, confidential)\nhttps://nationaldahelpline.org.uk`,
-    `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)`,
+    // All three domestic abuse lines, as on the crisis question's general exit,
+    // so no one is shown only a line for someone else (Managing Director,
+    // 30 November 2026).
+    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
+    `SEXUAL VIOLENCE\n${RAPE_CRISIS}`,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
     `FORCED MARRIAGE\n${line(national.forced_marriage_unit)}`,
@@ -188,9 +191,9 @@ function domesticAbuseHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    `DOMESTIC ABUSE SUPPORT\nNational Domestic Violence Helpline\n0808 2000 247 (24/7, free, confidential)\nhttps://nationaldahelpline.org.uk`,
-    `DOMESTIC ABUSE SUPPORT\nManKind Initiative\n0808 800 1170\nhttps://mankind.org.uk\nConfidential support for men affected by domestic violence`,
-    `DOMESTIC ABUSE SUPPORT\nGalop\n0800 999 5428\nhttps://galop.org.uk\nNational helpline for LGBTQ+ people affected by abuse or violence`,
+    // The shared national lines, with who each is for and when it is open, as
+    // on the crisis question's general exit (Managing Director, 30 November 2026).
+    `NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
   ].join('\n\n') + specificHarmLine(session) + buildLocalDVInfo(session) +
     `\n\nHOUSING ADVICE\nShelter - Domestic Violence Advice\nhttps://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse` +
     safetyLocalSections(session) +
@@ -205,9 +208,7 @@ function sexualViolenceHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    `SEXUAL VIOLENCE SUPPORT\nRape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk`,
-    `SEXUAL VIOLENCE SUPPORT\nSurvivorsUK\n0808 801 0332 (Monday to Friday, 10am to 12pm)\nWebchat every day, 12pm to 8pm: https://survivorsuk.org\nText or WhatsApp every day, 12pm to 8pm: 0786 003 1252\nSpecialist, confidential support for men, boys, trans and non-binary people`,
-    `SEXUAL VIOLENCE SUPPORT\nGalop\n0800 999 5428\nhttps://galop.org.uk\nNational helpline for LGBTQ+ people affected by abuse or violence`,
+    `NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`,
   ].join('\n\n') + buildSARCInfo(session) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SEXUAL_VIOLENCE');
 }

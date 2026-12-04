@@ -150,25 +150,25 @@ This is entirely up to you - which would you prefer?
   B4_ADVICE_TOPIC_SELECTION: {
     text: `What would you like information about?
 
-1. Your rights and eligibility for housing help
+1. How councils decide what help they can offer
 2. Preventing homelessness (keeping your home)
 3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
+4. Registering for social housing
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question`,
-    options: ["Your rights and eligibility for housing help", "Preventing homelessness (keeping your home)", "How council housing processes work", "What support services are available", "Eviction, notices, and emergency situations", "Other housing or homelessness question"]
+    options: ["How councils decide what help they can offer", "Preventing homelessness (keeping your home)", "How council housing processes work", "Registering for social housing", "Eviction, notices and emergency situations", "Other housing or homelessness question"]
   },
 
   B4_ADVICE_TOPIC_SELECTION__SUPPORTER: {
     text: `What would they like information about?
 
-1. Their rights and eligibility for housing help
+1. How councils decide what help they can offer
 2. Preventing homelessness (keeping their home)
 3. How council housing processes work
-4. What support services are available
-5. Eviction, notices, and emergency situations
+4. Registering for social housing
+5. Eviction, notices and emergency situations
 6. Other housing or homelessness question`,
-    options: ["Their rights and eligibility for housing help", "Preventing homelessness (keeping their home)", "How council housing processes work", "What support services are available", "Eviction, notices, and emergency situations", "Other housing or homelessness question"]
+    options: ["How councils decide what help they can offer", "Preventing homelessness (keeping their home)", "How council housing processes work", "Registering for social housing", "Eviction, notices and emergency situations", "Other housing or homelessness question"]
   },
 
   ADVICE_BOUNDARY: {
@@ -1802,7 +1802,7 @@ Once they are safe, I can help you find support services for them.`
     text: `I'm really sorry this is happening. You deserve support, and these services are here to help. They can talk through your options, help with safety planning, and connect you with emergency housing if needed. Everything is confidential.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1817,7 +1817,7 @@ If you're in immediate danger, call 999.`
     text: `These services can help right now with safety planning, emergency housing, and confidential support.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1843,7 +1843,7 @@ If they're in immediate danger, call 999.`
     text: `Here are the specialist contacts.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1860,7 +1860,7 @@ If they're in immediate danger, call 999.`
     text: `I'm really sorry this is happening. You deserve support, and these services are here to help. They can talk through your options, help with safety planning, and connect you with emergency housing if needed. Everything is confidential.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1875,7 +1875,7 @@ If you're in immediate danger, call 999.`
     text: `These services can help right now with safety planning, emergency housing, and confidential support.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1892,7 +1892,7 @@ If they're in immediate danger, call 999.`
     text: `Here are the specialist contacts.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 

@@ -240,3 +240,22 @@ describe('more cases (independent review, 30 November 2026)', () => {
   });
 });
 
+
+describe('every kind of reply says whether the link shows', () => {
+  // Staging's respond(before, result) (#93) met this PR's reply helper:
+  // every path now carries sl (4 December 2026).
+  test('a reply from the state machine (an answered question) carries sl', async () => {
+    const b = await send('3', atAge());
+    expect(typeof b.sl).toBe('boolean');
+  });
+
+  test('a reply at the strict crisis question carries sl', async () => {
+    const b = await send('banana', atAge({ currentGate: 'GATE0_CRISIS_DANGER' }));
+    expect(typeof b.sl).toBe('boolean');
+  });
+
+  test('the level 1 escalation reply carries sl', async () => {
+    const b = await send('qwzx', atAge({ unclearCount: 1 }));
+    expect(typeof b.sl).toBe('boolean');
+  });
+});
