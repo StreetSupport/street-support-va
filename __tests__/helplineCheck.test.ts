@@ -194,3 +194,38 @@ describe('listings without contact details', () => {
     expect(money.website).toBeUndefined();
   });
 });
+
+describe('sentences and links straight after a heading', () => {
+  // A lead-in sentence is never a card of its own; it opens the card below,
+  // or a card named for the section (independent review of #104, 4 December 2026).
+  it('a lead-in opens the next card, which keeps its own number and link', () => {
+    const text = ['Here is who can help.', '', "CHILDREN'S SERVICES",
+      "For people aged 16 or 17, housing support is usually arranged through Children's Services.",
+      "Example Children's Services", '0100 000 0000', 'https://example.gov.uk'].join('\n');
+    expect(cards(text)).toEqual([expect.objectContaining({
+      name: "Example Children's Services",
+      phone: '0100 000 0000',
+      website: 'https://example.gov.uk',
+      description: "For people aged 16 or 17, housing support is usually arranged through Children's Services.",
+    })]);
+  });
+
+  it('a lead-in with nothing after it sits on a card named for the section', () => {
+    const text = ['Here is who can help.', '', 'YOUR SOCIAL WORKER OR PERSONAL ADVISER',
+      'If you have a personal adviser, you can talk to them about your housing.'].join('\n');
+    expect(cards(text)).toEqual([expect.objectContaining({
+      name: 'Your Social Worker or Personal Adviser',
+      description: 'If you have a personal adviser, you can talk to them about your housing.',
+    })]);
+  });
+
+  it('a link after a lead-in stays a working link on a card named for the section', () => {
+    const text = ['Here is who can help.', '', 'LEAVING CARE TEAM',
+      'Your council has a leaving care team.', 'https://www.gov.uk/find-local-council'].join('\n');
+    expect(cards(text)).toEqual([expect.objectContaining({
+      name: 'Leaving Care Team',
+      website: 'https://www.gov.uk/find-local-council',
+      description: 'Your council has a leaving care team.',
+    })]);
+  });
+});

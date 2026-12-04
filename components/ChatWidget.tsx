@@ -160,6 +160,13 @@ const SECTION_HEADERS: Record<string, string> = {
   'LOCAL DOMESTIC ABUSE SUPPORT': 'Local Domestic Abuse Support',
   'HOUSING OPTIONS': 'Housing Options',
   'UNDER 18 SEXUAL ASSAULT SERVICE': 'Under 18 Sexual Assault Service',
+  // Headings the care leavers, prison, veterans and housing screens use
+  // (independent review of #104, 4 December 2026).
+  'YOUR SOCIAL WORKER OR PERSONAL ADVISER': 'Your Social Worker or Personal Adviser',
+  'LEAVING CARE TEAM': 'Leaving Care Team',
+  'SERVICES FOR PEOPLE LEAVING PRISON': 'Services for People Leaving Prison',
+  'SUPPORT FOR VETERANS': 'Support for Veterans',
+  'LOCAL HOUSING ADVICE': 'Local Housing Advice',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -217,6 +224,16 @@ export function parseServiceContent(text: string): ParsedContent {
   let collectingOutro = false;
   // Closing lines after the contacts; a new section header ends them.
   let closing = false;
+  // A sentence straight after a heading leads in to the section. It goes on
+  // the first card that follows, or, where no card follows, on a card named
+  // for the section, so it never shows as a card of its own with no way to
+  // reach anyone (independent review of #104, 4 December 2026).
+  let leadIn = '';
+  const flushLeadIn = () => {
+    if (!leadIn) return;
+    services.push({ name: SECTION_HEADERS[currentCategory] ?? currentCategory, category: currentCategory, description: leadIn } as ServiceCard);
+    leadIn = '';
+  };
   
   // Whether a phone number or a web address follows before the next gap or
   // heading. Straight after a card's lines, a line starts a new card only if
@@ -243,6 +260,7 @@ export function parseServiceContent(text: string): ParsedContent {
         services.push(currentService as ServiceCard);
         currentService = null;
       }
+      flushLeadIn();
       collectingOutro = true;
       continue;
     }
@@ -256,6 +274,7 @@ export function parseServiceContent(text: string): ParsedContent {
       if (currentService?.name) {
         services.push(currentService as ServiceCard);
       }
+      flushLeadIn();
       
       currentCategory = trimmed;
       currentService = null;
@@ -289,9 +308,16 @@ export function parseServiceContent(text: string): ParsedContent {
 
     if (!currentService && SECTION_INTRO_LINE.some(re => re.test(trimmed))) continue;
 
+    if (!currentService && /[.!?…]$/.test(trimmed) && !/^0\d|\b0\d{3}|https?:\/\//.test(trimmed)
+        && !CLOSING_LINE.some(re => re.test(trimmed)) && !closing) {
+      leadIn = leadIn ? `${leadIn} ${trimmed}` : trimmed;
+      continue;
+    }
+
     if (!closing && CLOSING_LINE.some(re => re.test(trimmed))) {
       if (currentService?.name) services.push(currentService as ServiceCard);
       currentService = null;
+      flushLeadIn();
       closing = true;
     }
     if (closing) {
@@ -395,13 +421,29 @@ export function parseServiceContent(text: string): ParsedContent {
        trimmed.includes('Hub') ||
        /^[A-Z]/.test(trimmed));
     
+    // A link or a number straight after a heading (or its lead-in) belongs to
+    // a card named for the section, so it stays a working button
+    // (independent review of #104, 4 December 2026).
+    if (!currentService && (/^https?:\/\//.test(trimmed) || bareWebsite || /^0\d/.test(trimmed))) {
+      currentService = {
+        name: SECTION_HEADERS[currentCategory] ?? currentCategory,
+        category: currentCategory,
+        ...(leadIn ? { description: leadIn } : {}),
+        ...(/^0\d/.test(trimmed) ? { phone: trimmed } : { website: bareWebsite ?? trimmed }),
+      };
+      leadIn = '';
+      continue;
+    }
+
     if (!currentService) {
       currentService = { 
         name: trimmed, 
         category: currentCategory,
         isDropIn: currentCategory === 'LOCAL SUPPORT',
-        isVerified: currentCategory === 'YOUR FIRST STEP'
+        isVerified: currentCategory === 'YOUR FIRST STEP',
+        ...(leadIn ? { description: leadIn } : {}),
       };
+      leadIn = '';
     } else if (trimmed.startsWith('http')) {
       currentService.website = trimmed;
     } else if (bareWebsite && !currentService.website) {
@@ -436,6 +478,7 @@ export function parseServiceContent(text: string): ParsedContent {
   if (currentService?.name) {
     services.push(currentService as ServiceCard);
   }
+  flushLeadIn();
   
   return { 
     intro: intro.trim(), 
