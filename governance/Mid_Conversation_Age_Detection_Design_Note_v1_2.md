@@ -41,6 +41,8 @@ A user may select “25 or over” at the age gate (B3_AGE_CATEGORY) and then, l
 
 The existing under-16 gate, triggered at B3_AGE_CATEGORY, is correct and remains unchanged. This feature is a secondary catch for cases where a user does not disclose their age at the gate but does so later.
 
+> **Update, 4 December 2026.** At the age question itself, a typed answer the assistant can't match may be read by AI, but the assistant shows its reading back ("It sounds like you mean this: Under 16. Is that right?") and acts only once the person confirms. "Not quite" asks the age question again, with Under 16 as a button. The mid-conversation trigger described in this note is unchanged: deterministic, with no AI and no confirmation step (Managing Director, 4 December 2026; VA backlog item 98; principle 7).
+
 **3. Risk Decomposition**
 
 Risk is not treated as a single “AI age detection risk”. The harm pathways are separated and assessed individually.
