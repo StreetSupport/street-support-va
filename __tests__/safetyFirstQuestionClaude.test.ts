@@ -48,11 +48,17 @@ describe('Claude on the first question never skips the Safety screen', () => {
     'someone keeps hurting me and I am scared',
     'my boss holds on to my documents',
     'I need to get away from him tonight',
-  ])('Claude picks Safety for "%s": the person lands on the type-of-harm question', async (typed) => {
+  ])('Claude picks Safety for "%s": once the person confirms, they land on the type-of-harm question', async (typed) => {
     create.mockResolvedValue({ content: [{ type: 'text', text: safetyNumber }] });
-    const body = await send(typed, atFirstQuestion());
-    const s = decode(body.s);
+    // AI's reading is reflected back first (backlog item 98).
+    const reflected = await send(typed, atFirstQuestion());
     expect(create).toHaveBeenCalled();
+    expect(reflected.m).toContain('Staying safe from abuse, exploitation or harm');
+    expect(reflected.m!.startsWith("If you're in immediate danger, call 999.")).toBe(true);
+    expect(reflected.o).toEqual(getPhrase('AI_READING_CONFIRM', false)!.options);
+    expect(reflected.e).toBeFalsy();
+    const body = await send('1', decode(reflected.s));
+    const s = decode(body.s);
     expect(s.currentGate).toBe('SAFETY_TYPE_OF_HARM');
     expect(body.e).toBeFalsy();
     expect(s.safeguardingTriggered).toBeFalsy();
