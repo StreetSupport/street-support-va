@@ -52,9 +52,23 @@ async function adviceFor(session: SessionState): Promise<AdviceRead | null> {
 }
 
 // Encode/decode state as base64 for reliable transport
-// The advice screens where AI may read typed text as one of the options. Its
-// reading is confirmed before it is acted on.
-const ADVICE_READING_GATES = new Set(['ADVICE_TOPIC', 'ADVICE_HOUSING_SITUATION', 'ADVICE_QUESTION', 'ADVICE_BRIDGE']);
+// The Safety option's own words on the first menu (lib/safetyRouteSwitch.ts).
+const SAFETY_OPTION_LABEL = 'Staying safe from abuse, exploitation or harm';
+
+// A yes or no to "Is that right?", read by fixed words only, never by AI:
+// the option's number or words, or a plain yes or no. Anything else is null,
+// and is taken as a fresh answer to the question (backlog item 98).
+const YES_WORDS = new Set(['yes', 'y', 'yeah', 'yep', 'yup', 'yes please', 'correct', 'thats right', 'that is right', 'right', 'ok', 'okay', 'sure']);
+const NO_WORDS = new Set(['no', 'n', 'nope', 'nah', 'no thanks', 'not quite', 'wrong', 'thats wrong', 'not right']);
+function readConfirmation(message: string, options?: string[]): 'yes' | 'no' | null {
+  const choice = parseSafetyChoice(message, options);
+  if (choice === 1) return 'yes';
+  if (choice === 2) return 'no';
+  const plain = message.toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+  if (YES_WORDS.has(plain)) return 'yes';
+  if (NO_WORDS.has(plain)) return 'no';
+  return null;
+}
 
 function encodeState(s: SessionState): string {
   return Buffer.from(JSON.stringify(s)).toString('base64');
@@ -104,7 +118,9 @@ export async function POST(request: NextRequest) {
       }));
       
       const result = processLocationInput(session, locationData);
-      session = { ...session, ...result.stateUpdates };
+      // A reading waiting to be confirmed belongs to the question before, so
+      // it is cleared once the conversation moves on (independent review).
+      session = { ...session, ...result.stateUpdates, aiReading: null, aiScopeReading: null };
       
       return NextResponse.json({
         s: encodeState(session),
@@ -139,7 +155,10 @@ export async function POST(request: NextRequest) {
       ? handleSafetyDisclosureAnswer(session, message)
       : interceptSafetyDisclosure(session, message);
     if (safetyCheck) {
-      session = { ...session, ...safetyCheck.stateUpdates };
+      // A reading waiting to be confirmed belongs to the question before the
+      // check, so it is cleared: after the check, "1" answers the question shown,
+      // not the old reading (staging's safety check meeting item 98).
+      session = { ...session, ...safetyCheck.stateUpdates, aiReading: null, aiScopeReading: null };
       // The check itself is not logged. Where a Yes ends the conversation at a
       // Safety exit, the session end is recorded as at every other Safety exit
       // (Managing Director, 29 November 2026).
@@ -180,19 +199,39 @@ export async function POST(request: NextRequest) {
     // option: no keywords, no Claude, and never the general escalation (#93).
     const strictGate = isStrictCrisisGate(session.currentGate);
 
-    // An AI reading waiting for the person to confirm it (advice screens). A
-    // yes acts on the option read; anything else shows the question again with
-    // its buttons. Handled before anything else reads the message, so the
-    // answer is never itself sent to AI (Managing Director, 27 November 2026;
-    // backlog item 98).
+    // An AI reading of a typed answer waiting for the person to confirm it. A
+    // yes acts on the option read; a no shows the question again with its
+    // buttons; anything else is taken as a fresh answer to the question, so
+    // nothing the person types is thrown away (independent review, 4 December
+    // 2026). The yes or no is read by fixed words, never sent to AI (Managing
+    // Director, 27 November 2026; backlog item 98).
     let confirmedReading: number | null = null;
+    // AI's reading that a message isn't about housing or support, waiting for
+    // the person to confirm it. A yes gives the out-of-scope reply; anything
+    // else shows the question again (backlog item 98).
+    if (session.aiScopeReading) {
+      const reading = session.aiScopeReading;
+      session = { ...session, aiScopeReading: null };
+      const confirm = getPhrase('AI_SCOPE_CONFIRM', session.isSupporter);
+      const answer = reading.gate === session.currentGate ? readConfirmation(message, confirm?.options) : null;
+      if (answer !== null) {
+        const outOfScope = getPhrase('OUT_OF_SCOPE_GENERAL', session.isSupporter);
+        return NextResponse.json({
+          s: encodeState(session),
+          m: answer === 'yes' ? (outOfScope?.text || '') : (currentPhrase?.text || ''),
+          o: currentPhrase?.options,
+          e: false
+        });
+      }
+    }
     if (session.aiReading) {
       const reading = session.aiReading;
       session = { ...session, aiReading: null };
       const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
-      if (reading.gate === session.currentGate && parseSafetyChoice(message, confirm?.options) === 1) {
+      const answer = reading.gate === session.currentGate ? readConfirmation(message, confirm?.options) : null;
+      if (answer === 'yes') {
         confirmedReading = reading.choice;
-      } else {
+      } else if (answer === 'no') {
         return NextResponse.json({
           s: encodeState(session),
           m: currentPhrase?.text || '',
@@ -207,12 +246,15 @@ export async function POST(request: NextRequest) {
     const earlyGates = ['GATE1_INTENT', 'ADVICE_TOPIC', 'ADVICE_BRIDGE'];
     if (confirmedReading === null && earlyGates.includes(session.currentGate) && message.length > 5 && !/^\d+$/.test(message.trim())) {
       const scope = await checkScope(message);
+      // AI's reading is reflected back, and the out-of-scope reply is given
+      // only on the person's yes (backlog item 98).
       if (scope === 'out_of_scope') {
-        const outOfScope = getPhrase('OUT_OF_SCOPE_GENERAL', session.isSupporter);
+        const confirm = getPhrase('AI_SCOPE_CONFIRM', session.isSupporter);
+        session = { ...session, aiScopeReading: { gate: session.currentGate } };
         return NextResponse.json({
           s: encodeState(session),
-          m: outOfScope?.text || 'I\'m here to help with housing and homelessness support. Is there something related to that I can help you with?',
-          o: currentPhrase?.options,
+          m: confirm?.text || '',
+          o: confirm?.options,
           e: false
         });
       }
@@ -300,17 +342,22 @@ export async function POST(request: NextRequest) {
     const adviceYesNoGate = session.currentGate === 'ADVICE_TYPED_CONFIRM' || session.currentGate === 'ADVICE_SITUATION_CONFIRM';
     if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !strictGate && !genderGate && !adviceYesNoGate) {
       parsed = await interpretWithClaude(message, currentPhrase.options);
-      // On the advice screens, AI's reading is reflected back and acted on only
-      // once the person confirms it (AI Usage Boundaries Contract 1.1;
-      // Managing Director, 27 November 2026; backlog item 98).
-      if (parsed !== null && ADVICE_READING_GATES.has(session.currentGate)) {
+      // Wherever AI reads typed text as one of the options, its reading is
+      // reflected back and acted on only once the person confirms it,
+      // including at the age questions, so age is never guessed (AI Usage
+      // Boundaries Contract 1.1; Managing Director, 27 November and
+      // 4 December 2026; backlog item 98).
+      if (parsed !== null) {
         const label = currentPhrase.options[parsed - 1];
         if (label) {
           const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
           session = { ...session, aiReading: { gate: session.currentGate, choice: parsed, label } };
+          // Where AI has read the Safety option, 999 comes first, as on the
+          // safety disclosure check (Managing Director, 4 December 2026).
+          const danger = label === SAFETY_OPTION_LABEL ? "If you're in immediate danger, call 999.\n\n" : '';
           return NextResponse.json({
             s: encodeState(session),
-            m: (confirm?.text ?? '').replace('{option}', label),
+            m: danger + (confirm?.text ?? '').replace('{option}', label),
             o: confirm?.options,
             e: false
           });

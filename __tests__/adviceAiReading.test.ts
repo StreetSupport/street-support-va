@@ -83,13 +83,22 @@ describe("AI's reading on the advice topics screen", () => {
     expect(back.o).toEqual(s.adviceScreen!.options);
   });
 
-  test('anything other than a yes is not read as one', async () => {
+  test('a no shows the topics again', async () => {
     replying('2');
     const s = atTopics();
     const first = await send('the thing about bills I think', s);
-    const back = await send('maybe', first.session);
+    const back = await send('no', first.session);
     expect(back.session.currentGate).toBe('ADVICE_TOPIC');
     expect(back.o).toEqual(s.adviceScreen!.options);
+  });
+
+  test('anything other than a yes or no is not read as a yes: it is a fresh answer, read and confirmed again', async () => {
+    replying('2');
+    const s = atTopics();
+    const first = await send('the thing about bills I think', s);
+    const back = await send('maybe the one about rent', first.session);
+    expect(back.session.currentGate).toBe('ADVICE_TOPIC');
+    expect(back.m).toContain('It sounds like you mean this');
   });
 
   test('a number or the option\'s own words still go straight through, with no question back', async () => {
