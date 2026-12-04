@@ -215,6 +215,21 @@ This is entirely up to you - which would you prefer?
   // answer is shown only on the person's yes (the commitment on AI reading typed
   // text; the v7 phrasebank's ADVICE_TANGENT_CONFIRMATION pattern). {question} is
   // the website's question title, or the topic where the title can't be read.
+  // Typed text on an advice screen that AI read as one of its options: the
+  // reading is reflected back, and acted on only on the person's yes
+  // (Managing Director, 27 November 2026; backlog item 98). Same pattern as
+  // ADVICE_TYPED_CONFIRM. {option} is the option's own words.
+  AI_READING_CONFIRM: {
+    text: `It sounds like you mean this:
+{option}
+
+Is that right?
+
+1. Yes
+2. Not quite, show me the options again`,
+    options: ["Yes", "Not quite, show me the options again"]
+  },
+
   ADVICE_TYPED_CONFIRM: {
     text: `It sounds like you're asking about this:
 {question}

@@ -50,6 +50,10 @@ async function adviceFor(session: SessionState): Promise<AdviceRead | null> {
 }
 
 // Encode/decode state as base64 for reliable transport
+// The advice screens where AI may read typed text as one of the options. Its
+// reading is confirmed before it is acted on.
+const ADVICE_READING_GATES = new Set(['ADVICE_TOPIC', 'ADVICE_HOUSING_SITUATION', 'ADVICE_QUESTION', 'ADVICE_BRIDGE']);
+
 function encodeState(s: SessionState): string {
   return Buffer.from(JSON.stringify(s)).toString('base64');
 }
@@ -134,10 +138,32 @@ export async function POST(request: NextRequest) {
 
     const isCrisisGate = session.currentGate === 'GATE0_CRISIS_DANGER';
 
+    // An AI reading waiting for the person to confirm it (advice screens). A
+    // yes acts on the option read; anything else shows the question again with
+    // its buttons. Handled before anything else reads the message, so the
+    // answer is never itself sent to AI (Managing Director, 27 November 2026;
+    // backlog item 98).
+    let confirmedReading: number | null = null;
+    if (session.aiReading) {
+      const reading = session.aiReading;
+      session = { ...session, aiReading: null };
+      const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
+      if (reading.gate === session.currentGate && parseSafetyChoice(message, confirm?.options) === 1) {
+        confirmedReading = reading.choice;
+      } else {
+        return NextResponse.json({
+          s: encodeState(session),
+          m: currentPhrase?.text || '',
+          o: currentPhrase?.options,
+          e: false
+        });
+      }
+    }
+
     // Check for out-of-scope requests at early gates. Never at the crisis
     // question: typed text there is not sent to Claude or matched to advice.
     const earlyGates = ['GATE1_INTENT', 'ADVICE_TOPIC', 'ADVICE_BRIDGE'];
-    if (earlyGates.includes(session.currentGate) && message.length > 5 && !/^\d+$/.test(message.trim())) {
+    if (confirmedReading === null && earlyGates.includes(session.currentGate) && message.length > 5 && !/^\d+$/.test(message.trim())) {
       const scope = await checkScope(message);
       if (scope === 'out_of_scope') {
         const outOfScope = getPhrase('OUT_OF_SCOPE_GENERAL', session.isSupporter);
@@ -192,7 +218,9 @@ export async function POST(request: NextRequest) {
       || session.currentGate === 'C3Q11A_CARE_COUNCIL';
 
     // Try to parse user input
-    let parsed = isRawGate
+    let parsed = confirmedReading !== null
+      ? confirmedReading
+      : isRawGate
       ? 0
       : safetyGate
         ? parseSafetyChoice(message, currentPhrase?.options)
@@ -211,8 +239,27 @@ export async function POST(request: NextRequest) {
     // women-only services (Managing Director, 29 November 2026, on James
     // Cross's review of #81)
     const genderGate = GENDER_GATES.has(session.currentGate);
-    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !genderGate) {
+    // The advice screens' own yes-or-no questions are never answered by AI's
+    // reading: an unclear answer is asked again, as at the gender questions.
+    const adviceYesNoGate = session.currentGate === 'ADVICE_TYPED_CONFIRM' || session.currentGate === 'ADVICE_SITUATION_CONFIRM';
+    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !genderGate && !adviceYesNoGate) {
       parsed = await interpretWithClaude(message, currentPhrase.options);
+      // On the advice screens, AI's reading is reflected back and acted on only
+      // once the person confirms it (AI Usage Boundaries Contract 1.1;
+      // Managing Director, 27 November 2026; backlog item 98).
+      if (parsed !== null && ADVICE_READING_GATES.has(session.currentGate)) {
+        const label = currentPhrase.options[parsed - 1];
+        if (label) {
+          const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
+          session = { ...session, aiReading: { gate: session.currentGate, choice: parsed, label } };
+          return NextResponse.json({
+            s: encodeState(session),
+            m: (confirm?.text ?? '').replace('{option}', label),
+            o: confirm?.options,
+            e: false
+          });
+        }
+      }
     }
     
     // If still unclear, handle escalation

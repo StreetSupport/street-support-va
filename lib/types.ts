@@ -188,6 +188,10 @@ export interface SessionState {
   adviceScreen?: { text: string; options: string[] } | null;
   // The question AI read from typed text, shown only once the person confirms it.
   adviceTyped?: string | null;
+  // On the advice screens, the option AI read from typed text, waiting for the
+  // person to confirm it: the question it was read on, the option's number and
+  // its words (Managing Director, 27 November 2026; backlog item 98).
+  aiReading?: { gate: string; choice: number; label: string } | null;
   // A situation question the person read before "Connect me to support
   // services" (for example situations.armed_forces). It counts only once they
   // confirm it applies (Managing Director, 1 December 2026).
