@@ -2107,6 +2107,7 @@ SEXUAL VIOLENCE SUPPORT
 Rape Crisis England & Wales
 0808 500 2222 (Free, confidential, 24/7)
 https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk
 
 If you're in immediate danger, call 999.`
   },
@@ -2118,6 +2119,7 @@ SEXUAL VIOLENCE SUPPORT
 Rape Crisis England & Wales
 0808 500 2222 (Free, confidential, 24/7)
 https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk
 
 You don't have to work this out on your own.
 
@@ -2140,6 +2142,7 @@ SEXUAL VIOLENCE SUPPORT
 Rape Crisis England & Wales
 0808 500 2222 (Free, confidential, 24/7)
 https://rapecrisis.org.uk
+Online chat: https://247sexualabusesupport.org.uk
 
 You'll know your next steps from here.
 

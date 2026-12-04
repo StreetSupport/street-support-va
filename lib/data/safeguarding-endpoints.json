@@ -21,7 +21,7 @@
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
       "age_range": "18 and over (under 18: the children and young people's service)",
       "referral_note": "Appointments only: call to book before you go. You can call yourself.",
-      "verified_source": "NHS service directory page (information supplied 17 November 2026), checked against the organisation's own page with the Managing Director, 4 December 2026: 0330 223 0099, \"Available 24 hours\"; \"anyone of any gender living in the West Midlands Police Force area\"; \"appointments only\"; under-18s to the children's service. The service's own site, horizonsarc.org.uk, had an expired certificate from 1 December 2026"
+      "verified_source": "NHS service directory page (information supplied 17 November 2026), checked with the Managing Director, 4 December 2026, because the service's own site was not usable: 0330 223 0099, \"Available 24 hours\"; \"anyone of any gender living in the West Midlands Police Force area\"; \"appointments only\"; under-18s to the children's service. The service's own site, horizonsarc.org.uk, had an expired certificate from 1 December 2026"
     },
     "under_18": {
       "name": "West Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)",
@@ -33,7 +33,7 @@
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
       "age_range": "Birth to 17, and 18-25 with complex needs",
       "referral_note": "Call for advice or to make an appointment before you go.",
-      "verified_source": "NHS service directory page (information supplied 17 November 2026), checked against the organisation's own page with the Managing Director, 4 December 2026: 0330 223 0099, \"Available 24 hours, call for advice or to make an appointment\"; \"children from birth to 17 years old and 18 to 25-year-olds who present with complex needs\". The under-13 and self-referral rules are not stated at any working source, so the note no longer gives them. The service's own sites, westmidsregionalcypsas.co.uk and westmidscyps.co.uk, did not load on 4 December 2026"
+      "verified_source": "NHS service directory page (information supplied 17 November 2026), checked with the Managing Director, 4 December 2026, because the service's own site was not usable: 0330 223 0099, \"Available 24 hours, call for advice or to make an appointment\"; \"children from birth to 17 years old and 18 to 25-year-olds who present with complex needs\". The under-13 and self-referral rules are not stated at any working source, so the note no longer gives them. The service's own sites, westmidsregionalcypsas.co.uk and westmidscyps.co.uk, did not load on 4 December 2026"
     },
     "coventry_secondary": {
       "_note": "Not shown (Managing Director, 4 December 2026). The NHS service directory page (supplied 17 November 2026) gives the same booking line as Horizon, 0330 223 0099, 24 hours, at George Eliot Hospital, Nuneaton. Coventry callers reach it through Horizon's number, so a second card would add length without a route.",
@@ -56,7 +56,7 @@
       "is_24hr": false,
       "ooh_fallback": "National Domestic Abuse Helpline 0808 2000 247 covers outside hours",
       "verified_source": "https://bswaid.org/i-need-help/helpline/, checked against the organisation's own page with the Managing Director, 4 December 2026: 0808 800 0028, \"Mon-Fri 9:30 am to 5:00 pm (excluding some Bank Holidays)\"; text relay 18001 0808 800 0028; the woman herself makes contact",
-      "text_line": "Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding bank holidays)"
+      "text_line": "Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)"
     },
     "solihull": {
       "name": "Birmingham & Solihull Women's Aid",
@@ -67,7 +67,7 @@
       "is_24hr": false,
       "ooh_fallback": "National Domestic Abuse Helpline 0808 2000 247 covers outside hours",
       "verified_source": "https://bswaid.org/i-need-help/helpline/, checked against the organisation's own page with the Managing Director, 4 December 2026: 0808 800 0028, \"Mon-Fri 9:30 am to 5:00 pm (excluding some Bank Holidays)\"; text relay 18001 0808 800 0028; the woman herself makes contact",
-      "text_line": "Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding bank holidays)"
+      "text_line": "Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)"
     },
     "coventry": [
       {

@@ -152,10 +152,8 @@ function getSAExitKey(gender: string | null): string {
 // Local safeguarding info builders
 // ============================================================================
 
-// Reached from the Safety route with no age known, both centres show, each
-// saying who it is for, alongside the adult routes; no question is put in front
-// of help (Service Matching and Questions Design Note, Safety pathway; Managing
-// Director, 22 November 2026; VA backlog item 88).
+// No question is put in front of help (Service Matching and Questions Design
+// Note, Safety pathway; Managing Director, 22 November 2026; VA backlog item 88).
 // Where age is not known, both centres show, each with who it is for: on the
 // Safety route (independent review, 30 November 2026) and from the crisis
 // question too, so a young person is never shown only the adult centre
@@ -201,36 +199,6 @@ export function specificHarmLine(session: SessionState): string {
   const [heading, line] = l as [string, SpecificLine];
   const hours = line.availability ? ` (${line.availability})` : '';
   return `\n\n${heading}\n${line.name}\n${line.phone}${hours}\n${line.url}` + (line.email ? `\n${line.email}` : '');
-}
-
-export function buildLocalDVInfo(session: SessionState): string {
-  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
-  if (!la) return '';
-
-  const dvLocal = (safeguardingEndpoints.dv_local as unknown as Record<string, DVLocalOrg | DVLocalOrg[]>)[la];
-  if (!dvLocal) return '';
-
-  const orgs = Array.isArray(dvLocal) ? dvLocal : [dvLocal];
-  let text = '\n\nLOCAL DOMESTIC ABUSE SUPPORT\n';
-
-  for (let i = 0; i < orgs.length; i++) {
-    if (i > 0) text += '\n';
-    const org = orgs[i];
-    text += `${org.name}\n`;
-    if (org.phone_24hr) {
-      text += `${org.phone_24hr} (24hr crisis line)`;
-      if (org.phone_office) text += ` / ${org.phone_office} (office hours)`;
-    } else if (org.phone) {
-      text += `${org.phone}`;
-    }
-    text += ` — ${org.availability}\n`;
-    text += `${org.url}\n`;
-    if (org.ooh_fallback) {
-      text += `${org.ooh_fallback}\n`;
-    }
-  }
-
-  return text;
 }
 
 // ============================================================================
@@ -588,7 +556,7 @@ function crisisUnclearHelp(session: SessionState): RoutingResult {
     `I'm not sure I've understood, so here is who can help right now. ${self ? 'You' : 'They'} can choose who to contact.`,
     // The same lines as the general domestic abuse exit, Galop included.
     `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-    `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
+    `SEXUAL VIOLENCE\n${RAPE_CRISIS}`,
     self ? `IF YOU'RE THINKING ABOUT HARMING YOURSELF\nSamaritans\n116 123 (free, 24/7)` : `IF THEY'RE THINKING ABOUT HARMING THEMSELVES\nSamaritans\n116 123 (free, 24/7)`,
     self ? `IF YOU'RE UNDER 16\nChildline\n0800 1111` : `IF THEY'RE UNDER 16\nChildline\n0800 1111`,
     `If none of these is what ${self ? 'you need' : 'they need'}, we can carry on and find other support.`,

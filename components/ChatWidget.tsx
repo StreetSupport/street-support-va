@@ -218,6 +218,19 @@ export function parseServiceContent(text: string): ParsedContent {
   // Closing lines after the contacts; a new section header ends them.
   let closing = false;
   
+  // Whether a phone number or a web address follows before the next gap or
+  // heading. A line starts a new card only if it does: otherwise it describes
+  // the card above, and a card with no way to reach the service is never shown
+  // (independent review of #104, 4 December 2026).
+  const contactFollows = (from: number): boolean => {
+    for (let j = from + 1; j < lines.length; j++) {
+      const t = lines[j].trim();
+      if (!t || t in SECTION_HEADERS || t === '---') return false;
+      if (/^0\d/.test(t) || t.includes('(free') || /https?:\/\//.test(t) || BARE_WEB_ADDRESS.test(t)) return true;
+    }
+    return false;
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
@@ -361,6 +374,10 @@ export function parseServiceContent(text: string): ParsedContent {
       !trimmed.toLowerCase().startsWith('young people') &&
       !trimmed.toLowerCase().startsWith('once you') &&
       !trimmed.toLowerCase().startsWith('out of hours') &&
+      // A full sentence is a note on the card above, not a name: the centres'
+      // booking notes became cards of their own (independent review of #104,
+      // 4 December 2026).
+      !/[.!?]$/.test(trimmed) &&
       trimmed.length < 80 &&
       (trimmed.includes('Council') || 
        trimmed.includes('Shelter') || 
@@ -388,8 +405,15 @@ export function parseServiceContent(text: string): ParsedContent {
     } else if (bareWebsite && !currentService.website) {
       currentService.website = bareWebsite;
     } else if (/^0\d/.test(trimmed) || trimmed.includes('(free')) {
-      currentService.phone = trimmed;
-    } else if (looksLikeOrgName && currentService.phone) {
+      // A second phone line stays as well as the first: Black Country Women's
+      // Aid's office line was overwriting its 24-hour line (independent
+      // review of #104, 4 December 2026).
+      if (currentService.phone) {
+        currentService.extraPhones = [...(currentService.extraPhones ?? []), trimmed];
+      } else {
+        currentService.phone = trimmed;
+      }
+    } else if (looksLikeOrgName && currentService.phone && contactFollows(i)) {
       services.push(currentService as ServiceCard);
       currentService = { 
         name: trimmed, 
@@ -399,7 +423,8 @@ export function parseServiceContent(text: string): ParsedContent {
       };
     } else {
       if (currentService.description) {
-        currentService.description += ' ' + trimmed;
+        // Lines read as separate sentences on the card.
+        currentService.description += (/[.!?:]$/.test(currentService.description) ? ' ' : '. ') + trimmed;
       } else {
         currentService.description = trimmed;
       }
@@ -421,6 +446,14 @@ export function parseServiceContent(text: string): ParsedContent {
 // ============================================================
 // SERVICE CARD - Clean white style matching website
 // ============================================================
+
+// The number a call link dials: the first phone number on the line, without
+// the hours in brackets after it. "0330 223 0099 (24/7, 365 days)" was
+// dialling 03302230099247365 (independent review of #104, 4 December 2026).
+export function telHref(phoneLine: string): string {
+  const m = phoneLine.match(/\+?\d[\d ]{4,}\d/);
+  return `tel:${(m ? m[0] : phoneLine).replace(/[^\d+]/g, '')}`;
+}
 
 function ServiceCardComponent({ service }: { service: ServiceCard }) {
   return (
@@ -477,18 +510,19 @@ function ServiceCardComponent({ service }: { service: ServiceCard }) {
       
       {/* Contact details - clear tappable buttons */}
       <div className="space-y-2 mb-3">
-        {service.phone && (
+        {[service.phone, ...(service.extraPhones ?? [])].filter((p): p is string => !!p).map(p => (
           <a 
-            href={`tel:${service.phone.replace(/[^\d+]/g, '')}`} 
+            key={p}
+            href={telHref(p)} 
             className="flex items-center font-semibold text-sm bg-white rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50"
             style={{ color: SSN_COLORS.primary, border: `1px solid ${SSN_COLORS.grayBorder}` }}
           >
             <svg className="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
-            {service.phone}
+            {p}
           </a>
-        )}
+        ))}
         {service.website && (
           <a 
             href={service.website} 

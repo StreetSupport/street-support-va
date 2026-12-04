@@ -1,13 +1,17 @@
 // The helpline numbers and hours, each checked against the organisation's own
 // page with the Managing Director on 4 December 2026 (release condition 4 for
-// the Safety route). Each test holds one change that check decided.
+// the Safety route; governance/Helpline_Check_2026-12-04.md). Each test holds
+// one change that check decided, read as the person sees it: the cards the
+// chat builds, what is on each card, and the number each call link dials
+// (independent review of #104, 4 December 2026).
 
-import { parseServiceContent } from '../components/ChatWidget';
+import { parseServiceContent, telHref } from '../components/ChatWidget';
 import { createSession, processInput } from '../lib/stateMachine';
-import { buildSARCInfo, RAPE_CRISIS } from '../lib/handlers/crisis';
+import { buildSARCInfo, buildGeneralSAExit, crisisQuestionFallback, RAPE_CRISIS } from '../lib/handlers/crisis';
 import { buildUnder16Exit } from '../lib/handlers/shared';
+import { getDVOrgs } from '../lib/serviceMatcher';
 import safeguardingEndpoints from '../lib/data/safeguarding-endpoints.json';
-import type { GateType, SessionState } from '../lib/types';
+import type { GateType, ServiceCard, SessionState } from '../lib/types';
 
 let logSpy: jest.SpyInstance;
 beforeEach(() => { logSpy = jest.spyOn(console, 'log').mockImplementation(() => {}); });
@@ -16,93 +20,154 @@ afterEach(() => logSpy.mockRestore());
 function sessionAt(gate: GateType, extra: Partial<SessionState> = {}): SessionState {
   return { ...createSession('test'), currentGate: gate, ...extra };
 }
+const AREAS = ['Birmingham', 'Solihull', 'Coventry', 'Sandwell', 'Dudley', 'Walsall', 'Wolverhampton'];
+const AUDIENCES: Partial<SessionState>[] = [
+  {},
+  { userType: 'SUPPORTER', isSupporter: true },
+  { userType: 'PROFESSIONAL' },
+];
 const dvExit = (localAuthority: string) =>
   processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', localAuthority }), '1').text;
-const card = (text: string, name: string) =>
-  parseServiceContent(text).services.find(s => s.name.startsWith(name));
+const cards = (text: string): ServiceCard[] => parseServiceContent(text).services;
+const cardNamed = (text: string, name: string) => cards(text).find(c => c.name.startsWith(name));
+
+/** Every card a person sees has a way to reach the service, and no sentence is shown as a name. */
+function expectCardsSound(text: string): void {
+  for (const c of cards(text)) {
+    expect({ name: c.name, reachable: !!(c.phone || c.website) }).toEqual({ name: c.name, reachable: true });
+    expect(c.name).not.toMatch(/[.!?]$/);
+  }
+}
+
+describe('every card on the safety screens is a real service', () => {
+  test.each(AREAS)('domestic abuse exit, %s', la => expectCardsSound(dvExit(la)));
+
+  test.each([1, 2, 3, 4])('sexual violence from the crisis question, gender option %i, age not known', opt => {
+    expectCardsSound(processInput(sessionAt('SA_GENDER_ASK', { localAuthority: 'Coventry' }), String(opt)).text);
+  });
+
+  test('the general sexual violence exit', () => {
+    expectCardsSound(buildGeneralSAExit({ ...createSession('t'), localAuthority: 'Walsall' }).text);
+  });
+
+  test.each(AUDIENCES.map((a, i) => [i, a] as const))('the under-16 route, audience %i', (_i, a) => {
+    expectCardsSound(buildUnder16Exit({ ...createSession('t'), ...a, localAuthority: 'Walsall' }).text);
+  });
+});
 
 describe('national lines', () => {
-  it('Rape Crisis gives its online chat, on the same card', () => {
-    expect(RAPE_CRISIS).toContain('Online chat: https://247sexualabusesupport.org.uk');
-    const c = card(`Here is who can help.\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}`, 'Rape Crisis');
-    expect(c?.phone).toContain('0808 500 2222');
-    expect(parseServiceContent(`Here is who can help.\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}`).services).toHaveLength(1);
+  it('Rape Crisis gives its online chat, on its own card', () => {
+    const text = `Here is who can help.\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}`;
+    expect(cards(text)).toHaveLength(1);
+    expect(cards(text)[0].description).toContain('Online chat: https://247sexualabusesupport.org.uk');
+  });
+
+  test.each(AUDIENCES.map((a, i) => [i, a] as const))(
+    "the women's sexual violence exit gives the online chat, audience %i", (_i, a) => {
+      const r = processInput(sessionAt('SA_GENDER_ASK', { ...a, localAuthority: 'Coventry' }), '1');
+      expect(cardNamed(r.text, 'Rape Crisis')?.description).toContain('Online chat: https://247sexualabusesupport.org.uk');
+    });
+
+  it("the \"not sure I've understood\" screen gives the online chat", () => {
+    const r = crisisQuestionFallback(sessionAt('GATE0_CRISIS_DANGER'));
+    expect(r.text).toContain("I'm not sure I've understood");
+    expect(r.text).toContain('Online chat: https://247sexualabusesupport.org.uk');
   });
 });
 
 describe('local domestic abuse services', () => {
-  it("Birmingham & Solihull Women's Aid: hours with bank holidays, and the text relay line", () => {
-    for (const la of ['Birmingham', 'Solihull']) {
-      const t = dvExit(la);
-      expect(t).toContain('0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)');
-      expect(t).toContain('Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding bank holidays)');
-    }
+  test.each(['Birmingham', 'Solihull'])("Birmingham & Solihull Women's Aid in %s: hours and the text relay, on its card", la => {
+    const c = cardNamed(dvExit(la), "Birmingham & Solihull Women's Aid");
+    expect(c?.phone).toBe('0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)');
+    expect(c?.description).toContain('Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)');
   });
 
   it('Coventry Haven: a web address that opens, weekday hours only, open to everyone', () => {
-    const t = dvExit('Coventry');
-    expect(t).toContain('Coventry Haven: Safe to Talk Helpline\nOpen to everyone\n0800 111 4998 (Monday to Friday, 8:30am to 5:30pm)\nhttps://www.coventryhaven.co.uk');
-    expect(t).not.toMatch(/Sat|Sun|10am to 1pm/);
+    const c = cardNamed(dvExit('Coventry'), 'Coventry Haven');
+    expect(c?.description).toBe('Open to everyone');
+    expect(c?.phone).toBe('0800 111 4998 (Monday to Friday, 8:30am to 5:30pm)');
+    expect(c?.website).toBe('https://www.coventryhaven.co.uk');
+    expect(cardNamed(dvExit('Coventry'), 'Valley House')?.phone).toBe('0800 328 9084 (24/7)');
   });
 
-  it("Black Country Women's Aid: men supported directly, and the text or WhatsApp line, in each borough", () => {
-    for (const la of ['Sandwell', 'Dudley', 'Walsall']) {
-      const t = dvExit(la);
-      expect(t).toContain("For women, men and children. Advisers support women and men aged 16 and over");
-      expect(t).toContain('Text or WhatsApp: 07384 466 181 (Monday to Friday, 9am to 9pm)');
-      expect(t).not.toContain('office line to be referred');
-    }
+  test.each(['Sandwell', 'Dudley', 'Walsall'])("Black Country Women's Aid in %s: both phone lines, who it is for, and the text line", la => {
+    const c = cardNamed(dvExit(la), "Black Country Women's Aid");
+    expect(c?.phone).toBe('0121 552 6448 (24-hour line)');
+    expect(c?.extraPhones).toEqual(['0121 553 0090 (office line, Monday to Friday, 9am to 5pm)']);
+    expect(c?.description).toBe('For women, men and children. Advisers support women and men aged 16 and over. Text or WhatsApp: 07384 466 181 (Monday to Friday, 9am to 9pm)');
   });
 
-  it('The Haven Wolverhampton: women and children, and its WhatsApp line', () => {
-    const t = dvExit('Wolverhampton');
-    expect(t).toContain('The Haven Wolverhampton\nFor women and children\n08000 194 400 (24/7, freephone)\nWhatsApp: 07719 558 183 (Monday to Friday, 10am to 3pm)');
-    expect(t).not.toContain('including LGBTQ+ people');
-  });
-
-  it('a text, WhatsApp or relay line stays on its own service card', () => {
-    const c = card(dvExit('Wolverhampton'), 'The Haven Wolverhampton');
-    expect(c?.phone).toContain('08000 194 400');
-    expect(parseServiceContent(dvExit('Wolverhampton')).services.filter(s => /WhatsApp/.test(s.name))).toHaveLength(0);
+  it('The Haven Wolverhampton: women and children, and its WhatsApp line, on its card', () => {
+    const c = cardNamed(dvExit('Wolverhampton'), 'The Haven Wolverhampton');
+    expect(c?.phone).toBe('08000 194 400 (24/7, freephone)');
+    expect(c?.description).toBe('For women and children. WhatsApp: 07719 558 183 (Monday to Friday, 10am to 3pm)');
   });
 
   it('every web address given for a local service opens over https', () => {
     const all = (Object.values(safeguardingEndpoints.dv_local) as unknown[]).flatMap(v => (Array.isArray(v) ? v : typeof v === 'object' ? [v] : []));
     for (const o of all as { url?: string }[]) expect(o.url).toMatch(/^https:\/\//);
   });
+
+  it('the housing results show the same hours as the check', () => {
+    const hours = (la: string) => getDVOrgs(la).map(o => o.description).join(' | ');
+    expect(hours('Coventry')).toContain('(Monday to Friday, 8:30am to 5:30pm)');
+    expect(hours('Coventry')).not.toMatch(/Sat|Sun/);
+    expect(hours('Birmingham')).toContain('(Monday to Friday, 9:30am to 5pm, excluding some bank holidays)');
+    expect(hours('Solihull')).toContain('(Monday to Friday, 9:30am to 5pm, excluding some bank holidays)');
+  });
 });
 
 describe('sexual assault centres', () => {
-  it('Horizon: the shorter note', () => {
-    const t = buildSARCInfo({ ...createSession('t'), ageCategory: '25+' } as SessionState);
-    expect(t).toContain('Appointments only: call to book before you go. You can call yourself.');
-    expect(t).not.toContain('without police involvement');
+  it('Horizon: the shorter note stays on its card', () => {
+    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), ageCategory: '25+' } as SessionState);
+    expect(cards(t)).toHaveLength(1);
+    expect(cards(t)[0].description).toBe('Appointments only: call to book before you go. You can call yourself.');
   });
 
-  it("the children's service: the note no longer gives referral rules no working source states", () => {
-    const t = buildSARCInfo({ ...createSession('t'), ageCategory: '16-17' } as SessionState);
-    expect(t).toContain('Call for advice or to make an appointment before you go.');
-    expect(t).not.toContain('Under 13 must be referred');
+  it("the children's service: the note stays on its card, without referral rules no working source states", () => {
+    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), ageCategory: '16-17' } as SessionState);
+    expect(cards(t)).toHaveLength(1);
+    expect(cards(t)[0].description).toBe('Call for advice or to make an appointment before you go.');
   });
 
-  it('Blue Sky stays off every screen', () => {
-    const t = buildSARCInfo(createSession('t'));
-    expect(t).not.toContain('Blue Sky');
+  it('where age is not known, exactly two cards, each saying who it is for, each with its note', () => {
+    const t = 'Here is who can help.' + buildSARCInfo(createSession('t'));
+    const [adult, young] = cards(t);
+    expect(cards(t)).toHaveLength(2);
+    expect(adult.description).toBe('For people aged 18 and over. Appointments only: call to book before you go. You can call yourself.');
+    expect(young.description).toBe("If you're under 18. Call for advice or to make an appointment before you go.");
   });
 });
 
 describe('under-16 route', () => {
-  it("shows the children's sexual assault service in a West Midlands area", () => {
-    const { text } = buildUnder16Exit({ ...createSession('t'), localAuthority: 'Walsall' });
-    expect(text).toContain('UNDER 18 SEXUAL ASSAULT SERVICE\nWest Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)\n0330 223 0099');
-    expect(text.indexOf('Childline')).toBeLessThan(text.indexOf('UNDER 18 SEXUAL ASSAULT SERVICE'));
-    expect(text.trim()).toMatch(/999/);
-  });
+  test.each(AUDIENCES.map((a, i) => [i, a] as const))(
+    "the children's sexual assault service after Childline, 999 last, audience %i", (_i, a) => {
+      const { text } = buildUnder16Exit({ ...createSession('t'), ...a, localAuthority: 'Walsall' });
+      expect(text).toContain('UNDER 18 SEXUAL ASSAULT SERVICE\nWest Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)\n0330 223 0099');
+      expect(text.indexOf('Childline')).toBeLessThan(text.indexOf('UNDER 18 SEXUAL ASSAULT SERVICE'));
+      expect(text.trim()).toMatch(/call 999\.$/);
+      const c = cards(text).find(s => s.category === 'UNDER 18 SEXUAL ASSAULT SERVICE');
+      expect(c?.phone).toBe('0330 223 0099 (24/7, 365 days)');
+      expect(c?.website).toBe(safeguardingEndpoints.sarc.under_18.url);
+      expect(c?.description).toBe('Call for advice or to make an appointment before you go.');
+    });
+});
 
-  it('the service shows as its own card', () => {
-    const { text } = buildUnder16Exit({ ...createSession('t'), localAuthority: 'Coventry' });
-    const c = parseServiceContent(text).services.find(s => s.category === 'UNDER 18 SEXUAL ASSAULT SERVICE');
-    expect(c?.phone).toContain('0330 223 0099');
-    expect(c?.website).toBe(safeguardingEndpoints.sarc.under_18.url);
+describe('call links dial the number only', () => {
+  test.each([
+    ['0330 223 0099 (24/7, 365 days)', 'tel:03302230099'],
+    ['0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)', 'tel:08088000028'],
+    ['0121 552 6448 (24-hour line)', 'tel:01215526448'],
+    ['0121 553 0090 (office line, Monday to Friday, 9am to 5pm)', 'tel:01215530090'],
+    ['116 123 (free, 24/7)', 'tel:116123'],
+    ['0800 1111', 'tel:08001111'],
+  ])('%s', (line, href) => expect(telHref(line)).toBe(href));
+
+  test.each(AREAS)('every call link on the domestic abuse exit in %s is a whole UK number', la => {
+    for (const c of cards(dvExit(la))) {
+      for (const p of [c.phone, ...(c.extraPhones ?? [])].filter((x): x is string => !!x)) {
+        expect(telHref(p)).toMatch(/^tel:(0\d{9,10}|\d{3,6})$/);
+      }
+    }
   });
 });

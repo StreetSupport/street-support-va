@@ -74,7 +74,6 @@ interface DVOrg {
   hours?: string;
   oohNote?: string;
   website?: string;
-  text_whatsapp?: string;
 }
 
 interface ImmigrationOrg {

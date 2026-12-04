@@ -350,6 +350,9 @@ export interface UserProfile {
 export interface ServiceCard {
   name: string;
   phone?: string;
+  // A second or third phone line on the same card, such as an office line
+  // after a 24-hour line (independent review of #104, 4 December 2026).
+  extraPhones?: string[];
   website?: string;
   description?: string;
   category: string;
