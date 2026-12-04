@@ -279,3 +279,16 @@ describe('someone keeping things steady who then says they have been told to lea
     expect(preventionReason(option).stateUpdates.currentGate).toBe('B7C_PREVENTION_URGENCY');
   });
 });
+
+describe('the council housing line on the results shows its out-of-hours number', () => {
+  test('someone with nowhere to stay in Wolverhampton sees the out-of-hours number beside the main line', () => {
+    const text = answer('6').result.text;
+    expect(text).toContain('01902 556789 (out of hours: 01902 552999)');
+  });
+
+  test('in Solihull, where one line is answered around the clock, only that line is shown', () => {
+    const text = answer('6', { localAuthority: 'Solihull' }).result.text;
+    expect(text).toContain('0121 717 1515');
+    expect(text).not.toContain('(out of hours:');
+  });
+});
