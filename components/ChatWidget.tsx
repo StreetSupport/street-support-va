@@ -219,9 +219,11 @@ export function parseServiceContent(text: string): ParsedContent {
   let closing = false;
   
   // Whether a phone number or a web address follows before the next gap or
-  // heading. A line starts a new card only if it does: otherwise it describes
-  // the card above, and a card with no way to reach the service is never shown
-  // (independent review of #104, 4 December 2026).
+  // heading. Straight after a card's lines, a line starts a new card only if
+  // one does: otherwise it describes the card above. After a gap, a name-like
+  // line is always a new card, so a listing without contact details is never
+  // folded into another organisation's card (independent review of #104,
+  // 4 December 2026).
   const contactFollows = (from: number): boolean => {
     for (let j = from + 1; j < lines.length; j++) {
       const t = lines[j].trim();
@@ -413,7 +415,7 @@ export function parseServiceContent(text: string): ParsedContent {
       } else {
         currentService.phone = trimmed;
       }
-    } else if (looksLikeOrgName && currentService.phone && contactFollows(i)) {
+    } else if (looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())) {
       services.push(currentService as ServiceCard);
       currentService = { 
         name: trimmed, 
@@ -451,8 +453,8 @@ export function parseServiceContent(text: string): ParsedContent {
 // the hours in brackets after it. "0330 223 0099 (24/7, 365 days)" was
 // dialling 03302230099247365 (independent review of #104, 4 December 2026).
 export function telHref(phoneLine: string): string {
-  const m = phoneLine.match(/\+?\d[\d ]{4,}\d/);
-  return `tel:${(m ? m[0] : phoneLine).replace(/[^\d+]/g, '')}`;
+  const m = phoneLine.match(/\+?\d[\d ]*\d/);
+  return `tel:${(m ? m[0] : phoneLine.split('(')[0]).replace(/[^\d+]/g, '')}`;
 }
 
 function ServiceCardComponent({ service }: { service: ServiceCard }) {
@@ -510,9 +512,9 @@ function ServiceCardComponent({ service }: { service: ServiceCard }) {
       
       {/* Contact details - clear tappable buttons */}
       <div className="space-y-2 mb-3">
-        {[service.phone, ...(service.extraPhones ?? [])].filter((p): p is string => !!p).map(p => (
+        {[service.phone, ...(service.extraPhones ?? [])].filter((p): p is string => !!p).map((p, idx) => (
           <a 
-            key={p}
+            key={`${idx}-${p}`}
             href={telHref(p)} 
             className="flex items-center font-semibold text-sm bg-white rounded-lg px-3 py-2.5 transition-colors hover:bg-gray-50"
             style={{ color: SSN_COLORS.primary, border: `1px solid ${SSN_COLORS.grayBorder}` }}

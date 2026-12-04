@@ -161,13 +161,36 @@ describe('call links dial the number only', () => {
     ['0121 553 0090 (office line, Monday to Friday, 9am to 5pm)', 'tel:01215530090'],
     ['116 123 (free, 24/7)', 'tel:116123'],
     ['0800 1111', 'tel:08001111'],
+    ['111 (free, 24/7)', 'tel:111'],
+    ['999', 'tel:999'],
   ])('%s', (line, href) => expect(telHref(line)).toBe(href));
 
   test.each(AREAS)('every call link on the domestic abuse exit in %s is a whole UK number', la => {
     for (const c of cards(dvExit(la))) {
       for (const p of [c.phone, ...(c.extraPhones ?? [])].filter((x): x is string => !!x)) {
-        expect(telHref(p)).toMatch(/^tel:(0\d{9,10}|\d{3,6})$/);
+        expect(telHref(p)).toMatch(/^tel:(0\d{9,10}|111|116\d{3}|999)$/);
       }
     }
+  });
+});
+
+describe('listings without contact details', () => {
+  // After a gap, a name-like line is its own card, never folded into the card
+  // above it (independent review of #104, 4 December 2026).
+  it("keep their own card and never take another organisation's details", () => {
+    const text = [
+      'Here is what I found.', '',
+      'LOCAL SUPPORT',
+      'National Debtline', '0808 808 4000 (free)', 'https://nationaldebtline.org', 'Free debt advice.', '',
+      'Money Ready Midlands Hub', 'Money skills sessions for young people.', '',
+      'Citizens Advice Birmingham', '0808 278 7963', 'https://www.citizensadvice.org.uk',
+    ].join('\n');
+    const names = cards(text).map(c => c.name);
+    expect(names).toEqual(['National Debtline', 'Money Ready Midlands Hub', 'Citizens Advice Birmingham']);
+    const debt = cards(text)[0];
+    expect(debt.description).toBe('Free debt advice.');
+    const money = cards(text)[1];
+    expect(money.phone).toBeUndefined();
+    expect(money.website).toBeUndefined();
   });
 });
