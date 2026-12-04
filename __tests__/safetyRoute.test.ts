@@ -340,3 +340,20 @@ describe('Scotland: the national lines by jurisdiction', () => {
     expect(r.text).not.toContain('Rape Crisis England');
   });
 });
+
+describe('Rape Crisis online chat stays with Rape Crisis England & Wales', () => {
+  // #106 meeting #104 (independent review, 4 December 2026): the chat is for
+  // people living in England or Wales (helpline check, 4 December 2026).
+  const CHAT = 'Online chat: https://247sexualabusesupport.org.uk';
+  test('Scotland known: the female sexual violence exit has no England and Wales chat', () => {
+    const r = processInput(sessionAt('SA_GENDER_ASK', { jurisdiction: 'SCOTLAND', jurisdictionKnown: true }), '1');
+    expect(r.text).toContain('Rape Crisis Scotland');
+    expect(r.text).not.toContain('247sexualabusesupport');
+  });
+
+  test('nation not known: the chat line sits under England and Wales, before Rape Crisis Scotland', () => {
+    const r = processInput(sessionAt('SA_GENDER_ASK'), '1');
+    expect(r.text).toContain(`https://rapecrisis.org.uk\n${CHAT}`);
+    expect(r.text.indexOf(CHAT)).toBeLessThan(r.text.indexOf('Rape Crisis Scotland'));
+  });
+});

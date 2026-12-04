@@ -189,3 +189,22 @@ describe('a reading waiting to be confirmed, when the safety check steps in', ()
     delete process.env.VA_SAFETY_ROUTE;
   });
 });
+
+describe('a reading waiting to be confirmed, when the person opens "Help with staying safe" and goes back', () => {
+  // #100 meeting item 98 (independent review, 4 December 2026).
+  test('after "Go back", a typed "1" answers the question shown, not "yes" to the old reading', async () => {
+    process.env.VA_SAFETY_ROUTE = 'on';
+    reply('4');
+    const reflected = decode((await send('over twenty five', atAge())).s);
+    expect(reflected.aiReading?.choice).toBe(4);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { SAFETY_LINK_MESSAGE } = require('../lib/handlers/safetyDisclosureCheck') as { SAFETY_LINK_MESSAGE: string };
+    const opened = decode((await send(SAFETY_LINK_MESSAGE, reflected)).s);
+    expect(opened.aiReading ?? null).toBeNull();
+    const back = decode((await send('Go back', opened)).s);
+    expect(back.currentGate).toBe('B5_PROFILE_AGE');
+    const b = await send('1', back);
+    expect(b.m).toMatch(/Childline/);
+    delete process.env.VA_SAFETY_ROUTE;
+  });
+});

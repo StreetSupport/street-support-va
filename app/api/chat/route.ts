@@ -162,7 +162,12 @@ export async function POST(request: NextRequest) {
         ? handleSafetyLinkAnswer(session, message)
         : null;
     if (safetyLink) {
-      session = { ...session, ...safetyLink.stateUpdates };
+      // A reading waiting to be confirmed belongs to the question before the
+      // link, so it is cleared once the link changes the step: after "Go back",
+      // a typed "1" answers the question shown, not "yes" to the old reading
+      // (#100 meeting item 98; independent review, 4 December 2026).
+      const moved = Object.keys(safetyLink.stateUpdates ?? {}).length > 0;
+      session = { ...session, ...safetyLink.stateUpdates, ...(moved ? { aiReading: null, aiScopeReading: null } : {}) };
       return reply({
         s: encodeState(session),
         m: safetyLink.text,

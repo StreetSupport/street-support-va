@@ -410,7 +410,10 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   // (Managing Director, 1 December 2026).
   // Until the nation is known, Rape Crisis Scotland follows the England and
   // Wales line (technical lead's review of #106).
-  const ewLine = 'Rape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk';
+  // The whole England and Wales entry, its online chat included (#104), so the
+  // chat never ends up under Rape Crisis Scotland (#106 meeting #104;
+  // independent review, 4 December 2026).
+  const ewLine = 'Rape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk\nOnline chat: https://247sexualabusesupport.org.uk';
   const nation = knownNation(session);
   const result = nation === 'SCOTLAND' ? { ...exit, text: exit.text.replace(ewLine, RAPE_CRISIS_SCOTLAND) }
     : nation === null ? { ...exit, text: exit.text.replace(ewLine, `${ewLine}\n\n${RAPE_CRISIS_SCOTLAND}`) }
