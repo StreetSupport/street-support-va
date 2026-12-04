@@ -1695,6 +1695,20 @@ Which of these is closest to what is happening to them?
     options: ["Yes, I'm OK to carry on", "No, show me help now"]
   },
 
+  // Safety disclosure check (Safety Disclosure Check Design Note v1.0,
+  // section 3). Fixed wording, help first, approved by the Managing Director,
+  // 19 November 2026, with the quick exit note after it. No supporter wording:
+  // it only follows a first-person statement.
+  SAFETY_DISCLOSURE_CHECK: {
+    text: `If you're in immediate danger, call 999. It sounds like you might not be safe at the moment. Would you like to see help with staying safe?
+
+1. Yes, show me help with staying safe
+2. No, carry on
+
+${QUICK_EXIT_NOTE}`,
+    options: ['Yes, show me help with staying safe', 'No, carry on']
+  },
+
   SAFETY_OK_TO_CONTINUE__SUPPORTER: {
     text: `Thank you for telling me. Are they OK to carry on?
 
@@ -1846,7 +1860,7 @@ Once they are safe, I can help you find support services for them.`
     text: `I'm really sorry this is happening. You deserve support, and these services are here to help. They can talk through your options, help with safety planning, and connect you with emergency housing if needed. Everything is confidential.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1861,7 +1875,7 @@ If you're in immediate danger, call 999.`
     text: `These services can help right now with safety planning, emergency housing, and confidential support.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1887,7 +1901,7 @@ If they're in immediate danger, call 999.`
     text: `Here are the specialist contacts.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1904,7 +1918,7 @@ If they're in immediate danger, call 999.`
     text: `I'm really sorry this is happening. You deserve support, and these services are here to help. They can talk through your options, help with safety planning, and connect you with emergency housing if needed. Everything is confidential.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1919,7 +1933,7 @@ If you're in immediate danger, call 999.`
     text: `These services can help right now with safety planning, emergency housing, and confidential support.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 
@@ -1936,7 +1950,7 @@ If they're in immediate danger, call 999.`
     text: `Here are the specialist contacts.
 
 DOMESTIC ABUSE SUPPORT
-National Domestic Violence Helpline
+National Domestic Abuse Helpline
 0808 2000 247 (24/7, free, confidential)
 https://nationaldahelpline.org.uk
 

@@ -24,6 +24,7 @@ export type GateType =
   // Init & Gates
   | 'INIT'
   | 'GATE0_CRISIS_DANGER'
+  | 'CRISIS_UNCLEAR_HELP'
   | 'GATE1_INTENT'
   | 'GATE2_ROUTE_SELECTION'
   // Location Detection
@@ -108,6 +109,8 @@ export type GateType =
   // Safety from harm route (Safeguarding Contract 3.3)
   | 'SAFETY_TYPE_OF_HARM'
   | 'SAFETY_OK_TO_CONTINUE'
+  // Safety disclosure check (Safety Disclosure Check Design Note v1.0)
+  | 'SAFETY_DISCLOSURE_CHECK'
   // Crisis Location Gates
   | 'CRISIS_UNDER16_LOCATION'
   | 'CRISIS_FIRE_FLOOD_LOCATION'
@@ -265,6 +268,22 @@ export interface SessionState {
   safetyHarm?: 'DOMESTIC_ABUSE' | 'SEXUAL_VIOLENCE' | 'MODERN_SLAVERY' | 'OTHER' | null;
   // FGM was chosen: no website advice link, which has no FGM page (1 December 2026).
   safetyFgm?: boolean;
+  // Forced marriage or FGM chosen on the Safety route: the matching national
+  // line is added to the domestic abuse exits (29 November 2026).
+  safetyHarmDetail?: 'FORCED_MARRIAGE' | 'FGM' | null;
+  // Safety disclosure check (design note v1.0, sections 3 and 7). Held in the
+  // conversation's own state only, never logged: the families a clear No has
+  // used up, the families the message being asked about matched, and the
+  // question to go back to.
+  safetyCheckDeclined?: string[];
+  safetyCheckPending?: string[];
+  safetyCheckReturnGate?: GateType | null;
+  // Who someone came in as, where a Yes at the check switched them to their
+  // own wording: the session-end record keeps this, so the check changes
+  // nothing recorded (Managing Director, 26 November 2026).
+  safetyCheckCameAs?: 'SUPPORTER' | 'PROFESSIONAL' | null;
+  // The check has been asked once more after an unclear answer (#95 review).
+  safetyCheckAskedAgain?: boolean;
   dvGender: string | null;
   dvChildren: boolean | null;
   saGender: string | null;

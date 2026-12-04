@@ -6,6 +6,7 @@ import type { GateType, SessionState } from '../lib/types';
 import { createSession, processInput, interceptUnder16Age } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
 import { startSafetyRoute, parseSafetyChoice, isSafetyGate } from '../lib/handlers/safety';
+import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK } from '../lib/handlers/crisis';
 
 function sessionAt(gate: GateType, extra: Partial<SessionState> = {}): SessionState {
   return { ...createSession('test'), currentGate: gate, ...extra };
@@ -58,8 +59,8 @@ describe('Safety from harm route', () => {
     expect(result.sessionEnded).toBe(true);
     expect(result.options).toBeUndefined();
     expect(session.safeguardingType).toBe('DOMESTIC_ABUSE');
-    expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Violence Helpline'));
-    for (const l of ['National Domestic Violence Helpline', 'ManKind Initiative', 'Galop']) expect(result.text).toContain(l);
+    expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Abuse Helpline'));
+    for (const l of ['National Domestic Abuse Helpline', 'ManKind Initiative', 'Galop']) expect(result.text).toContain(l);
     expect(result.text.indexOf('Galop')).toBeLessThan(result.text.indexOf('Shelter - Domestic Violence Advice'));
   });
 
@@ -123,14 +124,13 @@ describe('Safety from harm route', () => {
     const s = sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: null });
     const r = processInput(s, '1');
     expect(r.sessionEnded).toBe(true);
-    expect(r.text).toContain('National Domestic Violence Helpline');
+    expect(r.text).toContain('National Domestic Abuse Helpline');
   });
 
   test('domestic abuse followed through: the exit marks the session as a domestic abuse safeguarding exit', () => {
-    let { session } = walk(1, 1);
-    let r = processInput(session, '1'); // Female
-    session = { ...session, ...r.stateUpdates };
-    r = processInput(session, '2'); // no children
+    const { session } = walk(1, 1);
+    // Female: straight to the exit, no children question (#93; Managing Director, 26 November 2026)
+    const r = processInput(session, '1');
     expect(r.sessionEnded).toBe(true);
     expect(r.stateUpdates?.safeguardingTriggered).toBe(true);
     expect(r.stateUpdates?.safeguardingType).toBe('DOMESTIC_ABUSE');
@@ -151,10 +151,43 @@ describe('Safety from harm route', () => {
     const { result, session } = walk(7, 1);
     expect(result.sessionEnded).toBe(true);
     expect(session.safeguardingType).toBe('SAFETY_GENERAL');
-    for (const l of ['National Domestic Violence Helpline', 'Rape Crisis', 'Modern Slavery & Exploitation Helpline', 'Salvation Army']) {
+    for (const l of ['National Domestic Abuse Helpline', 'Rape Crisis', 'Modern Slavery & Exploitation Helpline', 'Salvation Army', 'Forced Marriage Unit', 'NSPCC FGM Helpline']) {
       expect(result.text).toContain(l);
     }
-    expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Violence Helpline'));
+    expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Abuse Helpline'));
+  });
+
+  // Forced marriage and FGM: the matching national line with the domestic abuse
+  // lines (Managing Director, 29 November 2026).
+  test.each([[2, 'Forced Marriage Unit', '020 7008 0151'], [3, 'NSPCC FGM Helpline', '0800 028 3550']])(
+    'option %s, help now and through the tailored flow: the matching line is shown', (opt, name, phone) => {
+      const extra = { v4Option: 'safety' as const, localAuthority: 'Wolverhampton' };
+      const now = walk(opt, 2, extra).result;
+      expect(now.text).toContain(name);
+      expect(now.text).toContain(phone);
+      expect(now.text.indexOf('National Domestic Abuse Helpline')).toBeLessThan(now.text.indexOf(name));
+      // Every gender answer, through to its exit.
+      for (const gender of ['1', '2', '3', '4']) {
+        let { session } = walk(opt, 1, extra);
+        let ended = false;
+        for (const a of [gender, '2']) {
+          const r = processInput(session, a);
+          session = { ...session, ...r.stateUpdates };
+          if (r.sessionEnded) { expect([gender, r.text.includes(name), r.text.includes(phone)]).toEqual([gender, true, true]); ended = true; break; }
+        }
+        expect([gender, ended]).toEqual([gender, true]);
+      }
+    });
+
+  test('option 1 (someone close hurting them): no forced marriage or FGM line', () => {
+    const r = walk(1, 2, { v4Option: 'safety', localAuthority: 'Wolverhampton' }).result;
+    expect(r.text).not.toContain('Forced Marriage Unit');
+    expect(r.text).not.toContain('NSPCC FGM Helpline');
+  });
+
+  test('the Forced Marriage Unit shows its email', () => {
+    expect(walk(2, 2, { v4Option: 'safety', localAuthority: 'Wolverhampton' }).result.text).toContain('fmu@fcdo.gov.uk');
+    expect(walk(7, 1).result.text).toContain('fmu@fcdo.gov.uk');
   });
 
   test('an unclear answer asks again rather than guessing', () => {
@@ -204,5 +237,38 @@ describe('Safety from harm route', () => {
       const opts = getPhrase(key, false)?.options ?? [];
       expect(opts.some(o => /report/i.test(o))).toBe(false);
     }
+  });
+});
+
+// The Safety route's help-now and general screens show the same national lines
+// as the crisis question's general exits, with who each is for and when it is
+// open (Managing Director, 30 November 2026).
+
+describe('The shared national lines on the Safety route', () => {
+  test('domestic abuse, help now: the three lines exactly as on the general exit', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'DOMESTIC_ABUSE' }), '2');
+    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`);
+    expect(r.text).toContain('Monday to Friday, 10am to 4pm, not bank holidays');
+    expect(r.text).toContain("see galop.org.uk for today's hours");
+  });
+
+  test('sexual violence, help now: the three lines exactly as on the general exit', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
+    expect(r.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
+    expect(r.text).toContain('Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252');
+  });
+
+  test('the general Safety screen uses the same blocks, with all three domestic abuse lines', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'OTHER' }), '1');
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`);
+    expect(r.text).toContain(RAPE_CRISIS);
+  });
+
+  test('the helpline is called by its own name in the shared block and every phrase', () => {
+    expect(NDAH.startsWith('National Domestic Abuse Helpline')).toBe(true);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { phrasebank } = require('../lib/phrasebank') as { phrasebank: Record<string, { text: string }> };
+    const old = Object.entries(phrasebank).filter(([, p]) => /National Domestic Violence Helpline/.test(p.text)).map(([k]) => k);
+    expect(old).toEqual([]);
   });
 });

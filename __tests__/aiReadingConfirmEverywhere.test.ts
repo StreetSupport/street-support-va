@@ -171,3 +171,21 @@ describe('the opening says plainly that AI is used', () => {
     expect(b.m).not.toContain('999');
   });
 });
+
+describe('a reading waiting to be confirmed, when the safety check steps in', () => {
+  test('after the check, the question is answered afresh, not by the old reading', async () => {
+    process.env.VA_SAFETY_ROUTE = 'on';
+    reply('3');
+    const reflected = decode((await send('in my twenties', atAge())).s);
+    expect(reflected.aiReading?.choice).toBe(3);
+    const asked = decode((await send('my partner hits me', reflected)).s);
+    expect(asked.currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+    expect(asked.aiReading ?? null).toBeNull();
+    const back = decode((await send('No', asked)).s);
+    expect(back.currentGate).toBe('B5_PROFILE_AGE');
+    // "1" now answers the age question itself (Under 16), not "yes" to the old 18-24 reading.
+    const b = await send('1', back);
+    expect(b.m).toMatch(/Childline/);
+    delete process.env.VA_SAFETY_ROUTE;
+  });
+});
