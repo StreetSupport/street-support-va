@@ -44,7 +44,9 @@ import { handleSafetyTypeOfHarm, handleSafetyOkToContinue, isSafetyGate, parseSa
 import { firstOption, partsFor, visibleFirstOptions, type FirstOptionId } from './data/v4Categories';
 import { buildUnder16Exit, childrenServicesData } from './handlers/shared';
 import { getServicePool } from './data/servicePool';
-import { DIGNITY_OFFER, HOUSING_OFFER_OPTIONS, NOTICING_UNCLEAR, noticingDangerLine, noticingUnclear, awarenessLine, housingOfferText, isDignityChoice, noticingMultiSelect, noticingOptions, noticingOutcome, noticingText, parseNoticing, takesNoticingStep, NO_PLACE_TO_START, notSureMultiSelect, notSureOptions, notSureOutcome, notSureText } from './noticing';
+import { getPlacesPool } from './data/placesToStart';
+import { placesText, youthProvisionFor, youthProvisionText } from './placeToStart';
+import { DIGNITY_OFFER, HOUSING_OFFER_OPTIONS, NOTICING_UNCLEAR, noticingDangerLine, noticingUnclear, awarenessLine, housingOfferText, isDignityChoice, noticingMultiSelect, noticingOptions, noticingOutcome, noticingText, parseNoticing, takesNoticingStep, noPlaceToStart, notSureMultiSelect, notSureOptions, notSureOutcome, notSureText, type PlaceToStartReason } from './noticing';
 import {
   handleLocationConsent,
   handleLocationPostcode,
@@ -570,14 +572,39 @@ function nextProfileQuestion(session: SessionState, after?: 'age' | 'gender' | '
   return finishWithResults(session, session.notSureAware ? awarenessLine(session) : undefined);
 }
 
-// The in-person route for "not sure where to start": a place to start where
-// one can be offered; the assistant cannot read them yet (work item 20), so
-// for now the line and the first question again (Managing Director,
-// 8 November 2026), without "not sure where to start", so it cannot lead
-// round in a circle (#73 review; Managing Director, 26 November 2026).
-function notSureInPerson(session: SessionState, updates: Partial<SessionState>): RoutingResult {
+// The in-person route for "not sure where to start" (design paper 3.5;
+// Managing Director, 30 November 2026). Age first, because it decides what is
+// offered: the under-16 exit, youth provision for 16 and 17 year olds, or a
+// place to start. Where age is already known, straight to the offer.
+function notSureInPerson(session: SessionState, updates: Partial<SessionState>, reason: PlaceToStartReason): RoutingResult {
+  if (session.ageCategory) return placeToStartOffer({ ...session, ...updates }, reason);
+  const ask = phrase('B5_PROFILE_AGE', session.isSupporter);
+  return { ...ask, stateUpdates: { ...updates, currentGate: 'B5_PROFILE_AGE', placeToStartReason: reason } };
+}
+
+// What a person is offered on the in-person route, once age is known. Youth
+// provision in the borough for 16 and 17 year olds; otherwise places to start
+// within 5 km, read this turn (liveReadGates.ts, placesReadThisTurn). Where
+// there is none, the honest line and the first question again, without "not
+// sure where to start", so it cannot lead round in a circle (#73 review).
+function placeToStartOffer(session: SessionState, reason: PlaceToStartReason): RoutingResult {
+  const cleared: Partial<SessionState> = { placeToStartReason: null, ageCategory: session.ageCategory };
+  const additionalNeeds = getPhrase('TERMINAL_ADDITIONAL_NEEDS', session.isSupporter);
+  const ending = (text: string): RoutingResult => ({
+    text: `${text}${additionalNeeds?.text ?? ''}`,
+    options: additionalNeeds?.options,
+    stateUpdates: { ...cleared, currentGate: 'TERMINAL_ADDITIONAL_NEEDS' as const, terminalOutcome: 'place_to_start' },
+    sessionEnded: false,
+  });
+  if (session.ageCategory === '16-17') {
+    const youth = youthProvisionFor(session.localAuthority);
+    if (youth.length > 0) return ending(youthProvisionText(youth, session));
+  }
+  const pool = getPlacesPool();
+  const places = pool?.status === 'ready' ? pool.places : [];
+  if (places.length > 0) return ending(placesText(places, reason, session.isSupporter));
   const menu = firstQuestionWithoutNotSure(session);
-  return { ...menu, text: `${NO_PLACE_TO_START}\n\n${menu.text}`, stateUpdates: { ...menu.stateUpdates, ...updates, notSureInPersonShown: true } };
+  return { ...menu, text: `${noPlaceToStart(session.isSupporter)}\n\n${menu.text}`, stateUpdates: { ...menu.stateUpdates, ...cleared, notSureInPersonShown: true } };
 }
 
 // The first question with "not sure where to start" left off. It is the last
@@ -2005,7 +2032,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
         // not offered the noticing question (3.5), so they go to the in-person
         // route.
         const ns = { v4Option: 'not-sure', v4Choice: null, supportNeed: 'V4:not-sure', needCount, unclearCount: 0 };
-        if (session.isSupporter) return notSureInPerson(session, ns);
+        if (session.isSupporter) return notSureInPerson(session, ns, 'not-sure');
         return { text: notSureText(), options: notSureOptions(), multiSelect: notSureMultiSelect(), stateUpdates: { currentGate: 'B5_NOT_SURE', noticingAsked: true, ...ns } };
       }
 
@@ -2084,7 +2111,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
       if (!picked) {
         // Ask once more; after that, the in-person route, so no one is held here.
         if (session.unclearCount >= 1) {
-          const r = notSureInPerson(session, { unclearCount: 0 });
+          const r = notSureInPerson(session, { unclearCount: 0 }, 'not-sure');
           return { ...r, text: `${noticingDangerLine(session.isSupporter)}\n\n${r.text}` };
         }
         return { text: `${noticingUnclear(session.isSupporter)}\n\n${notSureText()}`, options: notSureOptions(), multiSelect: notSureMultiSelect(), stateUpdates: { currentGate: 'B5_NOT_SURE', unclearCount: session.unclearCount + 1 } };
@@ -2098,7 +2125,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
         const r = startSafetyRoute(session);
         return { ...r, stateUpdates: { ...r.stateUpdates, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', unclearCount: 0 } };
       }
-      if (outcome.kind === 'in-person') return notSureInPerson(session, { unclearCount: 0 });
+      if (outcome.kind === 'in-person') return notSureInPerson(session, { unclearCount: 0 }, outcome.reason);
       // Housing, or the first pressure ticked that has a topic: as if chosen on
       // the first question. "Not sure" was counted as the need, so it is not
       // counted twice.
@@ -2161,6 +2188,16 @@ export function processInput(session: SessionState, input: string): RoutingResul
       let mappedProfAge = profAge;
       if (profAge === '25 or over') mappedProfAge = '25+';
       const profYouthFlag = choice === 2;
+
+      // The in-person route: age decides what is offered (placeToStartOffer).
+      // An answer that cannot be read asks again, so no one is offered a place
+      // without an age.
+      if (session.placeToStartReason) {
+        if (!mappedProfAge) {
+          return { ...phrase('B5_PROFILE_AGE', session.isSupporter), stateUpdates: { currentGate: 'B5_PROFILE_AGE' } };
+        }
+        return placeToStartOffer({ ...session, ageCategory: mappedProfAge }, session.placeToStartReason);
+      }
 
       // Emergency Housing, 16 or 17: ask whether they are in care or have a
       // social worker, on every route. It decides whether their worker or duty
