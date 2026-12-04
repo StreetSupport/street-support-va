@@ -1626,6 +1626,31 @@ ${QUICK_EXIT_NOTE}`,
     options: ['Yes, show me help with staying safe', 'No, carry on']
   },
 
+  // The visible way in: the "Help with staying safe" link (design paper H13;
+  // Safety Disclosure Check Bounded List Proposal, point 1). The person has
+  // chosen it, so the screen confirms their choice rather than offering
+  // (Managing Director, 30 November 2026, option 2). 999 first, the quick exit
+  // note after it, as on the check's question.
+  SAFETY_LINK_CONFIRM: {
+    text: `If you're in immediate danger, call 999. This will show help with staying safe from abuse, exploitation or harm.
+
+1. Show me help with staying safe
+2. Go back
+
+${QUICK_EXIT_NOTE}`,
+    options: ['Show me help with staying safe', 'Go back']
+  },
+
+  SAFETY_LINK_CONFIRM__SUPPORTER: {
+    text: `If they're in immediate danger, call 999. This will show help with staying safe from abuse, exploitation or harm.
+
+1. Show help with staying safe
+2. Go back
+
+${QUICK_EXIT_NOTE}`,
+    options: ['Show help with staying safe', 'Go back']
+  },
+
   SAFETY_OK_TO_CONTINUE__SUPPORTER: {
     text: `Thank you for telling me. Are they OK to carry on?
 
