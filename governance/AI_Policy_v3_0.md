@@ -212,7 +212,7 @@ We're building a replacement assistant on Claude, through Anthropic's API. It is
 It's designed so that:
 
 - It only asks the questions needed for the help someone is looking for. Sensitive questions, such as about sexual orientation or convictions, are only asked where the answer changes what we can show them, and people can always choose not to answer.
-- Answers are used during the conversation to find the right services. We don't store conversations, and our analytics record categories, not what people typed. If someone types something the assistant can't match to an option, that one message goes to Anthropic to be understood. Anthropic keeps it for up to 30 days (up to two years if its safety checks flag it), and its terms say it may not train its models on it.
+- Answers are used during the conversation to find the right services. We don't store conversations, and our analytics record categories, not what people typed. At the opening question and the advice topic screens, what someone types in their own words goes to Anthropic, to check whether it's about housing or support, or is an advice question. After that, only a message the assistant can't match to an option goes. Either way it's one message, and the assistant shows what it understood and acts on it only once the person confirms. Anthropic keeps it for up to 30 days (up to two years if its safety checks flag it), and its terms say it may not train its models on it.
 - Safety routing is fixed, not left to AI judgement. If someone says they're in danger, the assistant directs them to human help in the same way every time.
 - Its safety behaviour is checked by automated tests every time the code changes.
 
