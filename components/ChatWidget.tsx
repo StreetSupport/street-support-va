@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { EXIT_TAB_TITLE, EXIT_URL, NO_REFERRER_META, SHIFT_WINDOW_MS, TRANSPARENT_ICON, createShiftCounter, performExit, shiftPrompt, shouldReloadOnPageShow } from '@/lib/quickExit';
 import type { ServiceCard } from '@/lib/types';
+import { notifyHost } from '@/lib/hostSignal';
 
 // True when the VA is shown inside another page's iframe.
 function inFrame(): boolean {
@@ -708,6 +709,14 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
       first.focus();
     }
   }, []);
+
+  // Tell the page holding the VA whether it is open, so the website can hide its
+  // own phone exit bar while the VA's shows (lib/hostSignal.ts). Closed again
+  // when the widget goes away.
+  useEffect(() => {
+    notifyHost(isOpen, window);
+    return () => { if (isOpen) notifyHost(false, window); };
+  }, [isOpen]);
 
   // Attach focus trap while open
   useEffect(() => {
