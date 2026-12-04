@@ -581,7 +581,7 @@ function notSureInPerson(session: SessionState, updates: Partial<SessionState>):
 
 // The first question with "not sure where to start" left off. It is the last
 // option, so the others keep their numbers.
-function firstQuestionWithoutNotSure(session: SessionState): RoutingResult {
+export function firstQuestionWithoutNotSure(session: SessionState): RoutingResult {
   const menu = phrase('B5_MAIN_SUPPORT_NEED', session.isSupporter);
   const all = menu.options ?? [];
   if (!/not sure where to start/i.test(all[all.length - 1] ?? '')) return menu;
