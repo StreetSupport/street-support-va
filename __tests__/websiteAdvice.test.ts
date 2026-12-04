@@ -391,3 +391,13 @@ describe('A typed question is reflected back before any answer', () => {
     expect(again.s.currentGate).toBe('ADVICE_TYPED_CONFIRM');
   });
 });
+
+describe('the advice boundary line', () => {
+  // Matches the website's "About this advice": the assistant can't say what a
+  // council or service will decide (Managing Director, 4 December 2026).
+  test.each([false, true])('says it cannot tell anyone what a council or service will decide (supporter: %s)', supporter => {
+    const t = getPhrase('ADVICE_BOUNDARY', supporter)?.text ?? '';
+    expect(t).toContain("I can't tell you what a council or service will decide.");
+    expect(t).toContain('how things usually work');
+  });
+});

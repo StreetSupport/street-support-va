@@ -148,11 +148,11 @@ This is entirely up to you - which would you prefer?
   // ============================================================
 
   ADVICE_BOUNDARY: {
-    text: `I can explain how things usually work, but for advice about your specific situation it's best to speak to a specialist service. I can help you find one.`
+    text: `I can explain how things usually work, but I can't tell you what a council or service will decide. For advice about your specific situation, it's best to speak to a specialist service. I can help you find one.`
   },
 
   ADVICE_BOUNDARY__SUPPORTER: {
-    text: `I can explain how things usually work, but for advice about their specific situation it's best to speak to a specialist service. I can help you find one.`
+    text: `I can explain how things usually work, but I can't tell you what a council or service will decide. For advice about their specific situation, it's best to speak to a specialist service. I can help you find one.`
   },
 
   ADVICE_BRIDGE: {
