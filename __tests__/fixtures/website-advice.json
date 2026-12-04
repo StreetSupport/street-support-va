@@ -1,0 +1,541 @@
+{
+  "_note": "Test fixture: the shape of the website feed /api/advice?location=birmingham, with its question ids and categories as of 1 December 2026 (website branch feat/advice-section-2026-12-01). Titles and answers are placeholders, not the advice. Refresh the ids when the website changes them.",
+  "location": "birmingham",
+  "questions": [
+    {
+      "id": "everyday.clothes_toiletries",
+      "order": 170,
+      "topic": "everyday",
+      "title": "Question everyday.clothes_toiletries",
+      "shortAnswer": "Short answer for everyday.clothes_toiletries.",
+      "shortAnswerSupporter": "Supporter short answer for everyday.clothes_toiletries.",
+      "findHelp": {
+        "cat": "essentials",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "everyday.food",
+      "order": 160,
+      "topic": "everyday",
+      "title": "Question everyday.food",
+      "shortAnswer": "Short answer for everyday.food.",
+      "shortAnswerSupporter": "Supporter short answer for everyday.food.",
+      "findHelp": {
+        "cat": "food",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "health.doctor",
+      "order": 210,
+      "topic": "health",
+      "title": "Question health.doctor",
+      "shortAnswer": "Short answer for health.doctor.",
+      "shortAnswerSupporter": "Supporter short answer for health.doctor.",
+      "findHelp": {
+        "cat": "health",
+        "subcat": "physical-health",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "health.drink_drugs_gambling",
+      "order": 240,
+      "topic": "health",
+      "title": "Question health.drink_drugs_gambling",
+      "shortAnswer": "Short answer for health.drink_drugs_gambling.",
+      "shortAnswerSupporter": "Supporter short answer for health.drink_drugs_gambling.",
+      "findHelp": {
+        "cat": "addiction",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "health.mental_health",
+      "order": 230,
+      "topic": "health",
+      "title": "Question health.mental_health",
+      "shortAnswer": "Short answer for health.mental_health.",
+      "shortAnswerSupporter": "Supporter short answer for health.mental_health.",
+      "findHelp": {
+        "cat": "health",
+        "subcat": "mental-health",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "health.needles",
+      "order": 250,
+      "topic": "health",
+      "title": "Question health.needles",
+      "shortAnswer": "Short answer for health.needles.",
+      "shortAnswerSupporter": "Supporter short answer for health.needles.",
+      "findHelp": {
+        "cat": "addiction",
+        "subcat": "drugs",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "health.prescriptions",
+      "order": 220,
+      "topic": "health",
+      "title": "Question health.prescriptions",
+      "shortAnswer": "Short answer for health.prescriptions.",
+      "shortAnswerSupporter": "Supporter short answer for health.prescriptions.",
+      "findHelp": {
+        "cat": "health",
+        "subcat": "physical-health",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "health.sex_work",
+      "order": 260,
+      "topic": "health",
+      "title": "Question health.sex_work",
+      "shortAnswer": "Short answer for health.sex_work.",
+      "shortAnswerSupporter": "Supporter short answer for health.sex_work.",
+      "findHelp": {
+        "cat": "health",
+        "subcat": "sexual-health",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "helping.someone_else",
+      "order": 320,
+      "topic": "helping",
+      "title": "Question helping.someone_else",
+      "shortAnswer": "Short answer for helping.someone_else.",
+      "shortAnswerSupporter": "Supporter short answer for helping.someone_else.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.advocacy",
+      "order": 100,
+      "topic": "housing",
+      "title": "Question housing.advocacy",
+      "shortAnswer": "Short answer for housing.advocacy.",
+      "shortAnswerSupporter": "Supporter short answer for housing.advocacy.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.ask_council",
+      "order": 80,
+      "topic": "housing",
+      "title": "Question housing.ask_council",
+      "shortAnswer": "Short answer for housing.ask_council.",
+      "shortAnswerSupporter": "Supporter short answer for housing.ask_council.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.asked_to_leave",
+      "order": 60,
+      "topic": "housing",
+      "title": "Question housing.asked_to_leave",
+      "shortAnswer": "Short answer for housing.asked_to_leave.",
+      "shortAnswerSupporter": "Supporter short answer for housing.asked_to_leave.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.council_no_place",
+      "order": 90,
+      "topic": "housing",
+      "title": "Question housing.council_no_place",
+      "shortAnswer": "Short answer for housing.council_no_place.",
+      "shortAnswerSupporter": "Supporter short answer for housing.council_no_place.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "emergency-accommodation",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.notice",
+      "order": 70,
+      "topic": "housing",
+      "title": "Question housing.notice",
+      "shortAnswer": "Short answer for housing.notice.",
+      "shortAnswerSupporter": "Supporter short answer for housing.notice.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.rent_arrears",
+      "order": 50,
+      "topic": "housing",
+      "title": "Question housing.rent_arrears",
+      "shortAnswer": "Short answer for housing.rent_arrears.",
+      "shortAnswerSupporter": "Supporter short answer for housing.rent_arrears.",
+      "findHelp": {
+        "cat": "finance",
+        "subcat": "debt-and-money-management",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.settling_in",
+      "order": 120,
+      "topic": "housing",
+      "title": "Question housing.settling_in",
+      "shortAnswer": "Short answer for housing.settling_in.",
+      "shortAnswerSupporter": "Supporter short answer for housing.settling_in.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "tenancy-setup",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.social_housing",
+      "order": 110,
+      "topic": "housing",
+      "title": "Question housing.social_housing",
+      "shortAnswer": "Short answer for housing.social_housing.",
+      "shortAnswerSupporter": "Supporter short answer for housing.social_housing.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "housing.worried_losing_home",
+      "order": 40,
+      "topic": "housing",
+      "title": "Question housing.worried_losing_home",
+      "shortAnswer": "Short answer for housing.worried_losing_home.",
+      "shortAnswerSupporter": "Supporter short answer for housing.worried_losing_home.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "immigration.not_british",
+      "order": 270,
+      "topic": "immigration",
+      "title": "Question immigration.not_british",
+      "shortAnswer": "Short answer for immigration.not_british.",
+      "shortAnswerSupporter": "Supporter short answer for immigration.not_british.",
+      "findHelp": {
+        "cat": "immigration",
+        "subcat": "asylum-immigration-and-entitlements",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "money.benefits",
+      "order": 190,
+      "topic": "money",
+      "title": "Question money.benefits",
+      "shortAnswer": "Short answer for money.benefits.",
+      "shortAnswerSupporter": "Supporter short answer for money.benefits.",
+      "findHelp": {
+        "cat": "finance",
+        "subcat": "benefits",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "money.bills_debt",
+      "order": 180,
+      "topic": "money",
+      "title": "Question money.bills_debt",
+      "shortAnswer": "Short answer for money.bills_debt.",
+      "shortAnswerSupporter": "Supporter short answer for money.bills_debt.",
+      "findHelp": {
+        "cat": "finance",
+        "subcat": "debt-and-money-management",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "money.emergency",
+      "order": 200,
+      "topic": "money",
+      "title": "Question money.emergency",
+      "shortAnswer": "Short answer for money.emergency.",
+      "shortAnswerSupporter": "Supporter short answer for money.emergency.",
+      "findHelp": {
+        "cat": "finance",
+        "subcat": "grants",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "safety.domestic_abuse",
+      "order": 130,
+      "topic": "safety",
+      "title": "Question safety.domestic_abuse",
+      "shortAnswer": "Short answer for safety.domestic_abuse.",
+      "shortAnswerSupporter": "Supporter short answer for safety.domestic_abuse.",
+      "findHelp": {
+        "cat": "safety-from-harm",
+        "subcat": "domestic-abuse",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "safety.exploitation",
+      "order": 150,
+      "topic": "safety",
+      "title": "Question safety.exploitation",
+      "shortAnswer": "Short answer for safety.exploitation.",
+      "shortAnswerSupporter": "Supporter short answer for safety.exploitation.",
+      "findHelp": {
+        "cat": "safety-from-harm",
+        "subcat": "modern-slavery-and-trafficking",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "safety.sexual_violence",
+      "order": 140,
+      "topic": "safety",
+      "title": "Question safety.sexual_violence",
+      "shortAnswer": "Short answer for safety.sexual_violence.",
+      "shortAnswerSupporter": "Supporter short answer for safety.sexual_violence.",
+      "findHelp": {
+        "cat": "safety-from-harm",
+        "subcat": "sexual-violence",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "situations.armed_forces",
+      "order": 300,
+      "topic": "situations",
+      "title": "Question situations.armed_forces",
+      "shortAnswer": "Short answer for situations.armed_forces.",
+      "shortAnswerSupporter": "Supporter short answer for situations.armed_forces.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "situations.care_leaver",
+      "order": 290,
+      "topic": "situations",
+      "title": "Question situations.care_leaver",
+      "shortAnswer": "Short answer for situations.care_leaver.",
+      "shortAnswerSupporter": "Supporter short answer for situations.care_leaver.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "situations.leaving_prison",
+      "order": 280,
+      "topic": "situations",
+      "title": "Question situations.leaving_prison",
+      "shortAnswer": "Short answer for situations.leaving_prison.",
+      "shortAnswerSupporter": "Supporter short answer for situations.leaving_prison.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "situations.lgbtq",
+      "order": 310,
+      "topic": "situations",
+      "title": "Question situations.lgbtq",
+      "shortAnswer": "Short answer for situations.lgbtq.",
+      "shortAnswerSupporter": "Supporter short answer for situations.lgbtq.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "housing-advice",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "situations.parents",
+      "order": 315,
+      "topic": "situations",
+      "title": "Question situations.parents",
+      "shortAnswer": "Short answer for situations.parents.",
+      "shortAnswerSupporter": "Supporter short answer for situations.parents.",
+      "findHelp": {
+        "cat": "essentials",
+        "subcat": "baby-items",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "start.not_sure",
+      "order": 30,
+      "topic": "start",
+      "title": "Question start.not_sure",
+      "shortAnswer": "Short answer for start.not_sure.",
+      "shortAnswerSupporter": "Supporter short answer for start.not_sure.",
+      "findHelp": {
+        "cat": null,
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "urgent.immediate_danger",
+      "order": 10,
+      "topic": "urgent",
+      "title": "Question urgent.immediate_danger",
+      "shortAnswer": "Short answer for urgent.immediate_danger.",
+      "shortAnswerSupporter": "Supporter short answer for urgent.immediate_danger.",
+      "findHelp": {
+        "cat": "safety-from-harm",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "urgent.sleep_tonight",
+      "order": 20,
+      "topic": "urgent",
+      "title": "Question urgent.sleep_tonight",
+      "shortAnswer": "Short answer for urgent.sleep_tonight.",
+      "shortAnswerSupporter": "Supporter short answer for urgent.sleep_tonight.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "emergency-accommodation",
+        "linkText": ""
+      }
+    }
+  ],
+  "localQuestions": [
+    {
+      "id": "local.mental_health",
+      "order": 9010,
+      "topic": "local",
+      "title": "Question local.mental_health",
+      "shortAnswer": "Short answer for local.mental_health.",
+      "shortAnswerSupporter": "Supporter short answer for local.mental_health.",
+      "findHelp": {
+        "cat": "health",
+        "subcat": "mental-health",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.sarc",
+      "order": 9020,
+      "topic": "local",
+      "title": "Question local.sarc",
+      "shortAnswer": "Short answer for local.sarc.",
+      "shortAnswerSupporter": "Supporter short answer for local.sarc.",
+      "findHelp": {
+        "cat": "safety-from-harm",
+        "subcat": "sexual-violence",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.sex_work_health",
+      "order": 9040,
+      "topic": "local",
+      "title": "Question local.sex_work_health",
+      "shortAnswer": "Short answer for local.sex_work_health.",
+      "shortAnswerSupporter": "Supporter short answer for local.sex_work_health.",
+      "findHelp": {
+        "cat": "health",
+        "subcat": "sexual-health",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.gambling",
+      "order": 9050,
+      "topic": "local",
+      "title": "Question local.gambling",
+      "shortAnswer": "Short answer for local.gambling.",
+      "shortAnswerSupporter": "Supporter short answer for local.gambling.",
+      "findHelp": {
+        "cat": "addiction",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.migrant_portal",
+      "order": 9060,
+      "topic": "local",
+      "title": "Question local.migrant_portal",
+      "shortAnswer": "Short answer for local.migrant_portal.",
+      "shortAnswerSupporter": "Supporter short answer for local.migrant_portal.",
+      "findHelp": {
+        "cat": "immigration",
+        "subcat": "asylum-immigration-and-entitlements",
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.food_map",
+      "order": 9070,
+      "topic": "local",
+      "title": "Question local.food_map",
+      "shortAnswer": "Short answer for local.food_map.",
+      "shortAnswerSupporter": "Supporter short answer for local.food_map.",
+      "findHelp": {
+        "cat": "food",
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.get_online",
+      "order": 9080,
+      "topic": "local",
+      "title": "Question local.get_online",
+      "shortAnswer": "Short answer for local.get_online.",
+      "shortAnswerSupporter": "Supporter short answer for local.get_online.",
+      "findHelp": {
+        "cat": null,
+        "subcat": null,
+        "linkText": ""
+      }
+    },
+    {
+      "id": "local.severe_weather",
+      "order": 9090,
+      "topic": "local",
+      "title": "Question local.severe_weather",
+      "shortAnswer": "Short answer for local.severe_weather.",
+      "shortAnswerSupporter": "Supporter short answer for local.severe_weather.",
+      "findHelp": {
+        "cat": "housing",
+        "subcat": "emergency-accommodation",
+        "linkText": ""
+      }
+    }
+  ]
+}

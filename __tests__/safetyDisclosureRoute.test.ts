@@ -314,3 +314,14 @@ describe('where the check runs', () => {
     expect(options.filter(o => detectDisclosure(o).length > 0)).toEqual([]);
   });
 });
+
+describe('the advice screens, built from the website, after the safety check', () => {
+  // Staging's safety check meeting #114 (4 December 2026).
+  test.each(['ADVICE_TOPIC', 'ADVICE_QUESTION', 'ADVICE_TYPED_CONFIRM'] as const)('at %s, No shows the screen the person was on', (gate) => {
+    const screen = { text: 'Which of these is closest?\n\n1. First\n2. Second', options: ['First', 'Second'] };
+    const back = questionAgain(atAge({ currentGate: gate, adviceScreen: screen }), gate);
+    expect(back.text).toBe(screen.text);
+    expect(back.options).toEqual(screen.options);
+    expect(back.stateUpdates?.currentGate).toBe(gate);
+  });
+});

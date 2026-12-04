@@ -77,6 +77,18 @@ export function questionAgain(session: SessionState, gate: GateType): RoutingRes
       // one goes round in a circle (technical lead's review of #73).
       if (session.notSureInPersonShown) return firstQuestionWithoutNotSure(session);
       return { ...phrase('B5_MAIN_SUPPORT_NEED', s), stateUpdates: { currentGate: 'B5_MAIN_SUPPORT_NEED' } };
+    // The advice screens are built on the fly from the website's answers
+    // (#114), so the screen shown is the one held in the session. Without it,
+    // a topic's question list goes back to the topics (staging's safety check
+    // meeting #114, 4 December 2026).
+    case 'ADVICE_TOPIC':
+    case 'ADVICE_QUESTION':
+    case 'ADVICE_TYPED_CONFIRM':
+      if (session.adviceScreen) {
+        return { text: session.adviceScreen.text, options: session.adviceScreen.options, stateUpdates: { currentGate: gate } };
+      }
+      if (gate === 'ADVICE_QUESTION') return { ...phrase('ADVICE_TOPIC', s), stateUpdates: { currentGate: 'ADVICE_TOPIC' } };
+      return phrase(gate, s);
     case 'B5_SECOND_SCREEN': {
       const r = phrase(secondScreenPhraseKey(session.v4Option), s);
       return { ...r, stateUpdates: { currentGate: 'B5_SECOND_SCREEN' } };

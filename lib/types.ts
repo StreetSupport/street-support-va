@@ -41,8 +41,12 @@ export type GateType =
   // Profiling
   | 'IMMIGRATION_STATUS_ASK'
   | 'LGBTQ_SPECIALIST_ASK'
-  // Advice Mode
-  | 'B4_ADVICE_TOPIC_SELECTION'
+  // Advice: the website's answers (design note section 17)
+  | 'ADVICE_TOPIC'
+  | 'ADVICE_HOUSING_SITUATION'
+  | 'ADVICE_QUESTION'
+  | 'ADVICE_SITUATION_CONFIRM'
+  | 'ADVICE_TYPED_CONFIRM'
   | 'ADVICE_BRIDGE'
   // Core Profiling
   | 'B1_LOCAL_AUTHORITY'
@@ -53,7 +57,6 @@ export type GateType =
   // "I'm not sure where to start" (design paper, Part C, section 2)
   | 'B5_NOT_SURE'
   | 'B5_HOUSING_OFFER'
-  | 'B5A_ADVICE_TYPE'
   | 'B5_PROFILE_AGE'
   | 'B5_YOUTH_SOCIAL_SERVICES'
   | 'B5_PROFILE_GENDER'
@@ -181,6 +184,26 @@ export interface SessionState {
   additionalNeeds: string[];
   needCount: number;
 
+  // Advice (lib/handlers/advice.ts): the topic chosen, which also says where
+  // "Connect me to support services" goes; the questions listed on screen; and
+  // whether the boundary line has been shown this conversation.
+  adviceTopic?: string | null;
+  adviceList?: string[] | null;
+  adviceBoundaryShown?: boolean;
+  // The advice screen built on the fly (topics, or a topic's questions), so a
+  // typed answer can be read against what was shown.
+  adviceScreen?: { text: string; options: string[] } | null;
+  // The question AI read from typed text, shown only once the person confirms it.
+  adviceTyped?: string | null;
+  // On the advice screens, the option AI read from typed text, waiting for the
+  // person to confirm it: the question it was read on, the option's number and
+  // its words (Managing Director, 27 November 2026; backlog item 98).
+  aiReading?: { gate: string; choice: number; label: string } | null;
+  // A situation question the person read before "Connect me to support
+  // services" (for example situations.armed_forces). It counts only once they
+  // confirm it applies (Managing Director, 1 December 2026).
+  adviceSituation?: string | null;
+
   // Homelessness
   homeless: boolean | null;
   sleepingSituation: string | null;
@@ -244,6 +267,8 @@ export interface SessionState {
   // Safety from harm route: the one type of harm the person chose. Not shown
   // back, not logged; it only selects the exit.
   safetyHarm?: 'DOMESTIC_ABUSE' | 'SEXUAL_VIOLENCE' | 'MODERN_SLAVERY' | 'OTHER' | null;
+  // FGM was chosen: no website advice link, which has no FGM page (1 December 2026).
+  safetyFgm?: boolean;
   // Forced marriage or FGM chosen on the Safety route: the matching national
   // line is added to the domestic abuse exits (29 November 2026).
   safetyHarmDetail?: 'FORCED_MARRIAGE' | 'FGM' | null;
