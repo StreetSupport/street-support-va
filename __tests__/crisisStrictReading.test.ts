@@ -187,7 +187,7 @@ describe('General exits where gender is not given', () => {
   });
 
   test('domestic abuse, "Prefer not to say": 999 first, each national line with who it is for and when it is open', () => {
-    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say' }), '2');
+    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', jurisdictionKnown: true }), '2');
     expect(r.sessionEnded).toBe(true);
     expect(r.text.startsWith("If you're in immediate danger, call 999.")).toBe(true);
     expect(r.text).toContain('For women\n0808 2000 247 (24/7');
