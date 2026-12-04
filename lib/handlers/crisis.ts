@@ -177,6 +177,22 @@ interface DVLocalOrg {
   ooh_fallback?: string;
 }
 
+interface SpecificLine { name: string; phone: string; availability: string | null; url: string; email?: string }
+const specificLines = (safeguardingEndpoints as unknown as {
+  safety_from_harm_national: { forced_marriage_unit: SpecificLine; nspcc_fgm_helpline: SpecificLine };
+}).safety_from_harm_national;
+
+// Forced marriage or FGM chosen on the Safety route: its national line, after
+// the domestic abuse lines (Managing Director, 29 November 2026). Empty otherwise.
+export function specificHarmLine(session: SessionState): string {
+  const l = session.safetyHarmDetail === 'FORCED_MARRIAGE' ? ['FORCED MARRIAGE', specificLines.forced_marriage_unit]
+    : session.safetyHarmDetail === 'FGM' ? ['FEMALE GENITAL MUTILATION (FGM)', specificLines.nspcc_fgm_helpline] : null;
+  if (!l) return '';
+  const [heading, line] = l as [string, SpecificLine];
+  const hours = line.availability ? ` (${line.availability})` : '';
+  return `\n\n${heading}\n${line.name}\n${line.phone}${hours}\n${line.url}` + (line.email ? `\n${line.email}` : '');
+}
+
 export function buildLocalDVInfo(session: SessionState): string {
   const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
   if (!la) return '';
@@ -290,6 +306,18 @@ export function withQuickExitNote(text: string): string {
 export function handleDVGenderAsk(session: SessionState, choice: number | null): RoutingResult {
   const dvGenders = ['Female', 'Male', 'Non-binary or other', 'Prefer not to say'];
   const dvGender = choice ? dvGenders[choice - 1] : null;
+  // Gender not given: straight to the general exit. The children question
+  // would change nothing there, and we don't ask what changes nothing
+  // (Managing Director, 26 November 2026).
+  if (!dvGender || dvGender === 'Prefer not to say') {
+    return buildGeneralDVExit({ ...session, dvGender });
+  }
+  // Women's exits are the same with or without children, so the children
+  // question changes nothing for them either: straight to the exit.
+  if (dvGender === 'Female') {
+    const exit = handleDVChildrenAsk({ ...session, dvGender }, null);
+    return { ...exit, stateUpdates: { ...exit.stateUpdates, dvGender } };
+  }
   return {
     ...phrase('DV_CHILDREN_ASK', session.userType),
     stateUpdates: { currentGate: 'DV_CHILDREN_ASK', dvGender }
@@ -297,22 +325,220 @@ export function handleDVGenderAsk(session: SessionState, choice: number | null):
 }
 
 export function handleDVChildrenAsk(session: SessionState, choice: number | null): RoutingResult {
+  // Gender not given: the general exit (Safeguarding Contract 3.3). A
+  // non-binary or other answer is an answer, and keeps its exit.
+  if (!session.dvGender || session.dvGender === 'Prefer not to say') return buildGeneralDVExit(session);
   const dvChildren = choice === 1;
   const dvExitKey = getDVExitKey(session.dvGender, dvChildren);
   const result = safeguardingExit(dvExitKey, session.userType, 'DOMESTIC_ABUSE');
   const localDV = buildLocalDVInfo(session);
   // Reached from the Safety route: its local sections too (safetyLocal.ts).
   // From the crisis gate: unchanged.
-  const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.dvGender) : '';
-  return { ...result, text: withQuickExitNote(result.text + localDV + safetyLocal) };
+  const fromRoute = reachedFromSafetyRoute(session);
+  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
+  const specific = fromRoute ? specificHarmLine(session) : '';
+  return { ...result, text: withQuickExitNote(safetyLocal ? (result.text + specific + localDV).trimEnd() + safetyLocal : result.text + specific + localDV) };
 }
 
 export function handleSAGenderAsk(session: SessionState, choice: number | null): RoutingResult {
   const saGenders = ['Female', 'Male', 'Non-binary or other', 'Prefer not to say'];
   const saGender = choice ? saGenders[choice - 1] : null;
+  // Gender not given: the general exit (Safeguarding Contract 3.3).
+  if (!saGender || saGender === 'Prefer not to say') return buildGeneralSAExit(session);
   const saExitKey = getSAExitKey(saGender);
   const result = safeguardingExit(saExitKey, session.userType, 'SEXUAL_VIOLENCE');
   const sarcInfo = buildSARCInfo(session);
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, saGender) : '';
   return { ...result, text: withQuickExitNote(result.text + sarcInfo + safetyLocal) };
+}
+
+// ============================================================================
+// Strict reading at the crisis question and the questions it leads to
+// ============================================================================
+//
+// James Cross's review of #69 (24 November 2026), agreed by the Managing
+// Director on 25 November 2026. Our safeguarding routes bypass the AI, so at
+// these questions only a chosen option counts: a single option number, as the
+// buttons send, or an option's exact words. Free text is never matched by
+// keyword and never sent to Claude. A first unclear answer asks again; a
+// second shows help at once (crisisQuestionFallback), never the general
+// escalation, which leads away from the question.
+
+export const STRICT_CRISIS_GATES = ['GATE0_CRISIS_DANGER', 'DV_GENDER_ASK', 'DV_CHILDREN_ASK', 'SA_GENDER_ASK'] as const;
+
+export function isStrictCrisisGate(gate: string): boolean {
+  return (STRICT_CRISIS_GATES as readonly string[]).includes(gate);
+}
+
+export function parseStrictChoice(input: string, options?: string[]): number | null {
+  const trimmed = input.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const n = Number(trimmed);
+    return options && n >= 1 && n <= options.length ? n : null;
+  }
+  if (!options || trimmed === '') return null;
+  const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+  const i = options.findIndex(o => norm(o) === norm(trimmed));
+  return i >= 0 ? i + 1 : null;
+}
+
+// ============================================================================
+// General exits where gender is not given (Safeguarding Contract 3.3,
+// Managing Director, 11 November 2026): 999 first, the local organisations,
+// and each national line with a note of who it is for and when it is open.
+// The person chooses. Lines and hours read from each organisation's own site
+// on 25 November 2026 (Managing Director, 25 November 2026).
+// ============================================================================
+
+type Audience = 'SELF' | 'SUPPORTER' | 'PROFESSIONAL';
+
+function audienceOf(session: SessionState): Audience {
+  if (session.userType === 'PROFESSIONAL') return 'PROFESSIONAL';
+  return session.isSupporter || session.userType === 'SUPPORTER' ? 'SUPPORTER' : 'SELF';
+}
+
+function opening(audience: Audience, sorry: string): string {
+  if (audience === 'SELF') return `If you're in immediate danger, call 999.\n\n${sorry} Here is who can help. You can choose who to contact.`;
+  if (audience === 'SUPPORTER') return `If they're in immediate danger, call 999.\n\nThese services can help right now. They can choose who to contact.`;
+  return `If they're in immediate danger, call 999.\n\nHere are the specialist contacts.`;
+}
+
+// Who each local organisation is for, in public words (Managing Director,
+// 25 November 2026), from the target field in safeguarding-endpoints.json.
+const LOCAL_DV_FOR: Record<string, string> = {
+  "Birmingham & Solihull Women's Aid": 'For women and children',
+  'Valley House': 'For anyone aged 16 and over',
+  'Coventry Haven — Safe to Talk Helpline': 'For women',
+  "Black Country Women's Aid": 'For women and children. Men can call the office line to be referred',
+  'The Haven Wolverhampton': 'For women and children, including LGBTQ+ people',
+};
+
+function localDVForEveryone(session: SessionState): string {
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  if (!la) return '';
+  const dvLocal = (safeguardingEndpoints.dv_local as unknown as Record<string, DVLocalOrg | DVLocalOrg[]>)[la];
+  if (!dvLocal) return '';
+  const orgs = Array.isArray(dvLocal) ? dvLocal : [dvLocal];
+  const blocks = orgs.map(org => {
+    const lines = [org.name.replace(' — ', ': ')];
+    const forLine = LOCAL_DV_FOR[org.name];
+    if (forLine) lines.push(forLine);
+    if (org.phone_24hr) {
+      lines.push(`${org.phone_24hr} (24-hour line)`);
+      if (org.phone_office) lines.push(`${org.phone_office} (office line${officeHours(org.availability)})`);
+    } else if (org.phone) {
+      lines.push(`${org.phone} (${org.availability})`);
+    }
+    lines.push(org.url);
+    return lines.join('\n');
+  });
+  return `\n\nLOCAL DOMESTIC ABUSE SUPPORT\n${blocks.join('\n\n')}`;
+}
+
+// "24hr line: always. Office: Mon-Fri 9am-5pm" -> ", Monday to Friday, 9am to 5pm"
+function officeHours(availability?: string): string {
+  const m = availability?.match(/Office:\s*(.+)$/);
+  if (!m) return '';
+  return ', ' + m[1].replace('Mon-Fri', 'Monday to Friday,').replace(/(\d+(?:am|pm))-(\d+(?:am|pm))/, '$1 to $2').replace(/,\s*,/, ',');
+}
+
+// The national lines, each with who it is for and when it is open, read from
+// each organisation's own site (25 November 2026, #93). Shared by the crisis
+// question's general exits and the Safety route's help-now screens, so they
+// show the same everywhere (Managing Director, 30 November 2026). The name is
+// the helpline's own (nationaldahelpline.org.uk, read 30 November 2026).
+export const NDAH = `National Domestic Abuse Helpline
+For women
+0808 2000 247 (24/7, free, confidential)
+https://nationaldahelpline.org.uk`;
+
+export const MANKIND = `ManKind Initiative
+For men
+0808 800 1170 (Monday to Friday, 10am to 4pm, not bank holidays)
+https://mankind.org.uk`;
+
+export const GALOP = `Galop
+For LGBTQ+ people aged 18 and over
+0800 999 5428 (weekdays: see galop.org.uk for today's hours)
+https://galop.org.uk`;
+
+export const RAPE_CRISIS = `Rape Crisis England & Wales
+For anyone aged 16 and over
+0808 500 2222 (free, confidential, 24/7)
+https://rapecrisis.org.uk`;
+
+// As corrected on the technical lead's review of #69 (26 November 2026).
+export const SURVIVORS_UK = `SurvivorsUK
+For men, boys, trans and non-binary people
+0808 801 0332 (Monday to Friday, 10am to 12pm)
+Webchat every day, 12pm to 8pm: https://survivorsuk.org
+Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252`;
+
+const SHELTER_DV = `HOUSING ADVICE
+Shelter - Domestic Violence Advice
+https://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse`;
+
+export function buildGeneralDVExit(session: SessionState): RoutingResult {
+  const text = opening(audienceOf(session), "I'm really sorry this is happening.")
+    + localDVForEveryone(session)
+    + `\n\nNATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}\n\n${SHELTER_DV}`;
+  // As every domestic abuse exit on the build line: the Safety route's local
+  // sections where reached from it, and the quick exit note (merge of #93 with
+  // the build line, 26 November 2026).
+  const fromRoute = reachedFromSafetyRoute(session);
+  const safetyLocal = fromRoute ? safetyLocalSections(session, session.dvGender) : '';
+  const specific = fromRoute ? specificHarmLine(session) : '';
+  return { ...safeguardingExit('DV_GENERAL', session.userType, 'DOMESTIC_ABUSE'), text: withQuickExitNote(text + specific + safetyLocal) };
+}
+
+export function buildGeneralSAExit(session: SessionState): RoutingResult {
+  const text = opening(audienceOf(session), "I'm really sorry this has happened.")
+    + buildSARCInfo(session)
+    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`;
+  const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
+  return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };
+}
+
+// ============================================================================
+// After a second unclear answer at one of the strict questions
+// ============================================================================
+
+function crisisUnclearHelp(session: SessionState): RoutingResult {
+  const self = audienceOf(session) === 'SELF';
+  const text = [
+    // Can't-speak lines, as at the immediate danger exit: someone who could not
+    // make themselves understood twice may not be able to talk safely
+    // (technical lead's review of #93, 29 November 2026).
+    self
+      ? `If you're in immediate danger, call 999. If you can't speak, call 999 and cough or tap if you can. On a mobile, press 55 when you're asked.`
+      : `If they're in immediate danger, call 999. If they can't speak, call 999 and cough or tap if they can. On a mobile, press 55 when asked.`,
+    `I'm not sure I've understood, so here is who can help right now. ${self ? 'You' : 'They'} can choose who to contact.`,
+    // The same lines as the general domestic abuse exit, Galop included.
+    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
+    `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (free, confidential, 24/7)`,
+    self ? `IF YOU'RE THINKING ABOUT HARMING YOURSELF\nSamaritans\n116 123 (free, 24/7)` : `IF THEY'RE THINKING ABOUT HARMING THEMSELVES\nSamaritans\n116 123 (free, 24/7)`,
+    self ? `IF YOU'RE UNDER 16\nChildline\n0800 1111` : `IF THEY'RE UNDER 16\nChildline\n0800 1111`,
+    `If none of these is what ${self ? 'you need' : 'they need'}, we can carry on and find other support.`,
+  ].join('\n\n');
+  return { text, options: ['Carry on'], stateUpdates: { currentGate: 'CRISIS_UNCLEAR_HELP' }, sessionEnded: false };
+}
+
+/** "Carry on" after the crisis help: where "None of these apply" goes. */
+export function handleCrisisUnclearHelp(session: SessionState): RoutingResult {
+  return handleCrisisDanger(session, 7);
+}
+
+/** What a second unclear answer at a strict question leads to. */
+export function crisisQuestionFallback(session: SessionState): RoutingResult {
+  switch (session.currentGate) {
+    case 'DV_GENDER_ASK':
+      return buildGeneralDVExit(session);
+    case 'DV_CHILDREN_ASK':
+      // As if Yes (Managing Director, 25 November 2026)
+      return handleDVChildrenAsk(session, 1);
+    case 'SA_GENDER_ASK':
+      return buildGeneralSAExit(session);
+    default:
+      return crisisUnclearHelp(session);
+  }
 }

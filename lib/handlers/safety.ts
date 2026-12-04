@@ -25,7 +25,7 @@
  * Reached from the first question's Safety option (B5). The quick exit the
  * contract requires is in lib/quickExit.ts. The route stays off
  * (VA_SAFETY_ROUTE, lib/safetyRouteSwitch.ts) until its release conditions are
- * met: Safeguarding Contract 3.3 ratified by the trustees; the quick exit
+ * met: Safeguarding Contract 3.4 ratified by the trustees; the quick exit
  * verified; the strict reading at the crisis gate (Safety from harm proposal,
  * decision 6) and the general exit where gender is not given, both in #93,
  * merged; and the new helpline numbers and hours confirmed by a person.
@@ -35,7 +35,7 @@
 
 import type { SessionState, RoutingResult } from '../types';
 import { phrase } from './shared';
-import { buildLocalDVInfo, buildSARCInfo } from './crisis';
+import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK, buildLocalDVInfo, buildSARCInfo, specificHarmLine } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -67,6 +67,8 @@ export function parseSafetyChoice(input: string, options?: string[]): number | n
 // Option order in SAFETY_TYPE_OF_HARM. Forced marriage and FGM sit under
 // Domestic abuse in the taxonomy (Platform Scope v4: "Domestic abuse (incl. FGM
 // and forced marriage)"). Debt bondage is modern slavery.
+const FGM_OPTION = 3;
+
 const HARM_BY_OPTION: Harm[] = [
   'DOMESTIC_ABUSE', // someone close hurting, threatening or controlling
   'DOMESTIC_ABUSE', // forced to marry
@@ -82,18 +84,21 @@ interface NationalLine {
   phone: string;
   availability: string | null;
   url: string;
+  email?: string;
 }
 
 const national = (safeguardingEndpoints as unknown as {
   safety_from_harm_national: {
     modern_slavery_helpline: NationalLine;
     salvation_army_referral: NationalLine;
+    forced_marriage_unit: NationalLine;
+    nspcc_fgm_helpline: NationalLine;
   };
 }).safety_from_harm_national;
 
 function line(l: NationalLine): string {
   const hours = l.availability ? ` (${l.availability})` : '';
-  return `${l.name}\n${l.phone}${hours}\n${l.url}`;
+  return `${l.name}\n${l.phone}${hours}\n${l.url}` + (l.email ? `\n${l.email}` : '');
 }
 
 function emergencyFirst(supporter: boolean): string {
@@ -151,10 +156,15 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     lead,
-    `DOMESTIC ABUSE\nNational Domestic Violence Helpline\n0808 2000 247 (24/7, free, confidential)\nhttps://nationaldahelpline.org.uk`,
-    `SEXUAL VIOLENCE\nRape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)`,
+    // All three domestic abuse lines, as on the crisis question's general exit,
+    // so no one is shown only a line for someone else (Managing Director,
+    // 30 November 2026).
+    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
+    `SEXUAL VIOLENCE\n${RAPE_CRISIS}`,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
+    `FORCED MARRIAGE\n${line(national.forced_marriage_unit)}`,
+    `FEMALE GENITAL MUTILATION (FGM)\n${line(national.nspcc_fgm_helpline)}`,
   ].join('\n\n') + safetyLocalSections(session) + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SAFETY_GENERAL');
 }
@@ -168,7 +178,8 @@ export function handleSafetyTypeOfHarm(session: SessionState, choice: number | n
   const harm = choice && choice >= 1 && choice <= HARM_BY_OPTION.length ? HARM_BY_OPTION[choice - 1] : null;
   if (!harm) return phrase('SAFETY_TYPE_OF_HARM', session.isSupporter);
   const next = phrase('SAFETY_OK_TO_CONTINUE', session.isSupporter);
-  return { ...next, stateUpdates: { ...next.stateUpdates, safetyHarm: harm } };
+  const safetyHarmDetail = choice === 2 ? 'FORCED_MARRIAGE' as const : choice === FGM_OPTION ? 'FGM' as const : null;
+  return { ...next, stateUpdates: { ...next.stateUpdates, safetyHarm: harm, safetyHarmDetail, safetyFgm: choice === FGM_OPTION } };
 }
 
 // "No, show me help now" for domestic abuse and sexual violence: help at once,
@@ -182,10 +193,10 @@ function domesticAbuseHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    `DOMESTIC ABUSE SUPPORT\nNational Domestic Violence Helpline\n0808 2000 247 (24/7, free, confidential)\nhttps://nationaldahelpline.org.uk`,
-    `DOMESTIC ABUSE SUPPORT\nManKind Initiative\n0808 800 1170\nhttps://mankind.org.uk\nConfidential support for men affected by domestic violence`,
-    `DOMESTIC ABUSE SUPPORT\nGalop\n0800 999 5428\nhttps://galop.org.uk\nNational helpline for LGBTQ+ people affected by abuse or violence`,
-  ].join('\n\n') + buildLocalDVInfo(session) +
+    // The shared national lines, with who each is for and when it is open, as
+    // on the crisis question's general exit (Managing Director, 30 November 2026).
+    `NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
+  ].join('\n\n') + specificHarmLine(session) + buildLocalDVInfo(session) +
     `\n\nHOUSING ADVICE\nShelter - Domestic Violence Advice\nhttps://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse` +
     safetyLocalSections(session) +
     // How to leave quickly, after the help, with no question or delay before it
@@ -199,9 +210,7 @@ function sexualViolenceHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    `SEXUAL VIOLENCE SUPPORT\nRape Crisis England & Wales\n0808 500 2222 (Free, confidential, 24/7)\nhttps://rapecrisis.org.uk`,
-    `SEXUAL VIOLENCE SUPPORT\nSurvivorsUK\n0808 801 0332 (Monday to Friday, 10am to 12pm)\nWebchat every day, 12pm to 8pm: https://survivorsuk.org\nText or WhatsApp every day, 12pm to 8pm: 0786 003 1252\nSpecialist, confidential support for men, boys, trans and non-binary people`,
-    `SEXUAL VIOLENCE SUPPORT\nGalop\n0800 999 5428\nhttps://galop.org.uk\nNational helpline for LGBTQ+ people affected by abuse or violence`,
+    `NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`,
   ].join('\n\n') + buildSARCInfo(session) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SEXUAL_VIOLENCE');
 }

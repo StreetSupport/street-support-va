@@ -58,7 +58,7 @@
       "url": "bswaid.org",
       "target": "Women and children",
       "is_24hr": false,
-      "ooh_fallback": "National DV Helpline 0808 2000 247 covers outside hours",
+      "ooh_fallback": "National Domestic Abuse Helpline 0808 2000 247 covers outside hours",
       "verified_source": "bswaid.org/i-need-help/helpline/"
     },
 
@@ -69,7 +69,7 @@
       "url": "bswaid.org",
       "target": "Women and children",
       "is_24hr": false,
-      "ooh_fallback": "National DV Helpline 0808 2000 247 covers outside hours",
+      "ooh_fallback": "National Domestic Abuse Helpline 0808 2000 247 covers outside hours",
       "verified_source": "bswaid.org/i-need-help/helpline/"
     },
 
@@ -152,7 +152,7 @@
     "coventry_sarc": "Blue Sky Centre entry is marked NEEDS VERIFICATION. Do not surface until confirmed. Horizon SARC covers Coventry and is safe default."
   },
   "safety_from_harm_national": {
-    "_note": "National contacts for the Safety from harm route (Safeguarding Contract 3.3). Which file holds them is the technical lead's decision; held here for review. Read at primary source on 18 November 2026 by Claude in a Street Support Network working session, for confirmation by a person before merge. Hours are shown only where the primary source states them.",
+    "_note": "National contacts for the Safety from harm route (Safeguarding Contract 3.3). Which file holds them is the technical lead's decision; held here for review. Read at primary source on 18 November 2026 by Claude in a Street Support Network working session, for confirmation by a person before merge. Hours are shown only where the primary source states them. All four lines confirmed by the Managing Director, 29 November 2026.",
     "modern_slavery_helpline": {
       "name": "UK Modern Slavery & Exploitation Helpline",
       "phone": "08000 121 700",
@@ -167,6 +167,21 @@
       "availability": "24/7",
       "url": "https://www.salvationarmy.org.uk/modern-slavery",
       "source": "https://www.salvationarmy.org.uk/modern-slavery, read 18 November 2026: \"run a confidential referral helpline (0800 808 3733) that's available 24/7\""
+    },
+    "forced_marriage_unit": {
+      "name": "Forced Marriage Unit",
+      "phone": "020 7008 0151",
+      "availability": null,
+      "url": "https://www.gov.uk/guidance/forced-marriage",
+   "email": "fmu@fcdo.gov.uk",
+      "source": "https://www.gov.uk/guidance/forced-marriage, read 29 November 2026: \"telephone: +44 (0) 20 7008 0151\". The page also gives \"email, including for outreach work: fmu@fcdo.gov.uk\". No opening hours are given on the page, so none are shown. Confirmed by the Managing Director, 29 November 2026."
+    },
+    "nspcc_fgm_helpline": {
+      "name": "NSPCC FGM Helpline",
+      "phone": "0800 028 3550",
+      "availability": "free, 8am to 8pm Monday to Friday, 9am to 6pm at weekends",
+      "url": "https://www.nspcc.org.uk/what-is-child-abuse/types-of-abuse/female-genital-mutilation-fgm/",
+      "source": "https://www.nspcc.org.uk/what-is-child-abuse/types-of-abuse/female-genital-mutilation-fgm/, read 29 November 2026: \"Our FGM helpline is available from 8am-8pm Monday to Friday and 9am-6pm at the weekend\", \"Call 0800 028 3550\", \"It's free and you don't have to say who you are.\" Some council pages still say 24 hours; the NSPCC's own page is used. Confirmed by the Managing Director, 29 November 2026."
     }
   }
 }
