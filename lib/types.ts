@@ -259,6 +259,9 @@ export interface SessionState {
   unclearCount: number;
   skipCount: number;
   escalationLevel: number;
+  // The question the level 1 escalation interrupted, so "Explain things in a
+  // different way" goes back to it (technical lead, 4 December 2026).
+  escalationReturnGate?: GateType | null;
 
   // Terminal outcome
   terminalOutcome: string | null;
