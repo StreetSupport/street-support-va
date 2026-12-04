@@ -11,6 +11,7 @@
 import { getPhrase } from '../phrasebank';
 import type { SessionState, RoutingResult, GateType } from '../types';
 import endpointsData from '../data/housing-pathway-endpoints.json';
+import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 
 export function phrase(key: string, audience: 'SELF' | 'SUPPORTER' | 'PROFESSIONAL' | null | boolean): RoutingResult {
   const p = getPhrase(key, audience);
@@ -157,6 +158,14 @@ export function buildUnder16Exit(session: SessionState): RoutingResult {
 
   // Childline
   text += getPhrase('UNDER16_EXIT_CHILDLINE_FOR_YOUNG_PERSON', session.userType)?.text || '';
+
+  // The children and young people's sexual assault service, where the area is
+  // one it covers: a child who has been assaulted may never choose the sexual
+  // violence option (Managing Director, 4 December 2026).
+  const cyp = safeguardingEndpoints.sarc.under_18;
+  if (cyp.covers.includes(la)) {
+    text += `UNDER 18 SEXUAL ASSAULT SERVICE\n${cyp.name}\n${cyp.phone} (${cyp.availability})\n${cyp.url}\n${cyp.referral_note}\n\n`;
+  }
 
   // NSPCC and warm sign-off — included for SELF and SUPPORTER, excluded for
   // PROFESSIONAL per Supporter and Professional Language Review v1.1 §1.4.

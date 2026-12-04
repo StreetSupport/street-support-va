@@ -200,13 +200,16 @@ describe('General exits where gender is not given', () => {
   test('domestic abuse: each local organisation says who it is for (Coventry has two)', () => {
     const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', localAuthority: 'Coventry' }), '1');
     expect(r.text).toContain('Valley House\nFor anyone aged 16 and over');
-    expect(r.text).toContain('Coventry Haven: Safe to Talk Helpline\nFor women');
+    expect(r.text).toContain('Coventry Haven: Safe to Talk Helpline\nOpen to everyone\n0800 111 4998 (Monday to Friday, 8:30am to 5:30pm)\nhttps://www.coventryhaven.co.uk');
     expect(r.text.indexOf('LOCAL DOMESTIC ABUSE SUPPORT')).toBeLessThan(r.text.indexOf('NATIONAL DOMESTIC ABUSE LINES'));
   });
 
-  test('domestic abuse in the Black Country: men are told they can be referred', () => {
+  // Checked against the organisation's own pages with the Managing Director,
+  // 4 December 2026: its advisers support women and men aged 16 and over.
+  test('domestic abuse in the Black Country: who it is for, and its text or WhatsApp line', () => {
     const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say', localAuthority: 'Walsall' }), '1');
-    expect(r.text).toContain("Black Country Women's Aid\nFor women and children. Men can call the office line to be referred");
+    expect(r.text).toContain("Black Country Women's Aid\nFor women, men and children. Advisers support women and men aged 16 and over");
+    expect(r.text).toContain('Text or WhatsApp: 07384 466 181 (Monday to Friday, 9am to 9pm)');
     expect(r.text).toContain('0121 553 0090 (office line, Monday to Friday, 9am to 5pm)');
   });
 

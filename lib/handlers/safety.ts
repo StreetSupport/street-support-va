@@ -30,6 +30,10 @@
  * decision 6) and the general exit where gender is not given, both in #93,
  * merged; and the new helpline numbers and hours confirmed by a person.
  *
+ * Done so far: #93 merged (2 December 2026); the helpline numbers and hours
+ * confirmed by the Managing Director against each organisation's own page on
+ * 4 December 2026 (governance/Helpline_Check_2026-12-04.md).
+ *
  * Changes require safeguarding test coverage.
  */
 
@@ -209,7 +213,7 @@ function sexualViolenceHelpNow(session: SessionState): RoutingResult {
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
     `NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`,
-  ].join('\n\n') + buildSARCInfo(session, true) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
+  ].join('\n\n') + buildSARCInfo(session) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SEXUAL_VIOLENCE');
 }
 

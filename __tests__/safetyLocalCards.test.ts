@@ -44,7 +44,7 @@ describe('sexual assault centres: working links', () => {
 
   it('where age is not known, each centre card carries its own link', () => {
     const session = createSession('t');
-    const cards = parseServiceContent('Here is who can help.' + buildSARCInfo(session, true)).services;
+    const cards = parseServiceContent('Here is who can help.' + buildSARCInfo(session)).services;
     const adult = cards.find(c => c.category === 'LOCAL SEXUAL ASSAULT REFERRAL CENTRE');
     const young = cards.find(c => c.category === 'UNDER 18 SEXUAL ASSAULT SERVICE');
     expect(adult?.website).toBe(safeguardingEndpoints.sarc.adult.url);

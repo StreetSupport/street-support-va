@@ -313,11 +313,13 @@ describe('Both sexual assault centres where age is not known (VA backlog item 88
       expect(t).toContain('UNDER 18 SEXUAL ASSAULT SERVICE');
     });
 
-  test("the crisis question's own sexual violence exit, age not known: the adult centre only, as before", () => {
+  // From the crisis question too, so a young person is never shown only the
+  // adult centre (Managing Director, 4 December 2026).
+  test("the crisis question's own sexual violence exit, age not known: both centres", () => {
     const r = processInput(sessionAt('SA_GENDER_ASK', { localAuthority: 'Coventry' }), '1');
-    expect(r.text).toContain('Horizon SARC');
-    expect(r.text).not.toContain('CYPSAS');
-    expect(r.text).not.toContain('For people aged 18 and over');
+    expect(r.text).toContain('Horizon SARC\nFor people aged 18 and over');
+    expect(r.text).toContain('UNDER 18 SEXUAL ASSAULT SERVICE');
+    expect(r.text).toContain('(CYPSAS)');
   });
 
   test('a known adult sees the adult centre only', () => {

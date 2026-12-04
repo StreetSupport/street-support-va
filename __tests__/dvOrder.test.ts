@@ -43,7 +43,7 @@ describe('Gender given: the gendered exits in the one order', () => {
     ['Non-binary or other', 'Galop\nFor LGBTQ+ people aged 18 and over'],
   ])('%s, children Yes: local, matched line, Housing Options, Children\'s Services, Shelter, quick exit, 999 last', (dvGender, line) => {
     const r = processInput(at('DV_CHILDREN_ASK', { dvGender }), '1');
-    expectInOrder(r.text, [LOCAL, 'For women', 'DOMESTIC ABUSE SUPPORT\n', line, HOUSING, FAMILY_CS, SHELTER, QUICK_EXIT_NOTE]);
+    expectInOrder(r.text, [LOCAL, 'Open to everyone', 'DOMESTIC ABUSE SUPPORT\n', line, HOUSING, FAMILY_CS, SHELTER, QUICK_EXIT_NOTE]);
     expect(r.text.startsWith("If you're in immediate danger, call 999.\n\n")).toBe(true);
     expect(r.text.trim()).toMatch(/call 999\.$/);
     expect(r.text.match(/call 999/g)).toHaveLength(2);
@@ -52,7 +52,7 @@ describe('Gender given: the gendered exits in the one order', () => {
   test("Who each local service is for: a man sees that Valley House is for anyone aged 16 and over", () => {
     const r = dvExitFirstShown(at('DV_CHILDREN_ASK', { dvGender: 'Male' }));
     expect(r.text).toContain('Valley House\nFor anyone aged 16 and over');
-    expect(r.text).toContain('Coventry Haven: Safe to Talk Helpline\nFor women');
+    expect(r.text).toContain('Coventry Haven: Safe to Talk Helpline\nOpen to everyone');
     expect(r.text).not.toContain(FAMILY_CS);
   });
 
