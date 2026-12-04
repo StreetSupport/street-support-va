@@ -186,6 +186,9 @@ const SECTION_HEADERS: Record<string, string> = {
   'SERVICES FOR PEOPLE LEAVING PRISON': 'Services for People Leaving Prison',
   'SUPPORT FOR VETERANS': 'Support for Veterans',
   'LOCAL HOUSING ADVICE': 'Local Housing Advice',
+  // Where the West Midlands centres don't cover the area (crisis.ts).
+  'SEXUAL ASSAULT REFERRAL CENTRES IN ENGLAND': 'Sexual Assault Referral Centres in England',
+  'SEXUAL ASSAULT SERVICES IN SCOTLAND': 'Sexual Assault Services in Scotland',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);

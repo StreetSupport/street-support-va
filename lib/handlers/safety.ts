@@ -39,7 +39,7 @@
 
 import type { SessionState, RoutingResult } from '../types';
 import { housingOptionsBlock, phrase } from './shared';
-import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK, buildSARCInfo, dvContacts } from './crisis';
+import { RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, buildSARCInfo, dvContacts, knownNation, nationalDVLines, nationalSVLines } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -158,11 +158,11 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     lead,
-    // All three domestic abuse lines, as on the crisis question's general exit,
+    // All the domestic abuse lines, as on the crisis question's general exit,
     // so no one is shown only a line for someone else (Managing Director,
-    // 30 November 2026).
-    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-    `SEXUAL VIOLENCE\n${RAPE_CRISIS}`,
+    // 30 November 2026), by jurisdiction (1 December 2026).
+    `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
+    `SEXUAL VIOLENCE\n${knownNation(session) === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : knownNation(session) === 'ENGLAND' ? RAPE_CRISIS : `${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`}`,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
     `FORCED MARRIAGE\n${line(national.forced_marriage_unit)}`,
@@ -199,7 +199,7 @@ function domesticAbuseHelpNow(session: SessionState): RoutingResult {
     // The one order for every domestic abuse screen, with the shared national
     // lines and the council's Housing Options (Managing Director, 30 November
     // 2026). Children are not asked about here, so no family Children's Services.
-    dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', `${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
+    dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', nationalDVLines(session),
       { housing: `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` }, true) +
     // How to leave quickly, after the help, with no question or delay before it
     // (Managing Director, 19 November 2026).
@@ -212,7 +212,7 @@ function sexualViolenceHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    `NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`,
+    `NATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`,
   ].join('\n\n') + buildSARCInfo(session) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SEXUAL_VIOLENCE');
 }

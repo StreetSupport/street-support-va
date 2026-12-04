@@ -119,19 +119,20 @@ describe('local domestic abuse services', () => {
 
 describe('sexual assault centres', () => {
   it('Horizon: the shorter note stays on its card', () => {
-    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), ageCategory: '25+' } as SessionState);
+    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), localAuthority: 'Birmingham', ageCategory: '25+' } as SessionState);
     expect(cards(t)).toHaveLength(1);
     expect(cards(t)[0].description).toBe('Appointments only: call to book before you go. You can call yourself.');
   });
 
   it("the children's service: the note stays on its card, without referral rules no working source states", () => {
-    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), ageCategory: '16-17' } as SessionState);
+    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), localAuthority: 'Birmingham', ageCategory: '16-17' } as SessionState);
     expect(cards(t)).toHaveLength(1);
     expect(cards(t)[0].description).toBe('Call for advice or to make an appointment before you go.');
   });
 
   it('where age is not known, exactly two cards, each saying who it is for, each with its note', () => {
-    const t = 'Here is who can help.' + buildSARCInfo(createSession('t'));
+    // In a West Midlands area, so only the two West Midlands centres (#106).
+    const t = 'Here is who can help.' + buildSARCInfo({ ...createSession('t'), localAuthority: 'Birmingham' } as SessionState);
     const [adult, young] = cards(t);
     expect(cards(t)).toHaveLength(2);
     expect(adult.description).toBe('For people aged 18 and over. Appointments only: call to book before you go. You can call yourself.');

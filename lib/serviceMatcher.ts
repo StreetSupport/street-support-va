@@ -842,13 +842,23 @@ export function getYouthOrgs(profile: UserProfile): DefaultOrg[] {
   return orgs;
 }
 
+// Each helpline's own hours, read 2 December 2026: Shelter England, Monday to
+// Friday 8am to 5pm (england.shelter.org.uk/get_help/helpline); Shelter
+// Scotland, Monday to Friday 9am to 5pm, closed on bank holidays
+// (scotland.shelter.org.uk/get_help/helpline). Technical lead's review of #106.
+export function shelterHours(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND'): string {
+  return jurisdiction === 'SCOTLAND'
+    ? 'free, Monday to Friday 9am to 5pm; closed on bank holidays'
+    : 'free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays';
+}
+
 export function getShelterInfo(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND'): DefaultOrg {
   if (jurisdiction === 'SCOTLAND') {
     return {
       name: "Shelter Scotland",
       phone: "0808 800 4444",
       website: "https://scotland.shelter.org.uk",
-      description: "Free housing advice helpline"
+      description: "Free housing advice helpline (Monday to Friday 9am to 5pm; closed on bank holidays)"
     };
   }
   return {
@@ -862,8 +872,10 @@ export function getShelterInfo(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND')
 export function getStreetLinkInfo(): DefaultOrg {
   return {
     name: "StreetLink",
-    phone: "0300 500 0914",
-    website: "https://streetlink.org.uk",
+    // Web only: StreetLink has no phone line (original phrasebank v7;
+    // Managing Director, 1 December 2026).
+    phone: null,
+    website: "https://thestreetlink.org.uk",
     description: "Alert local outreach teams to help someone sleeping rough"
   };
 }

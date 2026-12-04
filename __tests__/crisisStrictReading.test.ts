@@ -191,7 +191,8 @@ describe('General exits where gender is not given', () => {
     const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Prefer not to say' }));
     expect(r.stateUpdates.safeguardingTriggered).toBe(true);
     expect(r.text.startsWith("If you're in immediate danger, call 999.")).toBe(true);
-    expect(r.text).toContain('For women\n0808 2000 247 (24/7');
+    // Nation not known: the England and Wales line says so, and Scotland's follows (#106).
+    expect(r.text).toContain('For women in England and Wales\n0808 2000 247 (24/7');
     expect(r.text).toContain('For men\n0808 800 1170 (Monday to Friday, 10am to 4pm');
     expect(r.text).toContain("For LGBTQ+ people aged 18 and over\n0800 999 5428 (weekdays: see galop.org.uk for today's hours)");
     expect(r.text).not.toContain('—');

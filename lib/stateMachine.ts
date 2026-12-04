@@ -21,6 +21,7 @@ import {
   getSpecialistOrgs,
   getYouthOrgs,
   getShelterInfo,
+  shelterHours,
   getStreetLinkInfo,
   getOpFortitudeInfo,
   getServicesForNeed,
@@ -1095,7 +1096,7 @@ function buildTerminalServices(session: SessionState): TerminalResult {
     text += `---------------------\n`;
     text += `If ${theyre} finding it hard to get through to services, or ${they}'d like to talk through ${possessive} options with someone, Shelter's helpline is there for ${pronoun}:\n\n`;
     text += `${shelter.name}\n`;
-    text += `${shelter.phone} (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)\n`;
+    text += `${shelter.phone} (${shelterHours(session.jurisdiction)})\n`;
     text += `${shelter.website}\n\n`;
     text += `They can explain ${possessive} rights, help ${pronoun} prepare for conversations with the council, and support ${pronoun} if things aren't going well.\n\n`;
 
@@ -1184,7 +1185,9 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   // ----------------------------------------
   // STREETLINK - If rough sleeping (urgent outreach)
   // ----------------------------------------
-  if (session.sleepingSituation?.toLowerCase().includes('rough')) {
+  // StreetLink covers England and Wales only (its own about page), so it is
+  // left out in Scotland (technical lead's review of #106, 2 December 2026).
+  if (session.sleepingSituation?.toLowerCase().includes('rough') && session.jurisdiction !== 'SCOTLAND') {
     text += `OUTREACH SUPPORT\n`;
     text += `----------------\n`;
     text += `${streetLink.name}\n`;
@@ -1406,7 +1409,7 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   text += `---------------------\n`;
   text += `If ${theyre} finding it hard to get through to services, or ${they}'d like to talk through ${possessive} options with someone, Shelter's helpline is there for ${pronoun}:\n\n`;
   text += `${shelter.name}\n`;
-  text += `${shelter.phone} (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)\n`;
+  text += `${shelter.phone} (${shelterHours(session.jurisdiction)})\n`;
   text += `${shelter.website}\n\n`;
   text += `They can explain ${possessive} rights, help ${pronoun} prepare for conversations with the council, and support ${pronoun} if things aren't going well.\n\n`;
   
@@ -2549,7 +2552,8 @@ export function processLocationInput(session: SessionState, locationData: Locati
         latitude: locationData.latitude || null,
         longitude: locationData.longitude || null,
         locationMethod,
-        jurisdiction
+        jurisdiction,
+        jurisdictionKnown: true
       }
     };
   }
@@ -2567,7 +2571,8 @@ export function processLocationInput(session: SessionState, locationData: Locati
       latitude: locationData.latitude || null,
       longitude: locationData.longitude || null,
       locationMethod,
-      jurisdiction
+      jurisdiction,
+      jurisdictionKnown: true
     }
   };
 }
