@@ -309,6 +309,12 @@ export async function POST(request: NextRequest) {
       // Level 1 escalation at 2 unclear
       if (session.unclearCount === 2) {
         const level1 = getPhrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
+        // The next answer is read against these three choices, not the
+        // question underneath: before this, "1" at the age question took the
+        // under-16 exit (technical lead, 4 December 2026).
+        session.escalationReturnGate = session.currentGate;
+        session.currentGate = 'ESCALATION_LEVEL_1';
+        session.escalationLevel = 1;
         return NextResponse.json({
           s: encodeState(session),
           m: level1?.text || 'I\'m having trouble understanding. Could you try again?',
