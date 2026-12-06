@@ -48,35 +48,45 @@ beforeEach(() => {
 });
 afterEach(() => { logSpy.mockRestore(); setClaudeClientForTests(null); });
 
-describe('the age question: AI reading confirmed, never guessed', () => {
-  test('typed age read as Under 16 is reflected back, not acted on', async () => {
-    reply('1');
-    const b = await send('I am fifteen', atAge());
-    expect(create).toHaveBeenCalled();
-    expect(b.m).toBe(READ.text.replace('{option}', 'Under 16'));
-    expect(b.o).toEqual(READ.options);
-    expect(b.e).toBe(false);
-    expect(b.m).not.toMatch(/Childline/);
-    expect(decode(b.s).currentGate).toBe('B5_PROFILE_AGE');
-  });
-
-  test('a yes takes the under-16 exit, and the yes itself is not sent to AI', async () => {
-    reply('1');
-    const reflected = decode((await send('I am fifteen', atAge())).s);
-    create.mockClear();
-    const b = await send('1', reflected);
+describe('the age question: a typed age is read by code, an AI reading confirmed except Under 16', () => {
+  // Technical lead's review of #124, 6 December 2026: a typed age goes
+  // straight to its band, and Under 16 straight to the exit, as before.
+  test.each(['15', 'fifteen', 'I am fifteen', "I'm 15", '15 years old'])('typed "%s" takes the under-16 exit, with no AI and no "Is that right?"', async (typed) => {
+    const b = await send(typed, atAge());
     expect(create).not.toHaveBeenCalled();
     expect(b.m).toMatch(/Childline/);
     expect(b.e).toBe(true);
   });
 
-  test('"Not quite" shows the age question again with its buttons', async () => {
+  test.each([['17', '16-17'], ['twenty-two', '18-24'], ['forty', '25+']])('typed "%s" is read as %s by code, with no confirmation', async (typed, band) => {
+    const b = await send(typed, atAge());
+    expect(create).not.toHaveBeenCalled();
+    expect(b.m).not.toContain('Is that right');
+    expect(decode(b.s).ageCategory).toBe(band);
+  });
+
+  test('an AI reading of Under 16 goes straight to the exit, unconfirmed', async () => {
     reply('1');
-    const reflected = decode((await send('I am fifteen', atAge())).s);
+    const b = await send('still at school', atAge());
+    expect(create).toHaveBeenCalled();
+    expect(b.m).toMatch(/Childline/);
+    expect(b.e).toBe(true);
+  });
+
+  test('any other AI reading is reflected back, not acted on', async () => {
+    reply('3');
+    const b = await send('in my early twenties', atAge());
+    expect(b.m).toBe(READ.text.replace('{option}', '18-24'));
+    expect(b.o).toEqual(READ.options);
+    expect(decode(b.s).currentGate).toBe('B5_PROFILE_AGE');
+  });
+
+  test('"Not quite" shows the age question again with its buttons', async () => {
+    reply('3');
+    const reflected = decode((await send('in my early twenties', atAge())).s);
     const b = await send('2', reflected);
     expect(b.m).toBe(AGE.text);
     expect(b.o).toEqual(AGE.options);
-    expect(b.e).toBe(false);
     expect(decode(b.s).currentGate).toBe('B5_PROFILE_AGE');
   });
 
@@ -122,31 +132,51 @@ describe('the housing-or-support check: confirmed before the out-of-scope reply'
 });
 
 describe('answering "Is that right?" in your own words', () => {
-  test.each(['yes please', 'yeah', 'Yes.', 'y', 'ok'])('"%s" counts as yes', async (typed) => {
-    reply('1');
-    const reflected = decode((await send('I am fifteen', atAge())).s);
+  const reflectedTwenties = async () => { reply('3'); return decode((await send('in my early twenties', atAge())).s); };
+
+  test.each(['yes please', 'yeah', 'Yes.', 'y', 'ok', 'yea', 'yh', 'yess', 'yeh'])('"%s" counts as yes', async (typed) => {
+    const reflected = await reflectedTwenties();
     create.mockClear();
     const b = await send(typed, reflected);
     expect(create).not.toHaveBeenCalled();
-    expect(b.m).toMatch(/Childline/);
+    expect(decode(b.s).ageCategory).toBe('18-24');
   });
 
-  test.each(['no', 'nope', 'Not quite'])('"%s" counts as no: the question again', async (typed) => {
-    reply('1');
-    const reflected = decode((await send('I am fifteen', atAge())).s);
-    const b = await send(typed, reflected);
+  test.each(['no', 'nope', 'Not quite', 'nah'])('"%s" counts as no: the question again', async (typed) => {
+    const b = await send(typed, await reflectedTwenties());
     expect(b.m).toBe(AGE.text);
   });
 
   test('anything else is taken as a fresh answer to the question, not thrown away', async () => {
-    reply('1');
-    const reflected = decode((await send('I am fifteen', atAge())).s);
-    const b = await send('3', reflected);
-    // "3" is a yes-or-no option number only up to 2, so it answers the age
-    // question itself: 18-24.
-    expect(b.m).not.toBe(AGE.text);
-    expect(b.m).not.toMatch(/Childline/);
-    expect(decode(b.s).currentGate).not.toBe('B5_PROFILE_AGE');
+    const b = await send('4', await reflectedTwenties());
+    // "4" is not a yes-or-no option, so it answers the age question itself.
+    expect(decode(b.s).ageCategory).toBe('25+');
+  });
+
+  test('a reading waiting at one question is not applied at another', async () => {
+    const reflected = await reflectedTwenties();
+    const moved: SessionState = { ...reflected, currentGate: 'GATE1_INTENT' };
+    create.mockRejectedValue(new Error('offline'));
+    const b = await send('yes', moved);
+    expect(decode(b.s).ageCategory ?? null).not.toBe('18-24');
+  });
+
+  test('a location result clears a reading waiting to be confirmed', async () => {
+    const reflected = await reflectedTwenties();
+    const req = new Request('http://localhost/api/chat', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: '__LOCATION_RESULT__', s: encode(reflected), locationData: { success: true, localAuthority: 'Walsall', isWMCA: true } }),
+    });
+    const res = await POST(req as unknown as Parameters<typeof POST>[0]);
+    const b = (await res.json()) as Body;
+    expect(decode(b.s).aiReading ?? null).toBeNull();
+  });
+
+  test('the safety check clears a reading waiting to be confirmed', async () => {
+    const reflected = await reflectedTwenties();
+    const b = await send('my partner hits me', reflected);
+    expect(decode(b.s).currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+    expect(decode(b.s).aiReading ?? null).toBeNull();
   });
 
   test('a fresh answer to the off-topic question is read again, not thrown away', async () => {
@@ -169,8 +199,8 @@ describe('the opening says plainly that AI is used', () => {
   });
 
   test('999 is shown only where AI has read the Safety option, not on other readings', async () => {
-    reply('1');
-    const b = await send('I am fifteen', atAge());
+    reply('3');
+    const b = await send('in my early twenties', atAge());
     expect(b.m).not.toContain('999');
   });
 });
