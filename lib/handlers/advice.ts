@@ -344,9 +344,15 @@ export function adviceAnswer(session: SessionState, questionId: string): Routing
  * the assistant asks once and uses only a "yes" (Managing Director, 1 December
  * 2026; the VA acts only on what the person confirms, 27 November 2026).
  */
+// Leaving prison is not asked here: leaving prison is not the same as a
+// conviction (people on remand leave without one), and leaving-prison services
+// match on the assistant's own leaving-prison answer, never on a criminal-records
+// declaration (decisions log, 62). The housing question still offers "Leaving
+// prison with nowhere to go", and the conviction question is asked where its
+// pathway asks it, as for anyone else (Managing Director, 6 December 2026, from
+// the technical lead's review of #109).
 const SITUATIONS: Record<string, { named: string; answer: Partial<SessionState>; asked?: string }> = {
   'situations.care_leaver': { named: 'people who have been in care', answer: { careExperience: 'YES' } },
-  'situations.leaving_prison': { named: 'people leaving prison', answer: { criminalConvictions: 'Yes' }, asked: 'convictions' },
   'situations.armed_forces': { named: 'people who have served in the armed forces', answer: { servedInArmedForces: true } },
   'situations.lgbtq': { named: 'LGBTQ+ people', answer: { lgbtq: true }, asked: 'lgbtq' },
   'situations.parents': { named: 'parents', answer: { hasChildren: true }, asked: 'children' },

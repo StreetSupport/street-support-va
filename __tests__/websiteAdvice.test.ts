@@ -221,9 +221,19 @@ describe('the advice path', () => {
   });
 
   test('asking for someone else, the question says "them"', () => {
-    const ask = step(toWhoFor('situations.leaving_prison'), '2');
-    expect(ask.r.text).toContain('You looked at advice for people leaving prison. Does that apply to them?');
-    expect(step(ask.s, '1').s.criminalConvictions).toBe('Yes');
+    const ask = step(toWhoFor('situations.care_leaver'), '2');
+    expect(ask.r.text).toContain('You looked at advice for people who have been in care. Does that apply to them?');
+  });
+
+  // Leaving prison is not a conviction (decisions log, 62): no confirming
+  // question, nothing recorded, and both later questions still asked.
+  test('leaving prison: no confirming question, no conviction recorded, and both questions still asked later', () => {
+    const out = step(toWhoFor('situations.leaving_prison'), '1');
+    expect(out.r.stateUpdates.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
+    expect(out.s.criminalConvictions ?? null).toBeNull();
+    expect(out.s.profileAsked ?? []).not.toContain('convictions');
+    expect(out.s.housingSituation ?? null).toBeNull();
+    expect(getPhrase('B6_HOMELESSNESS_STATUS', false)?.options).toContain('Leaving prison with nowhere to go');
   });
 
   test('another question forgets the situation', () => {
