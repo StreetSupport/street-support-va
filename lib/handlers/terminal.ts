@@ -42,7 +42,8 @@ export const HELPFUL_ANSWERS = ['Yes', 'Partly', 'No'] as const;
  * conversation still ends with the goodbye.
  */
 export function handleFeedbackHelpful(session: SessionState, choice: number | null): RoutingResult {
-  const helpful = choice && choice >= 1 && choice <= HELPFUL_ANSWERS.length ? HELPFUL_ANSWERS[choice - 1] : null;
+  if (choice === null) return feedbackAgain(session, 'FEEDBACK_HELPFUL');
+  const helpful = choice >= 1 && choice <= HELPFUL_ANSWERS.length ? HELPFUL_ANSWERS[choice - 1] : null;
   // After Yes or Partly, one more question: whether they expect to get in
   // touch (Managing Director, 6 December 2026). After No or anything else,
   // straight to the goodbye.
@@ -59,8 +60,22 @@ export const CONTACT_ANSWERS = ['Yes', 'Maybe', 'No'] as const;
  * Read by option only, like the rating: anything else is not stated.
  */
 export function handleFeedbackContact(session: SessionState, choice: number | null): RoutingResult {
-  const contactIntent = choice && choice >= 1 && choice <= CONTACT_ANSWERS.length ? CONTACT_ANSWERS[choice - 1] : null;
+  if (choice === null) return feedbackAgain(session, 'FEEDBACK_CONTACT');
+  const contactIntent = choice >= 1 && choice <= CONTACT_ANSWERS.length ? CONTACT_ANSWERS[choice - 1] : null;
   return goodbye(session, { contactIntent });
+}
+
+/**
+ * Typed text at a feedback question is not an answer: it is never sent to the
+ * AI and nothing is recorded, and the conversation does not end on it. Where
+ * to get help straight away comes first, then the question again (technical
+ * lead's review of #127, 6 December 2026: "I want to kill myself" here had
+ * ended the conversation with the goodbye).
+ */
+function feedbackAgain(session: SessionState, gate: 'FEEDBACK_HELPFUL' | 'FEEDBACK_CONTACT'): RoutingResult {
+  const help = getPhrase('FEEDBACK_TYPED_HELP', session.isSupporter)?.text ?? '';
+  const q = phrase(gate, session.isSupporter);
+  return { ...q, text: `${help}\n\n${q.text}`, stateUpdates: { currentGate: gate }, sessionEnded: false };
 }
 
 function goodbye(session: SessionState, updates: Partial<SessionState>): RoutingResult {

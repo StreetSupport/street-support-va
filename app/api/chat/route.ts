@@ -362,8 +362,16 @@ function respond(before: SessionState, result: RoutingResult) {
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
     
-    // Log session end for analytics
-    if (result.sessionEnded) {
+    // Log session end for analytics. The record is written when the
+    // conversation reaches "Was this helpful?", so someone who closes the chat
+    // there still leaves one; the two feedback answers follow on their own
+    // line under the same id (technical lead's review of #127, 6 December 2026).
+    const feedbackEnded = result.sessionEnded && (before.currentGate === 'FEEDBACK_HELPFUL' || before.currentGate === 'FEEDBACK_CONTACT');
+    if (feedbackEnded) {
+      console.log('[VA] FEEDBACK:', JSON.stringify({ id: session.sessionId, helpful: session.helpful ?? null, contactIntent: session.contactIntent ?? null }));
+    }
+    const reachedFeedback = session.currentGate === 'FEEDBACK_HELPFUL' && before.currentGate !== 'FEEDBACK_HELPFUL';
+    if ((result.sessionEnded && !feedbackEnded) || reachedFeedback) {
       console.log('[VA] SESSION END:', JSON.stringify({
         id: session.sessionId,
         la: session.localAuthority,
@@ -374,9 +382,7 @@ function respond(before: SessionState, result: RoutingResult) {
         safeguarding: session.safeguardingType,
         escalation: session.escalationLevel,
         duration: session.duration,
-        routeType: session.routeType,
-        helpful: session.helpful,
-        contactIntent: session.contactIntent
+        routeType: session.routeType
       }));
     }
     

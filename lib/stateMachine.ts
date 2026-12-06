@@ -6,6 +6,7 @@
 // - Restructured terminal output with clear hierarchy
 // - Trauma-informed language, Shelter as safety net
 
+import { parseStrictChoice } from './handlers/crisis';
 import { getPhrase } from './phrasebank';
 import { getPronouns } from './utils/pronouns';
 import { cleanPreferredName, withNameBeforeFullStop } from './utils/preferredName';
@@ -1712,6 +1713,8 @@ export function interceptUnder16Age(session: SessionState, input: string): Routi
 // MAIN ROUTING
 // ============================================================
 
+const FEEDBACK_GATES = new Set(['FEEDBACK_HELPFUL', 'FEEDBACK_CONTACT']);
+
 export function processInput(session: SessionState, input: string): RoutingResult {
   const gate = session.currentGate;
   const p = getPhrase(gate, session.isSupporter);
@@ -1719,6 +1722,9 @@ export function processInput(session: SessionState, input: string): RoutingResul
   const choice = isSafetyGate(gate) ? parseSafetyChoice(input, p?.options)
     : gate === 'B6_HOMELESSNESS_STATUS' ? parseHousingSituationInput(input, p?.options)
     : GENDER_GATES.has(gate) ? parseGenderInput(input, p?.options, gate)
+    // The feedback questions read a number or an option's own words only, no
+    // loose match: "not sure" is not read as No (technical lead's review of #127).
+    : FEEDBACK_GATES.has(gate) ? parseStrictChoice(input, p?.options)
     : parseUserInput(input, p?.options);
   
   switch (gate) {

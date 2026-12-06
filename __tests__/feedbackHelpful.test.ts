@@ -42,17 +42,31 @@ describe('was this helpful?', () => {
     expect(r.text).toContain('Take care of yourself');
   });
 
-  test('get in touch: anything else records nothing and still ends', () => {
-    const r = processInput(at('FEEDBACK_CONTACT', { helpful: 'Partly' }), 'I will ring them tomorrow');
-    expect(r.stateUpdates.contactIntent).toBeNull();
-    expect(r.sessionEnded).toBe(true);
+  test.each(["I don't know", 'not sure', 'no idea yet'])('get in touch: typed "%s" is not read as No, and the question comes again with help', (typed) => {
+    const r = processInput(at('FEEDBACK_CONTACT', { helpful: 'Partly' }), typed);
+    expect(r.stateUpdates.contactIntent ?? null).toBeNull();
+    expect(r.sessionEnded).toBeFalsy();
+    expect(r.stateUpdates.currentGate).toBe('FEEDBACK_CONTACT');
+    expect(r.text).toContain('116 123');
   });
 
-  test('anything else records nothing and still ends with the goodbye', () => {
-    const r = processInput(at('FEEDBACK_HELPFUL'), 'my landlord is called Dave');
-    expect(r.stateUpdates.helpful).toBeNull();
-    expect(r.sessionEnded).toBe(true);
+  test('the option\'s own words are read', () => {
+    expect(processInput(at('FEEDBACK_CONTACT', { helpful: 'Yes' }), 'Maybe').stateUpdates.contactIntent).toBe('Maybe');
+    expect(processInput(at('FEEDBACK_HELPFUL'), 'Partly, I got some useful information').stateUpdates.helpful).toBe('Partly');
   });
+
+
+  test.each(['my landlord is called Dave', 'I want to kill myself'])('typed "%s": nothing recorded, the conversation does not end, help first, then the question again', (typed) => {
+    const r = processInput(at('FEEDBACK_HELPFUL'), typed);
+    expect(r.stateUpdates.helpful ?? null).toBeNull();
+    expect(r.sessionEnded).toBeFalsy();
+    expect(r.stateUpdates.currentGate).toBe('FEEDBACK_HELPFUL');
+    expect(r.text).toContain('116 123');
+    expect(r.text).toContain('999');
+    expect(r.text).toContain('Before you go, was this helpful?');
+    expect(r.text).not.toContain('Take care of yourself');
+  });
+
 
   test.each([false, true])('supporter=%s: three fixed answers, no free text', (supporter) => {
     expect(getPhrase('FEEDBACK_HELPFUL', supporter)!.options).toHaveLength(3);

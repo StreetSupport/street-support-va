@@ -2461,6 +2461,21 @@ In the meantime, keep chatting with me. I can help you look for more support now
     options: ["Yes, I found what I needed", "Partly, I got some useful information", "No, I couldn't find what I needed"]
   },
 
+  // Typed text at a feedback question (technical lead's review of #127,
+  // 6 December 2026): where to get help straight away, then the question again.
+  // Samaritans and 111 option 2 as SELF_HARM_EXIT.
+  FEEDBACK_TYPED_HELP: {
+    text: `If you need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or call 111, option 2, for the NHS mental health crisis line. If you're in immediate danger, call 999.
+
+Or, to finish, just choose one of these:`
+  },
+
+  FEEDBACK_TYPED_HELP__SUPPORTER: {
+    text: `If they need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or they can call 111, option 2, for the NHS mental health crisis line. If they're in immediate danger, call 999.
+
+Or, to finish, just choose one of these:`
+  },
+
   FEEDBACK_CONTACT: {
     text: `Thanks. Do you think you'll get in touch with any of the support I've suggested?
 
