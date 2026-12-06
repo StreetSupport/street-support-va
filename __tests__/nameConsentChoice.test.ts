@@ -59,7 +59,8 @@ describe('Preferred name', () => {
       .toBe('Take care of yourself, Sam. Come back anytime.');
     expect(withNameBeforeFullStop('Take care of yourself. Come back anytime.', null))
       .toBe('Take care of yourself. Come back anytime.');
-    const done = processInput(sessionAt('TERMINAL_ADDITIONAL_NEEDS', { preferredName: 'Sam', needCount: 1 }), '2');
+    // "Was this helpful?" and the get-in-touch question come first, then the goodbye.
+    const done = processInput(sessionAt('FEEDBACK_CONTACT', { preferredName: 'Sam', needCount: 1 }), '1');
     expect(done.text).toContain('Sam');
   });
 });
@@ -90,7 +91,7 @@ describe('Every sensitive question can be declined', () => {
   test('ethnicity: prefer not to say stores nothing', () => {
     const result = processInput(sessionAt('C3Q6_ETHNICITY'), '7');
     expect(result.stateUpdates.ethnicity).toBeNull();
-    expect(result.stateUpdates.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+    expect(result.stateUpdates.currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
   });
 
   test('physical health: prefer not to say stores nothing', () => {

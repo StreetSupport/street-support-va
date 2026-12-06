@@ -1014,14 +1014,13 @@ It's fine if they're not sure. We just want to understand how best to help.
   // SECTION C: DETAILED PROFILING
   // ============================================================
 
+  // A choice about the conversation, not consent: each sensitive question says
+  // why it is asked, and consent is given there (Data Minimisation and Lawful
+  // Basis Note v2.2, sections 4 and 6; design note, "Extra questions"). Health
+  // is no longer asked, and answers are counted anonymously, so the old
+  // consent-style lines are gone (Managing Director, 6 December 2026).
   C2_CONSENT_GATE: {
-    text: `Thanks for sharing that. To help you find the right support, I can ask a few more questions.
-
-Some of these might be about sensitive topics - like your health, ethnicity, or sexual orientation. I only ask because certain services are designed for people in particular circumstances, and this helps me guide you to the right places.
-
-- We don't collect or store anything that can personally identify you
-- Your answers are only used to match you with the right organisation
-- You can skip any question or choose "Prefer not to say"
+    text: `Thanks for sharing that. Some services are for people in particular circumstances, so a few more questions can help. Some are about your background and circumstances, and each one says why it's asked. You can skip any question or choose "Prefer not to say", and you'll still get help.
 
 Privacy info: https://streetsupport.net/about/privacy-and-data/
 
@@ -1033,15 +1032,9 @@ Would you like to answer a few more questions so I can find services that fit yo
   },
 
   C2_CONSENT_GATE__SUPPORTER: {
-    text: `Thanks for sharing that. To help them find the right support, I can ask a few more questions.
-
-Some of these might be about sensitive topics - like their health, ethnicity, or sexual orientation. I only ask because certain services are designed for people in particular circumstances, and this helps me guide them to the right places.
+    text: `Thanks for sharing that. Some services are for people in particular circumstances, so a few more questions can help. Some are about their background and circumstances, and each one says why it's asked. They can skip any question or choose "Prefer not to say", and they'll still get help.
 
 Please check with them before you answer.
-
-- We don't collect or store anything that can personally identify them
-- Their answers are only used to match them with the right organisation
-- They can skip any question or choose "Prefer not to say"
 
 Privacy info: https://streetsupport.net/about/privacy-and-data/
 
@@ -1075,11 +1068,11 @@ Would they like to answer a few more questions so I can find services that fit t
   },
 
   C2A_CONSENT_ACKNOWLEDGED: {
-    text: `Thank you. I'll ask about a few different topics now - health, background, and circumstances. Remember you can skip any question or say 'prefer not to say'.`
+    text: `Thank you. I'll ask about a few different topics now - your background and circumstances. Remember you can skip any question or say 'prefer not to say'.`
   },
 
   C2A_CONSENT_ACKNOWLEDGED__SUPPORTER: {
-    text: `Thank you. I'll ask about a few different topics now - health, background, and circumstances. Remember they can skip any question or say 'prefer not to say'.`
+    text: `Thank you. I'll ask about a few different topics now - their background and circumstances. Remember they can skip any question or say 'prefer not to say'.`
   },
 
   C3Q1_IMMIGRATION_STATUS: {
@@ -2433,6 +2426,45 @@ In the meantime, keep chatting with me. I can help you look for more support now
 1. Yes, there's another need
 2. No, that's everything`,
     options: ["Yes, there's another need", "No, that's everything"]
+  },
+
+  // Optional, at the end of a conversation (Analytics Contract v2.0, structured
+  // feedback). The rating only, counted anonymously; no free text (Managing
+  // Director, 6 December 2026).
+  FEEDBACK_HELPFUL: {
+    text: `Before you go, was this helpful?
+
+1. Yes, I found what I needed
+2. Partly, I got some useful information
+3. No, I couldn't find what I needed`,
+    options: ["Yes, I found what I needed", "Partly, I got some useful information", "No, I couldn't find what I needed"]
+  },
+
+  FEEDBACK_HELPFUL__SUPPORTER: {
+    text: `Before you go, was this helpful?
+
+1. Yes, I found what I needed
+2. Partly, I got some useful information
+3. No, I couldn't find what I needed`,
+    options: ["Yes, I found what I needed", "Partly, I got some useful information", "No, I couldn't find what I needed"]
+  },
+
+  FEEDBACK_CONTACT: {
+    text: `Thanks. Do you think you'll get in touch with any of the support I've suggested?
+
+1. Yes
+2. Maybe
+3. No`,
+    options: ["Yes", "Maybe", "No"]
+  },
+
+  FEEDBACK_CONTACT__SUPPORTER: {
+    text: `Thanks. Do you think you or they will get in touch with any of the support I've suggested?
+
+1. Yes
+2. Maybe
+3. No`,
+    options: ["Yes", "Maybe", "No"]
   },
 
   TERMINAL_GOODBYE: {

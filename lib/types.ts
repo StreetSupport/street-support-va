@@ -114,6 +114,8 @@ export type GateType =
   // Terminal
   | 'TERMINAL_SERVICES'
   | 'TERMINAL_ADDITIONAL_NEEDS'
+  | 'FEEDBACK_HELPFUL'
+  | 'FEEDBACK_CONTACT'
   | 'SESSION_END'
   // Escalation
   | 'ESCALATION_LEVEL_1'
@@ -136,6 +138,10 @@ export interface SessionState {
   accessLocation: string | null;
   returnUser: boolean | null;
   returnOutcome: string | null;
+  // "Was this helpful?" at the end (Analytics Contract v2.0, structured feedback). Null if not answered.
+  helpful: string | null;
+  // After Yes or Partly: whether they expect to get in touch (Yes, Maybe, No). Null if not asked or not answered.
+  contactIntent: string | null;
   housingOptionsInvolvement: boolean | null;
   // Answer to the housing situation question (Managing Director, 3 November 2026)
   housingSituation: HousingSituation | null;

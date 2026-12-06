@@ -90,7 +90,7 @@ import {
 } from './handlers/sectionC';
 import { careSections } from './handlers/careLeavers';
 import {
-  handleTerminalAdditionalNeeds,
+  handleTerminalAdditionalNeeds, handleFeedbackHelpful, handleFeedbackContact,
   handleEscalationLevel1,
   handleEscalationLevel2,
 } from './handlers/terminal';
@@ -109,6 +109,8 @@ export function createSession(sessionId: string): SessionState {
     accessLocation: null,
     returnUser: null,
     returnOutcome: null,
+    helpful: null,
+    contactIntent: null,
     housingOptionsInvolvement: null,
     housingSituation: null,
     localAuthority: null,
@@ -2471,6 +2473,12 @@ export function processInput(session: SessionState, input: string): RoutingResul
     // ========================================
     case 'TERMINAL_ADDITIONAL_NEEDS':
       return handleTerminalAdditionalNeeds(session, choice);
+
+    case 'FEEDBACK_HELPFUL':
+      return handleFeedbackHelpful(session, choice);
+
+    case 'FEEDBACK_CONTACT':
+      return handleFeedbackContact(session, choice);
     
     // ========================================
     // ESCALATION
