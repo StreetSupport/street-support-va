@@ -163,6 +163,9 @@ describe('answering "Is that right?" in your own words', () => {
 describe('the opening says plainly that AI is used', () => {
   test('the first message tells people the assistant uses AI', () => {
     expect(getPhrase('OPENING_LINE', false)!.text).toContain('I use AI to help understand what you type.');
+    // Counting is said plainly, and nothing promises answers are used only to find help.
+    expect(getPhrase('OPENING_LINE', false)!.text).toContain('we count answers anonymously to help improve local services');
+    expect(getPhrase('OPENING_LINE', false)!.text).not.toMatch(/used only to find help/i);
   });
 
   test('999 is shown only where AI has read the Safety option, not on other readings', async () => {
