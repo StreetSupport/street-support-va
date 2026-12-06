@@ -184,6 +184,10 @@ export function handleSafetyDisclosureAnswer(session: SessionState, message: str
 
 export const SAFETY_LINK_GATE: GateType = 'SAFETY_LINK_CONFIRM';
 
+// Where the link is not shown, beyond where the check does not run.
+// FEEDBACK_HELPFUL and FEEDBACK_CONTACT come with #127.
+const LINK_EXCLUDED_GATES: readonly string[] = ['CRISIS_UNCLEAR_HELP', 'FEEDBACK_HELPFUL', 'FEEDBACK_CONTACT'];
+
 // What the chat window sends when the link is pressed, as the location widget
 // sends __LOCATION_RESULT__.
 export const SAFETY_LINK_MESSAGE = '__SAFETY_LINK__';
@@ -194,6 +198,11 @@ export const SAFETY_LINK_MESSAGE = '__SAFETY_LINK__';
 export function safetyLinkAvailable(session: SessionState): boolean {
   if (!isSafetyRouteEnabled()) return false;
   if (session.currentGate === 'INIT') return false;
+  // Not on the help shown after two unclear answers to the crisis question:
+  // the crisis question has not been answered, "Under 16 and need protection"
+  // included (technical lead's review of #100, 6 December 2026). Nor at the
+  // closing feedback questions (#127), which are the end of the conversation.
+  if (LINK_EXCLUDED_GATES.includes(session.currentGate)) return false;
   return !SAFETY_CHECK_EXCLUDED_GATES.includes(session.currentGate);
 }
 
