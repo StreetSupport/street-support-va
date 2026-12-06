@@ -71,54 +71,56 @@ function replyText(res: { content: Array<{ type: string; text?: string }> }): st
   return block && typeof block.text === 'string' ? block.text.trim().toLowerCase() : '';
 }
 
-// Advice topics and their keywords for matching
-export const adviceTopics: Record<string, { keywords: string[]; phraseKey: string }> = {
+// Advice topics and their keywords for matching. Each leads to a question on
+// the website's advice pages, whose short answer the assistant shows (design
+// note section 17): the assistant keeps no advice texts of its own.
+export const adviceTopics: Record<string, { keywords: string[]; questionId: string }> = {
   'council_process': {
     keywords: ['council housing work', 'approach council', 'housing options', 'council process', 'what happens when', 'council help'],
-    phraseKey: 'ADVICE_COUNCIL_PROCESS'
+    questionId: 'housing.ask_council'
   },
   'priority_need': {
     keywords: ['priority need', 'who gets priority', 'priority housing', 'vulnerable', 'priority list'],
-    phraseKey: 'ADVICE_PRIORITY_NEED'
+    questionId: 'housing.ask_council'
   },
   'legally_homeless': {
     keywords: ['legally homeless', 'am i homeless', 'count as homeless', 'what is homeless', 'definition of homeless'],
-    phraseKey: 'ADVICE_LEGALLY_HOMELESS'
+    questionId: 'housing.ask_council'
   },
   'sofa_surfing': {
     keywords: ['sofa surfing', 'staying with friends', 'staying with family', 'couch surfing', 'no fixed address', 'staying temporarily'],
-    phraseKey: 'ADVICE_SOFA_SURFING'
+    questionId: 'housing.ask_council'
   },
   'eviction': {
     keywords: ['eviction', 'evicted', 'landlord wants me out', 'notice to leave', 'section 21', 'section 8', 'kicked out'],
-    phraseKey: 'ADVICE_EVICTION_RISK_PREVENTION'
+    questionId: 'housing.notice'
   },
   'sleep_tonight': {
     keywords: ['sleep tonight', 'nowhere to stay', 'emergency accommodation', 'need shelter', 'rough sleep', 'on the street'],
-    phraseKey: 'ADVICE_SLEEP_TONIGHT'
+    questionId: 'urgent.sleep_tonight'
   },
   'rent_arrears': {
     keywords: ['rent arrears', 'cant pay rent', 'behind on rent', 'owe rent', 'rent debt', 'struggling with rent'],
-    phraseKey: 'ADVICE_RENT_ARREARS_EARLY_HELP_ENGLAND'
+    questionId: 'housing.rent_arrears'
   },
   'social_housing': {
     keywords: ['social housing', 'housing register', 'council list', 'housing list', 'apply for council', 'get council housing', 'housing association'],
-    phraseKey: 'ADVICE_REGISTER_SOCIAL_HOUSING'
+    questionId: 'housing.social_housing'
   },
   'rough_sleeping': {
     keywords: ['report rough sleep', 'someone sleeping rough', 'person on street', 'homeless person', 'streetlink'],
-    phraseKey: 'ADVICE_REPORT_ROUGH_SLEEPING'
+    questionId: 'helping.someone_else'
   }
 };
 
-// Detect if input is an advice question and match to topic
+// Detect if input is an advice question; returns the website question id
 export async function detectAdviceQuestion(input: string): Promise<string | null> {
   const lowerInput = input.toLowerCase();
 
   // Quick keyword check first
   for (const [, config] of Object.entries(adviceTopics)) {
     if (config.keywords.some(kw => lowerInput.includes(kw))) {
-      return config.phraseKey;
+      return config.questionId;
     }
   }
 
@@ -149,7 +151,7 @@ ${topicList}`,
       // Find matching topic
       for (const [topic, config] of Object.entries(adviceTopics)) {
         if (txt.includes(topic)) {
-          return config.phraseKey;
+          return config.questionId;
         }
       }
     } catch (error) {

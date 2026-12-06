@@ -31,6 +31,7 @@ import {
 } from './serviceMatcher';
 import {
   handleCrisisDanger,
+  handleCrisisUnclearHelp,
   handleCrisisUnder16Location,
   handleCrisisFireFloodLocation,
   handleDVGenderAsk,
@@ -90,6 +91,8 @@ import {
   handleCareCouncil,
 } from './handlers/sectionC';
 import { careSections } from './handlers/careLeavers';
+import { areaSlug } from './data/websiteAdvice';
+import { findHelpUrl, adviceAfterHousingSituation, adviceAfterQuestion, adviceAfterTypedConfirm, adviceAfterTopic, adviceSituationAnswer, adviceSituationConfirm, adviceTopicChosen, adviceTopicMenu, pendingFirstOption, readMoreBlock } from './handlers/advice';
 import {
   handleTerminalAdditionalNeeds,
   handleEscalationLevel1,
@@ -694,9 +697,14 @@ const nationalFallbacks: Record<string, Array<{name: string; phone?: string; web
   ]
 };
 
+// Find Help on the new website opens at the area's centre with the category
+// chosen, the same form as the website's own advice pages. The old address
+// (/<area>/find-help/category/) does not exist on the new website.
 function buildSSNBrowseLink(displayName: string, la: string, categoryKey: string): string {
-  const slug = la.toLowerCase().replace(/\s+/g, '-');
-  return `https://streetsupport.net/${slug}/find-help/category/?category=${categoryKey}`;
+  const slug = areaSlug(la);
+  if (slug) return findHelpUrl(slug, categoryKey, null);
+  const fallback = la.toLowerCase().replace(/\s+/g, '-');
+  return `https://streetsupport.net/${fallback}/find-help/category/?category=${categoryKey}`;
 }
 
 function buildNationalFallbacksBlock(fallbacks: Array<{name: string; phone?: string; website: string; description: string}>): string {
@@ -958,7 +966,16 @@ function routeNoticeToLeave(session: SessionState, choice: number): RoutingResul
 // Clear hierarchy: First Step -> Outreach -> Local Support -> Specialist -> Youth -> Safety Net
 // ============================================================
 
+// Every results screen links back to the matching advice question ("Read more
+// about this"), so services lead to advice as advice leads to services (design
+// note section 17). Never on the Safety route.
 function buildTerminalServices(session: SessionState): TerminalResult {
+  const result = buildServicesResults(session);
+  const more = readMoreBlock(session);
+  return more ? { ...result, text: `${result.text}\n\n${more}` } : result;
+}
+
+function buildServicesResults(session: SessionState): TerminalResult {
   // Check if this is a non-housing need
   const housingRelatedNeeds = ['Emergency Housing'];
   if (session.supportNeed && !housingRelatedNeeds.includes(session.supportNeed)) {
@@ -1767,6 +1784,9 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
     case 'GATE0_CRISIS_DANGER':
       return handleCrisisDanger(session, choice);
 
+    case 'CRISIS_UNCLEAR_HELP':
+      return handleCrisisUnclearHelp(session);
+
     case 'CRISIS_UNDER16_LOCATION':
       return handleCrisisUnder16Location(session, choice);
 
@@ -1802,11 +1822,8 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
     // ========================================
     case 'GATE1_INTENT':
       switch (choice) {
-        case 1: // Advice
-          return {
-            ...phrase('B4_ADVICE_TOPIC_SELECTION', session.isSupporter),
-            stateUpdates: { currentGate: 'B4_ADVICE_TOPIC_SELECTION', intentType: 'ADVICE' }
-          };
+        case 1: // Advice: the website's answers (design note section 17)
+          return adviceTopicMenu(session);
         case 2: // Help connecting
           return {
             ...phrase('GATE2_ROUTE_SELECTION', session.isSupporter),
@@ -1822,36 +1839,48 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
       }
     
     // ========================================
-    // ADVICE MODE
+    // ADVICE: the website's answers (lib/handlers/advice.ts)
     // ========================================
-    case 'B4_ADVICE_TOPIC_SELECTION':
-      // Map selection to advice content
-      const adviceKeys: Record<number, string> = {
-        1: 'ADVICE_PRIORITY_NEED',
-        2: 'ADVICE_EVICTION_RISK_PREVENTION',
-        3: 'ADVICE_COUNCIL_PROCESS',
-        4: 'ADVICE_REGISTER_SOCIAL_HOUSING',
-        5: 'ADVICE_LANDLORD_PRESSURE_OR_NOTICE_ENGLAND',
-        6: 'ADVICE_LEGALLY_HOMELESS'
-      };
-      const adviceKey = adviceKeys[choice || 6] || 'ADVICE_COUNCIL_PROCESS';
-      const adviceContent = getPhrase(adviceKey, session.isSupporter);
-      const boundary = getPhrase('ADVICE_BOUNDARY', session.isSupporter);
-      const bridge = getPhrase('ADVICE_BRIDGE', session.isSupporter);
-      
+    case 'ADVICE_TOPIC': {
+      const topic = adviceTopicChosen(choice);
+      if (!topic) return adviceTopicMenu(session);
+      if (topic === 'safety') {
+        // Safety from harm keeps its own controls: the Safety route, or the
+        // crisis question while the route's switch is off. No website advice is
+        // shown there (design note section 17, decision 3).
+        if (!isSafetyRouteEnabled()) {
+          return { ...phrase('GATE0_CRISIS_DANGER', session.isSupporter), stateUpdates: { currentGate: 'GATE0_CRISIS_DANGER' } };
+        }
+        const r = startSafetyRoute(session);
+        return { ...r, stateUpdates: { ...r.stateUpdates, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', needCount: session.needCount + 1 } };
+      }
+      return adviceAfterTopic(session, topic);
+    }
+
+    case 'ADVICE_HOUSING_SITUATION':
+      return adviceAfterHousingSituation(session, choice);
+
+    case 'ADVICE_SITUATION_CONFIRM': {
+      const answer = adviceSituationAnswer(session, choice);
+      if (!answer) return adviceSituationConfirm(session) ?? phrase('B5_MAIN_SUPPORT_NEED', session.isSupporter);
       return {
-        text: `${adviceContent?.text}\n\n${boundary?.text}\n\n${bridge?.text}`,
-        options: bridge?.options,
-        stateUpdates: { currentGate: 'ADVICE_BRIDGE' },
-        sessionEnded: false
+        ...phrase('B5_MAIN_SUPPORT_NEED', session.isSupporter),
+        stateUpdates: { ...answer, currentGate: 'B5_MAIN_SUPPORT_NEED', adviceTopic: null },
       };
-    
+    }
+
+    case 'ADVICE_QUESTION':
+      return adviceAfterQuestion(session, choice);
+
+    case 'ADVICE_TYPED_CONFIRM':
+      return adviceAfterTypedConfirm(session, choice);
+
     case 'ADVICE_BRIDGE':
       switch (choice) {
         case 1: // Connect to services
           return phrase('GATE2_ROUTE_SELECTION', session.isSupporter);
         case 2: // Another question
-          return phrase('B4_ADVICE_TOPIC_SELECTION', session.isSupporter);
+          return adviceTopicMenu(session);
         case 3: // Done
           const goodbye = getPhrase('TERMINAL_GOODBYE', session.isSupporter);
           return {
@@ -1975,10 +2004,26 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
       const userType = userTypes[choice || 1];
       const isSupporter = userType === 'SUPPORTER' || userType === 'PROFESSIONAL';
       
-      // Go straight to support need - age/gender asked later only if needed
+      // From a situation question, ask once whether it applies before going on
+      // (Managing Director, 1 December 2026).
+      if (session.intentType === 'ADVICE') {
+        const confirm = adviceSituationConfirm({ ...session, userType, isSupporter });
+        if (confirm) return { ...confirm, stateUpdates: { ...confirm.stateUpdates, userType, isSupporter } };
+      }
+
+      // Go straight to support need - age/gender asked later only if needed.
+      // From advice, "Connect me to support services" goes straight to the same
+      // need, so the first question isn't asked again (design note section 17).
+      const fromAdvice = session.intentType === 'ADVICE' ? pendingFirstOption(session) : null;
+      const optionNumber = fromAdvice ? visibleFirstOptions().findIndex(o => o.id === fromAdvice) + 1 : 0;
+      if (optionNumber > 0) {
+        const at = { ...session, currentGate: 'B5_MAIN_SUPPORT_NEED' as const, userType, isSupporter, adviceTopic: null };
+        const r = processInput(at, String(optionNumber));
+        return { ...r, stateUpdates: { userType, isSupporter, adviceTopic: null, ...r.stateUpdates } };
+      }
       return {
         ...phrase('B5_MAIN_SUPPORT_NEED', isSupporter),
-        stateUpdates: { currentGate: 'B5_MAIN_SUPPORT_NEED', userType, isSupporter }
+        stateUpdates: { currentGate: 'B5_MAIN_SUPPORT_NEED', userType, isSupporter, adviceTopic: null }
       };
     
     case 'B5_MAIN_SUPPORT_NEED': {
@@ -2018,7 +2063,10 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
       }
 
       if (option.id === 'safety') {
-        // Hard-coded Safety route (Safeguarding Contract 3.3): bypasses the matcher and AI.
+        // Hard-coded Safety route (Safeguarding Contract 3.4): the prescribed contacts come
+        // first and never change; the local section below them reads the matcher
+        // (safetyLocal.ts). AI does not choose the contacts, and the route's questions
+        // are read without AI (parseSafetyChoice; app/api/chat/route.ts).
         const r = startSafetyRoute(session);
         return { ...r, stateUpdates: { ...r.stateUpdates, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', needCount } };
       }
@@ -2156,12 +2204,6 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
       const more = getPhrase('TERMINAL_ADDITIONAL_NEEDS', session.isSupporter);
       return { text: more?.text ?? '', options: more?.options, stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', unclearCount: 0 } };
     }
-
-    case 'B5A_ADVICE_TYPE':
-      const adviceOptions = ['Advice:Benefits', 'Advice:Debt', 'Advice:Employment', 'Advice:Immigration', 'Advice:Health', 'Advice:Legal', 'Advice:General'];
-      const adviceSub = choice ? adviceOptions[choice - 1] : null;
-      const adviceSession = { ...session, adviceSubcategory: adviceSub };
-      return routeToNextProfileQuestion(adviceSession);
 
     // ============================================================
     // CATEGORY-SPECIFIC PROFILING GATES

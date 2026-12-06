@@ -2,8 +2,10 @@
 // Handles session state and Claude interpretation fallback
 
 import { NextRequest, NextResponse } from 'next/server';
+import { SAFETY_DISCLOSURE_GATE, handleSafetyDisclosureAnswer, interceptSafetyDisclosure } from '@/lib/handlers/safetyDisclosureCheck';
 import { checkScope, detectAdviceQuestion, interpretWithClaude } from '@/lib/claudeClassifiers';
-import type { SessionState } from '@/lib/types';
+import type { SessionState, RoutingResult } from '@/lib/types';
+import { crisisQuestionFallback, isStrictCrisisGate, parseStrictChoice } from '@/lib/handlers/crisis';
 import {
   createSession,
   processInput,
@@ -23,6 +25,8 @@ import { isLiveReadEnabled, runWithServicePool, type ServicePool } from '@/lib/d
 import { loadServicesNear } from '@/lib/data/platformServices';
 import { placesPoolForTurn, poolForTurn } from '@/lib/data/liveReadGates';
 import { loadPlacesToStartNear, runWithPlacesPool, type PlacesPool } from '@/lib/data/placesToStart';
+import { areaSlug, loadAdvice, runWithAdvice, type AdviceRead } from '@/lib/data/websiteAdvice';
+import { adviceTypedConfirm, adviceReadNeeded } from '@/lib/handlers/advice';
 
 // Which turns read live, and why, is in lib/data/liveReadGates.ts. `input` is
 // what the state machine is given for this turn.
@@ -38,7 +42,20 @@ async function placesPoolFor(session: SessionState, input: string): Promise<Plac
   return placesPoolForTurn(session, input, loadPlacesToStartNear);
 }
 
+// The website's advice, only on a turn that shows it: a topic's questions, an
+// answer, or a typed question matched to advice (lib/data/websiteAdvice.ts).
+// Never at the crisis question or on the Safety route. The area is the only
+// thing sent to the website.
+async function adviceFor(session: SessionState): Promise<AdviceRead | null> {
+  const slug = areaSlug(session.localAuthority);
+  return slug ? loadAdvice(slug) : null;
+}
+
 // Encode/decode state as base64 for reliable transport
+// The advice screens where AI may read typed text as one of the options. Its
+// reading is confirmed before it is acted on.
+const ADVICE_READING_GATES = new Set(['ADVICE_TOPIC', 'ADVICE_HOUSING_SITUATION', 'ADVICE_QUESTION', 'ADVICE_BRIDGE']);
+
 function encodeState(s: SessionState): string {
   return Buffer.from(JSON.stringify(s)).toString('base64');
 }
@@ -113,18 +130,82 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Get current phrase for option parsing
-    const currentPhrase = getPhrase(
+    // Safety disclosure check (Safety Disclosure Check Design Note v1.0):
+    // directly after the under-16 check, before any Claude classifier and any
+    // step's own handling. Its own question is read strictly, by code only, and
+    // never reaches the AI or the unclear-answer escalation. The check itself is
+    // not logged; a Yes that ends at a Safety exit records the session end below.
+    const safetyCheck = session.currentGate === SAFETY_DISCLOSURE_GATE
+      ? handleSafetyDisclosureAnswer(session, message)
+      : interceptSafetyDisclosure(session, message);
+    if (safetyCheck) {
+      session = { ...session, ...safetyCheck.stateUpdates };
+      // The check itself is not logged. Where a Yes ends the conversation at a
+      // Safety exit, the session end is recorded as at every other Safety exit
+      // (Managing Director, 29 November 2026).
+      if (safetyCheck.sessionEnded) {
+        console.log('[VA] SESSION END:', JSON.stringify({
+          id: session.sessionId,
+          la: session.localAuthority,
+          userType: session.safetyCheckCameAs ?? session.userType,
+          age: session.ageCategory,
+          need: session.supportNeed,
+          homeless: session.homeless,
+          safeguarding: session.safeguardingType,
+          escalation: session.escalationLevel,
+          duration: session.duration,
+          routeType: session.routeType
+        }));
+      }
+      return NextResponse.json({
+        s: encodeState(session),
+        m: safetyCheck.text,
+        o: safetyCheck.options,
+        e: safetyCheck.sessionEnded ?? false,
+        responseType: safetyCheck.responseType,
+        ms: safetyCheck.multiSelect,
+      });
+    }
+
+    // Get current phrase for option parsing. The advice topics and a topic's
+    // questions are built on the fly, so they are read from what was shown.
+    const builtScreen = (session.currentGate === 'ADVICE_TOPIC' || session.currentGate === 'ADVICE_QUESTION' || session.currentGate === 'ADVICE_TYPED_CONFIRM') ? session.adviceScreen ?? null : null;
+    const currentPhrase = builtScreen ?? getPhrase(
       session.currentGate === 'B5_SECOND_SCREEN' ? secondScreenPhraseKey(session.v4Option) : session.currentGate,
       session.isSupporter,
     );
 
     const isCrisisGate = session.currentGate === 'GATE0_CRISIS_DANGER';
+    // The crisis question and the questions it leads to read only a chosen
+    // option: no keywords, no Claude, and never the general escalation (#93).
+    const strictGate = isStrictCrisisGate(session.currentGate);
+
+    // An AI reading waiting for the person to confirm it (advice screens). A
+    // yes acts on the option read; anything else shows the question again with
+    // its buttons. Handled before anything else reads the message, so the
+    // answer is never itself sent to AI (Managing Director, 27 November 2026;
+    // backlog item 98).
+    let confirmedReading: number | null = null;
+    if (session.aiReading) {
+      const reading = session.aiReading;
+      session = { ...session, aiReading: null };
+      const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
+      if (reading.gate === session.currentGate && parseSafetyChoice(message, confirm?.options) === 1) {
+        confirmedReading = reading.choice;
+      } else {
+        return NextResponse.json({
+          s: encodeState(session),
+          m: currentPhrase?.text || '',
+          o: currentPhrase?.options,
+          e: false
+        });
+      }
+    }
 
     // Check for out-of-scope requests at early gates. Never at the crisis
     // question: typed text there is not sent to Claude or matched to advice.
-    const earlyGates = ['GATE1_INTENT', 'B4_ADVICE_TOPIC_SELECTION', 'ADVICE_BRIDGE'];
-    if (earlyGates.includes(session.currentGate) && message.length > 5 && !/^\d+$/.test(message.trim())) {
+    const earlyGates = ['GATE1_INTENT', 'ADVICE_TOPIC', 'ADVICE_BRIDGE'];
+    if (confirmedReading === null && earlyGates.includes(session.currentGate) && message.length > 5 && !/^\d+$/.test(message.trim())) {
       const scope = await checkScope(message);
       if (scope === 'out_of_scope') {
         const outOfScope = getPhrase('OUT_OF_SCOPE_GENERAL', session.isSupporter);
@@ -136,25 +217,21 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Check for advice questions (tangent handling)
-      const advicePhraseKey = await detectAdviceQuestion(message);
-      if (advicePhraseKey) {
-        console.log(`[VA] Advice tangent detected: ${advicePhraseKey}`);
-        const adviceContent = getPhrase(advicePhraseKey, session.isSupporter);
-        const adviceBridge = getPhrase('ADVICE_BRIDGE', session.isSupporter);
-
-        if (adviceContent) {
-          // Set gate to ADVICE_BRIDGE so next response is handled correctly
-          session.currentGate = 'ADVICE_BRIDGE';
-
-          // Return advice content with bridge options
-          return NextResponse.json({
-            s: encodeState(session),
-            m: `${adviceContent.text}\n\n---\n\n${adviceBridge?.text || 'Is there anything else I can help with?'}`,
-            o: adviceBridge?.options || ['Connect me to support services', 'I have another question', 'That\'s all I needed, thanks'],
-            e: false
-          });
-        }
+      // Check for advice questions (tangent handling). AI's reading is reflected
+      // back first, and the website's answer is shown only on the person's yes:
+      // the assistant never acts on AI's reading of typed text alone.
+      const adviceQuestionId = await detectAdviceQuestion(message);
+      if (adviceQuestionId) {
+        console.log(`[VA] Advice tangent detected: ${adviceQuestionId}`);
+        const advice = await adviceFor(session);
+        const answer = runWithAdvice(advice, () => adviceTypedConfirm({ ...session, intentType: 'ADVICE' }, adviceQuestionId));
+        session = { ...session, intentType: 'ADVICE', ...answer.stateUpdates };
+        return NextResponse.json({
+          s: encodeState(session),
+          m: answer.text,
+          o: answer.options,
+          e: false
+        });
       }
     }
 
@@ -183,8 +260,24 @@ export async function POST(request: NextRequest) {
       || session.currentGate === 'C3Q11A_CARE_COUNCIL';
 
     // Try to parse user input
-    let parsed = isRawGate
+    // "Carry on" after the crisis help: only "Carry on" or 1 carries on.
+    // Anything else brings the crisis question back, so someone who types "4"
+    // or "domestic abuse" is not taken on to location (technical lead's review
+    // of #93, 29 November 2026).
+    const isCarryOn = session.currentGate === 'CRISIS_UNCLEAR_HELP';
+    if (isCarryOn && parseStrictChoice(message, ['Carry on']) !== 1) {
+      const again = getPhrase('GATE0_CRISIS_DANGER', session.isSupporter);
+      session = { ...session, currentGate: 'GATE0_CRISIS_DANGER', unclearCount: 0 };
+      return NextResponse.json({ s: encodeState(session), m: `I didn't quite catch that. Please choose one of the options.\n\n${again?.text ?? ''}`, o: again?.options, e: false });
+    }
+    let parsed = confirmedReading !== null
+      ? confirmedReading
+      : isRawGate
       ? 0
+      : isCarryOn
+        ? 1
+      : strictGate
+        ? parseStrictChoice(message, currentPhrase?.options)
       : safetyGate
         ? parseSafetyChoice(message, currentPhrase?.options)
         : menuGate
@@ -196,14 +289,33 @@ export async function POST(request: NextRequest) {
               : parseUserInput(message, currentPhrase?.options);
     
     // If parsing failed and we have options, try Claude interpretation, except
-    // on the Safety route and at the crisis question, where only buttons,
-    // numbers and close matches count, and at the gender questions, where an
-    // unclear answer is asked again so only a clearly stated Male can hide
-    // women-only services (Managing Director, 29 November 2026, on James
-    // Cross's review of #81)
+    // on the Safety route, at the crisis question and the questions it leads
+    // to, where only buttons, numbers and close matches count, and at the
+    // gender questions, where an unclear answer is asked again so only a
+    // clearly stated Male can hide women-only services (Managing Director,
+    // 29 November 2026, on James Cross's review of #81)
     const genderGate = GENDER_GATES.has(session.currentGate);
-    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !genderGate) {
+    // The advice screens' own yes-or-no questions are never answered by AI's
+    // reading: an unclear answer is asked again, as at the gender questions.
+    const adviceYesNoGate = session.currentGate === 'ADVICE_TYPED_CONFIRM' || session.currentGate === 'ADVICE_SITUATION_CONFIRM';
+    if (parsed === null && currentPhrase?.options && !safetyGate && !isCrisisGate && !strictGate && !genderGate && !adviceYesNoGate) {
       parsed = await interpretWithClaude(message, currentPhrase.options);
+      // On the advice screens, AI's reading is reflected back and acted on only
+      // once the person confirms it (AI Usage Boundaries Contract 1.1;
+      // Managing Director, 27 November 2026; backlog item 98).
+      if (parsed !== null && ADVICE_READING_GATES.has(session.currentGate)) {
+        const label = currentPhrase.options[parsed - 1];
+        if (label) {
+          const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
+          session = { ...session, aiReading: { gate: session.currentGate, choice: parsed, label } };
+          return NextResponse.json({
+            s: encodeState(session),
+            m: (confirm?.text ?? '').replace('{option}', label),
+            o: confirm?.options,
+            e: false
+          });
+        }
+      }
     }
     
     // If still unclear, handle escalation
@@ -219,7 +331,7 @@ export async function POST(request: NextRequest) {
           console.log('[VA] SESSION END:', JSON.stringify({
             id: session.sessionId,
             la: session.localAuthority,
-            userType: session.userType,
+            userType: session.safetyCheckCameAs ?? session.userType,
             age: session.ageCategory,
             need: session.supportNeed,
             homeless: session.homeless,
@@ -243,6 +355,21 @@ export async function POST(request: NextRequest) {
         });
       }
       
+      // At the strict crisis questions: ask once more; after that, show help
+      // at once (#93).
+      if (strictGate && session.unclearCount >= 2) {
+        session.unclearCount = 0;
+        return respond(session, crisisQuestionFallback(session));
+      }
+      if (strictGate) {
+        return NextResponse.json({
+          s: encodeState(session),
+          m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
+          o: currentPhrase?.options,
+          e: false
+        });
+      }
+
       // Level 1 escalation at 2 unclear
       if (session.unclearCount === 2) {
         const level1 = getPhrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
@@ -283,9 +410,21 @@ export async function POST(request: NextRequest) {
     
     // Process the input through state machine
     const input = isRawGate ? message : String(parsed);
-    const [pool, places] = await Promise.all([servicePoolFor(session, input), placesPoolFor(session, input)]);
-    const result = runWithPlacesPool(places, () => runWithServicePool(pool, () => processInput(session, input)));
-    session = { ...session, ...result.stateUpdates };
+    const [pool, places, adviceRead] = await Promise.all([
+      servicePoolFor(session, input),
+      placesPoolFor(session, input),
+      adviceReadNeeded(session, isRawGate ? null : parsed) ? adviceFor(session) : Promise.resolve(null),
+    ]);
+    const result = runWithAdvice(adviceRead, () => runWithPlacesPool(places, () => runWithServicePool(pool, () => processInput(session, input))));
+    return respond(session, result);
+    
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+function respond(before: SessionState, result: RoutingResult) {
+    const session: SessionState = { ...before, ...result.stateUpdates };
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
     
@@ -294,7 +433,7 @@ export async function POST(request: NextRequest) {
       console.log('[VA] SESSION END:', JSON.stringify({
         id: session.sessionId,
         la: session.localAuthority,
-        userType: session.userType,
+        userType: session.safetyCheckCameAs ?? session.userType,
         age: session.ageCategory,
         need: session.supportNeed,
         homeless: session.homeless,
@@ -313,8 +452,9 @@ export async function POST(request: NextRequest) {
       responseType: result.responseType,
       ms: result.multiSelect,
     });
-    
-  } catch (error) {
+}
+
+function errorResponse(error: unknown) {
     console.error('[VA] Error:', error);
     
     // Graceful fallback
@@ -326,5 +466,4 @@ Shelter Emergency Helpline
 https://england.shelter.org.uk`, 
       e: true 
     }, { status: 500 });
-  }
 }
