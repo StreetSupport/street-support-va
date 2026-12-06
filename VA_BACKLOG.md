@@ -564,14 +564,14 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Update, 1 December 2026:** James's review of #93 (changes requested): on the sexual violence screens, SurvivorsUK's webchat line started a new card holding Galop's details. A line with a link or a phone number now stays on the card above (`8700ad0`), with a test that runs the national lines through the card parsing. Carried up into #104, #105 and #106. Replied; re-review requested.
 
 ### 98. Confirming what AI reads
-**Status:** Built, 4 December 2026, for review (Managing Director, 27 November 2026; design paper A.4, item 9).
+**Status:** Built and changed on the technical lead's review, 6 December 2026 (VA #124, `b22b6e4`): a typed age is read by code with no confirmation; an AI reading of Under 16 goes straight to the exit; other readings are confirmed; more yes and no words; the privacy link on the opening line. In #126. Was: Built, 4 December 2026, for review (Managing Director, 27 November 2026; design paper A.4, item 9).
 **Scope:** Wherever AI reads typed text, the assistant reflects its reading back for the person to confirm, and acts only on the confirmation: reading a typed answer as an option (`interpretWithClaude`), the housing or support check (`checkScope`) and the advice topic (`detectAdviceQuestion`). If the person says no, the question comes back with its buttons. The "Did you mean..." wording is drafted from both phrasebanks.
 **Open:** James to confirm there is nowhere else AI reads typed text.
 **Update, 29 November 2026:** the gender questions no longer use the AI reading at all; an unclear answer there is asked again (Managing Director, on James's review of VA #81). This item does not apply to them.
 **Update, 4 December 2026: built** on `feat/ai-reading-confirm-98-2026-12-04`, on top of #114. Every AI reading of a typed answer is confirmed, at every question where AI reads one, including the age questions, so age is never guessed (principle 7). The housing-or-support check is confirmed before the out-of-scope reply (`AI_SCOPE_CONFIRM`). The advice-question check was already confirmed in #114. Search of the code: AI reads typed text only in `lib/claudeClassifiers.ts` (`checkScope`, `detectAdviceQuestion`, `interpretWithClaude`), all three covered; the preferred name is never sent. Decided alongside option (a): at the opening question and the advice topic screens, typed text goes to AI before the plain matching, because reading a whole sentence places people more accurately; the documents now say so (Managing Director, 4 December 2026).
 
 ### 99. Ethnicity: switch back on
-**Status:** Built on VA #81 (`d8c1564`), switched off (Managing Director, 29 November 2026, on James's review of VA #81). `VA_ETHNICITY=on` switches it on. While it is off, the ethnicity question (`C3Q6_ETHNICITY`) is not asked and nothing is lifted by ethnicity, so a sensitive question is not asked when nothing uses the answer.
+**Status:** To go on at the switch with counting (Managing Director, 6 December 2026). Ethnicity is now asked in two steps under option A, the first stating both purposes ("Yes, and I agree to you using it for both"), on VA #133 (into #128); that first step carries the reach line, so nothing else goes back in. At the switch: set `VA_ETHNICITY=on`. Was: Built on VA #81 (`d8c1564`), switched off (Managing Director, 29 November 2026, on James's review of VA #81). `VA_ETHNICITY=on` switches it on. While it is off, the ethnicity question (`C3Q6_ETHNICITY`) is not asked and nothing is lifted by ethnicity, so a sensitive question is not asked when nothing uses the answer.
 **To switch on:** once the Data Minimisation Note (v2.0) covers ethnicity, with its Article 9 basis for both uses (lifting services, and counting reach), and at the same time as the analytics starts counting it.
 **Also at switch-on:** put back the reach line in the question, "and it helps us check we're reaching every community", so the question states both purposes as the Note's appendix wording does. It was taken out on 29 November because nothing counts reach yet.
 **Update, 6 December 2026:** the question now uses the census groups (item 90).
@@ -614,7 +614,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Checks:** 1,378 tests passing across the two, lint and type check clean.
 
 ### 107. Analytics and reporting from the assistant (WMCA schedule review)
-**Status:** Store built, 6 December 2026, on VA #131 (into staging), for James. Switched off. Decisions of the Managing Director, 2 and 6 December 2026, made in reviewing the WMCA grant schedule.
+**Status:** Store built on VA #131, switched off. 6 December 2026 (evening): the feedback answers log on their own `[VA] FEEDBACK` line and are counted on their own (`recordFeedback`, `5824331`), as #127 now writes the session record on reaching "Was this helpful?"; the route wiring is done where #127 and #131 meet, in #126. Was: Store built, 6 December 2026, on VA #131 (into staging), for James. Switched off. Decisions of the Managing Director, 2 and 6 December 2026, made in reviewing the WMCA grant schedule.
 **Build, before the switch:** the store for totals (#131). Counted when a conversation ends, at the same moment as the session record line, not drawn off the hosting logs afterwards, so no copy of the logs is made (Managing Director, 6 December 2026). Monthly totals by council area, in a database of their own; no session id, nothing typed, no time finer than the month. Sensitive answers are kept out of the logs and held only as counts, each on its own. Counting waits for the switch (`VA_ANALYTICS`) and for the opening line that says answers are counted (#124).
 **Not built:** services opened and contacted (browser events, not in the session record); pathway position (no field holds it); conversations closed before an end is recorded.
 **Known limitations:** a conversation deliberately sent again can be counted twice (accepted, option (a), Managing Director, 6 December 2026). The under-16 check partway through a conversation, with the area already known, ends without a session record, as on staging before #131. The store's write history and backups could rebuild one conversation's answers for someone with administrative access: a remaining risk recorded in the DPIA, kept low by restricted access and the separation between Street Support, WMCA and frontline providers (Managing Director, 6 December 2026).
@@ -634,7 +634,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Related:** VA #114; item 104; item 36 step 6 (each area's endpoints checked before the assistant goes live there).
 
 ### 109. Population questions on the other pathways: the Note's table built
-**Status:** To build before the switch where possible (Managing Director, 6 December 2026). Found by release condition 6: the Data Minimisation Note's question table (#86) describes questions the build does not yet ask. The table stays as the target; it is not edited down.
+**Status:** Built, 6 December 2026, on VA #133 (`3745c72`, into #128): armed forces on Finance and Employment (lift only; Op FORTITUDE stays housing, Managing Director, option a); ethnicity on every pathway except Food, two steps, behind its switch. The Note's Safety route rows corrected (#86, `e26b9f5`). Was: To build before the switch where possible (Managing Director, 6 December 2026). Found by release condition 6: the Data Minimisation Note's question table (#86) describes questions the build does not yet ask. The table stays as the target; it is not edited down.
 **Work:**
 1. **Armed forces on Finance and Employment.** Add `armedForces` to `v4ParentRequirements` for `finance` and `employment` (`lib/stateMachine.ts`), with a B5 profile gate in the existing pattern (`B5_PROFILE_*`): the housing wording ("Have you ever served in the armed forces?", Yes, No, Prefer not to say), not asked of 16 and 17 year olds. The lift is already in `serviceMatcher.ts` (`veterans` tag). Decide whether Op FORTITUDE shows on these needs: today it is a housing endpoint (Housing Pathway Endpoints Contract 1.4), so on Finance and Employment the answer would lift only.
 2. **Ethnicity on every pathway with population questions except Food.** Add `ethnicity` to each parent in `v4ParentRequirements` except `food`, with a B5 gate reusing the census-group question (#128). Behind the same switch (`VA_ETHNICITY`), so it stays off until counting is built (item 99). When it goes on, the reach line goes back in (item 99). Under option A (Managing Director, 6 December 2026, explicit consent as a statement), ask it in two steps: whether the person agrees to say, with both purposes stated ("Yes, and I agree to you using this to find services and to count it anonymously"), then the census group. This applies on housing too (#128).
@@ -1279,7 +1279,7 @@ When enriched eligibility data is in use, confidence levels must influence langu
 
 ### 81. Claude use and VA issue reporting
 **Priority:** Medium
-**Status:** Draft for James review, 12 November 2026.
+**Status:** The reporter built on VA #132 (6 December 2026), for James. Personal details are kept out of GitHub by design: no name field, the reply email only in the email to the reviewer, a description reaches GitHub only if the reviewer submits Claude's scrubbed draft. Still to do before reports go live: the six-month inbox delete rule at `REPORT_EMAIL_TO`; the token permissions and delete workflow (James). Was: Draft for James review, 12 November 2026.
 **Governance document:** Claude Use and Issue Reporting Note v1.0. Claude Code instructions in `CLAUDE.md`.
 **Scope:** Records the three uses of Claude (Anthropic API for the new assistant, in development and not live; the live assistant runs on IBM WatsonX; Claude Team for staff, Claude Code for development) and their data protection position. Sets the rule that no service user data or VA conversation content goes into Claude. Defines VA issue reporting as describe-only, with synthetic reproduction and Safeguarding Contract change control for crisis gate fixes.
 **Related:** AI Policy v3.0 (draft for trustee approval, 17 November 2026) added as `governance/AI_Policy_v3_0.md`.
@@ -1424,6 +1424,21 @@ When enriched eligibility data is in use, confidence levels must influence langu
 1. #104: the rest of the technical lead's review (Safety route intro line, SARC links to NHS pages, Coventry to Blue Sky in #120, age lines to the phrasebank, duplicate parser checks, the childrensServices16To17 name).
 2. The dry-run holds, by Wednesday 9 December (items 2 to 7).
 3. Item 105: the national council check.
+
+## Session 6 December 2026 (evening)
+
+**What changed.** James's reviews of the afternoon and evening answered. New: the extra-questions screen as a choice, health no longer asked, "Was this helpful?" and the get-in-touch question (#127); the census groups (#128, item 90); the dogs question (#129, item 89); population questions on the other pathways (#133, item 109); the postcode lookup by POST (#134); the level 2 escalation fix folded into #123 (#130 closed). Explicit consent as a Yes statement (option A) on pregnancy and LGBTQ+ (#127). Choosing a need or a pressure is not a disclosure (Note, #86). Analytics: the feedback answers on their own line (#131, item 107).
+
+**Committed and where.** VA: #127 `5e7a5ef`; #128 `57814e7`; #129 `aa3a01b`; #133 `3745c72`; #134 `86a3c7a`; #124 `b22b6e4`; #123 `e7b1d9a`; #125 `7170ed4`; #100 `eb71bce`; #101 `ee91eaf`; #104 `b1c88d5`; #120 `6555a0a`; #97 `ed6ed0a`; #86 `e26b9f5`; #131 `5824331`; #126 `66cbc70` (held for James; #127, #128, #129 and #86's Note taken out for now, `62f6c3b`). Website (fork): #452 `0970b32`; the Pioneer and Walsall labels and the upright quick exit, PRs opened by the Managing Director. Pipeline: #254 batch `62e644ff`; #253 `015fe6b`; #252 `b97a940`; #251 `6794338`; #263 register `4e7e810`; #196 description. Nothing uncommitted.
+
+**On a branch, not on staging.** All of the above.
+
+**Next session picks up first**
+1. James's reviews of #123, #124, #100, #127 (typed text at feedback now fixed, `5e7a5ef`), #133 and #134; then #127, #128, #129 and #133 into #126, and the route wiring for #131's `recordFeedback` where #127 and #131 meet.
+2. The Safety route on staging: `VA_SAFETY_ROUTE=on`, redeploy, test (the Managing Director, once redeploy access is in place).
+3. The rehearsal findings (James, 6 December): 18 held West Midlands organisations to account for in the handover; freezing live edits after the copy; the Alcoholics Anonymous duplicate; 137 search rows still published; 20 old services on shared keys; about 1,100 services on old categories; 102 organisations with no published service; 98 text, phone and hours edits made on live after the capture.
+4. The reporter (#132): the six-month inbox delete rule before reports go live.
+5. At the switch: `VA_ETHNICITY=on` with counting.
 
 ## Document History
 
