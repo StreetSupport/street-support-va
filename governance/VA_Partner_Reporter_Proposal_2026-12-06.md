@@ -95,4 +95,5 @@ The code is small. The cost is coordination: two repos, a shared secret and Jame
 - VA backlog item 82: the public reporter.
 - Pipeline #253: Data Protection Policy and Privacy Policy v4 drafts.
 - Admin PR #180: the sign-in handoff this reuses.
+- Claude Use and Issue Reporting Note v1.0 (VA #68): describes an earlier version of this route, VA issue reports through the website form with a "Virtual assistant" content type. Whether the Note is still needed is open (Managing Director, 6 December 2026). If it stays, this proposal and the Note need reconciling before the build.
 - `ops/va-reports/README.md` in the VA repo: the reports repository and six-month deletion.
