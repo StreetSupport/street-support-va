@@ -482,20 +482,20 @@ describe('an ethnicity answer lifts services for ethnic minority communities', (
   beforeAll(() => { process.env.VA_ETHNICITY = 'on'; });
   afterAll(() => { if (savedEthnicity === undefined) delete process.env.VA_ETHNICITY; else process.env.VA_ETHNICITY = savedEthnicity; });
   const LIFTS: [string, string][] = [
-    ['White (Other)', '2'], ['Black (African)', '3'], ['Black (Caribbean)', '4'], ['Asian', '5'], ['Mixed or Multiethnic Groups', '6'],
+    ['White, other', '2'], ['Asian or Asian British', '3'], ['Black or Black British', '4'], ['Mixed or multiple', '5'], ['Other ethnic group', '6'],
   ];
-  const NO_LIFT: [string, string][] = [['White (British)', '1'], ['Prefer not to say', '7']];
+  const NO_LIFT: [string, string][] = [['White British', '1'], ['Prefer not to say', '7']];
 
   for (const isSupporter of [false, true]) {
     const who = isSupporter ? 'a supporter' : 'the person';
 
-    test(`${who}: each answer other than White (British) sees those services first`, () => {
+    test(`${who}: each answer other than White British sees those services first`, () => {
       for (const [label, answer] of LIFTS) {
         expect([label, shownFor(answered('C3Q6_ETHNICITY', answer, isSupporter))[0]]).toEqual([label, 'org-ethnic']);
       }
     });
 
-    test(`${who}: White (British) and Prefer not to say lift nothing and hide nothing`, () => {
+    test(`${who}: White British and Prefer not to say lift nothing and hide nothing`, () => {
       for (const [label, answer] of NO_LIFT) {
         expect([label, shownFor(answered('C3Q6_ETHNICITY', answer, isSupporter))])
           .toEqual([label, ['org-plain', 'org-men', 'org-women', 'org-ethnic']]);
@@ -503,11 +503,25 @@ describe('an ethnicity answer lifts services for ethnic minority communities', (
     });
 
     test(`${who}: the answer is kept in the conversation and moves on to the next question`, () => {
-      const s = answered('C3Q6_ETHNICITY', '5', isSupporter);
+      const s = answered('C3Q6_ETHNICITY', '3', isSupporter);
       expect(s.ethnicity).toBe('Asian');
       expect(s.currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
     });
   }
+});
+
+describe('the ethnicity question uses the census groups (backlog item 90)', () => {
+  test.each([false, true])('supporter=%s: five groups, White British apart', (supporter) => {
+    const q = getPhrase('C3Q6_ETHNICITY', supporter)!;
+    expect(q.options).toHaveLength(7);
+    expect(q.options![0]).toMatch(/^White British/);
+    expect(q.options![6]).toBe('Prefer not to say');
+  });
+
+  test.each([['1', 'White British'], ['2', 'White Other'], ['3', 'Asian'], ['4', 'Black'], ['5', 'Mixed'], ['6', 'Other'], ['7', null]])
+  ('answer %s is kept as %s', (answer, value) => {
+    expect(answered('C3Q6_ETHNICITY', answer, false).ethnicity).toBe(value);
+  });
 });
 
 describe('the ethnicity switch (29 November 2026)', () => {
