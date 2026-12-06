@@ -96,3 +96,20 @@ describe('Shelter and StreetLink by nation', () => {
   });
 
 });
+
+describe('a Scottish postcode, then a different area', () => {
+  // Technical lead's review of #106, 6 December 2026: Scotland's lines stayed
+  // beside Birmingham's own services.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { handleLocationConfirm, handleLocationOutsideWMCA } = require('../lib/handlers/location');
+  const scot = { jurisdiction: 'SCOTLAND', jurisdictionKnown: true, localAuthority: 'Glasgow City' } as Partial<SessionState>;
+  test.each([
+    ['"Let me select a different area" after a detected area', handleLocationConfirm],
+    ['choosing a different area after one outside the West Midlands', handleLocationOutsideWMCA],
+  ])('%s: the nation is cleared with the area', (_label, handler) => {
+    const r = handler(session(scot), 2);
+    expect(r.stateUpdates.jurisdiction).toBe('ENGLAND');
+    expect(r.stateUpdates.jurisdictionKnown).toBe(false);
+    expect(r.stateUpdates.localAuthority).toBeNull();
+  });
+});
