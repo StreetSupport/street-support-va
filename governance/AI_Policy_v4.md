@@ -1,4 +1,4 @@
-> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_Nov_2026_v3.0.docx` is derived from it. Replaces AI Policy v2.1a (October 2025). Draft for trustee approval.
+> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_v4.docx` is derived from it. Replaces AI Policy v2.1a (October 2025). Draft for trustee approval.
 
 **Street Support Network**
 
@@ -322,4 +322,4 @@ This policy is a living document that grows with our experience. It's here to pr
 
 *This policy reflects our values of compassion, collaboration and practical solutions. It aligns with our mission to connect people to help and help organisations work better together.*
 
-*Version 3.0, November 2026*
+*Version 4, November 2026*

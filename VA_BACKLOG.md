@@ -1160,7 +1160,7 @@ When enriched eligibility data is in use, confidence levels must influence langu
 **Status:** Draft for James review, 12 November 2026.
 **Governance document:** Claude Use and Issue Reporting Note v1.0. Claude Code instructions in `CLAUDE.md`.
 **Scope:** Records the three uses of Claude (Anthropic API for the new assistant, in development and not live; the live assistant runs on IBM WatsonX; Claude Team for staff, Claude Code for development) and their data protection position. Sets the rule that no service user data or VA conversation content goes into Claude. Defines VA issue reporting as describe-only, with synthetic reproduction and Safeguarding Contract change control for crisis gate fixes.
-**Related:** AI Policy v3.0 (draft for trustee approval, 17 November 2026) added as `governance/AI_Policy_v3_0.md`.
+**Related:** AI Policy v4 (draft for trustee approval, 17 November 2026; called v3.0 until 6 December 2026) added as `governance/AI_Policy_v4.md`.
 **Open items:** AI Policy updated when the new assistant goes live; Anthropic and hosting provider named in the Data Protection Policy and DPIA before launch (neither held in this repository); confirm where website form tickets are stored, since this repository is public; urgent notification route; closed ticket retention; second Claude Team workspace owner.
 **Website form change:** "Virtual assistant" content type with four fields, built in the admin site, not this repository.
 **Note:** Item number 80 is referenced in the V4 Redesign Design Note but not yet entered here, so this item takes 81.
