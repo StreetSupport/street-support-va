@@ -139,9 +139,9 @@
   "routing_notes": {
     "sarc_all_las": "Horizon SARC (0330 223 0099) is the verified local SARC for all 7 LAs. Surface alongside Rape Crisis E&W national floor (0808 500 2222). For users under 18: CYPSAS (same number, different service name and URL).",
     "dv_female": "Surface LA-specific local line from dv_local. Where is_24hr is false, note that National DV Helpline covers outside hours.",
-    "dv_male": "ManKind Initiative and, in England and Wales, the Men's Advice Line (both hardcoded) are the primary male routes. BCWA office line accepts male referrals in Sandwell/Dudley/Walsall. Valley House Coventry and The Haven Wolverhampton explicitly include all genders.",
-    "dv_lgbtq": "Galop (hardcoded) is primary LGBTQ+ route. Valley House Coventry and The Haven Wolverhampton explicitly include LGBTQ+ users.",
-    "coventry_sarc": "Blue Sky Centre entry is marked NEEDS VERIFICATION. Do not surface until confirmed. Horizon SARC covers Coventry and is safe default."
+    "dv_male": "ManKind Initiative and, in England and Wales, the Men's Advice Line (both hardcoded) are the primary male routes. Black Country Women's Aid (Sandwell, Dudley, Walsall) supports men directly: \"For women, men and children. Advisers support women and men aged 16 and over\", on its 24-hour line. Valley House (Coventry) includes people of all genders. The Haven Wolverhampton is for women and children (helpline check, 4 December 2026).",
+    "dv_lgbtq": "Galop (hardcoded) is primary LGBTQ+ route. Valley House Coventry includes people of all genders. The Haven Wolverhampton does not state LGBTQ+ anywhere on its site, so it is shown as for women and children (helpline check, 4 December 2026).",
+    "coventry_sarc": "Blue Sky Centre is not shown (Managing Director, 4 December 2026; helpline check). Horizon SARC is shown for Coventry; both use the same booking line, 0330 223 0099."
   },
   "safety_from_harm_national": {
     "_note": "National contacts for the Safety from harm route (Safeguarding Contract 3.3). Which file holds them is the technical lead's decision; held here for review. Read at primary source on 18 November 2026 by Claude in a Street Support Network working session, for confirmation by a person before merge. Hours are shown only where the primary source states them. All four lines confirmed by the Managing Director, 29 November 2026.",
