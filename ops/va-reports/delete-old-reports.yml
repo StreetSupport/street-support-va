@@ -1,0 +1,66 @@
+# Street Support VA reports: delete problem-report issues after six months.
+#
+# This file is for the private repository that holds VA problem reports, not
+# for the VA repository. Copy it to .github/workflows/delete-old-reports.yml
+# there. See ops/va-reports/README.md.
+#
+# Retention: six months (Managing Director, 6 December 2026). The job deletes
+# every issue opened more than 183 days ago, whatever its labels: the
+# repository holds nothing but VA reports, and a label can be missing or
+# removed. Closing an issue does not delete it, so this deletes them.
+#
+# GitHub's REST API cannot delete issues. Deleting uses the GraphQL deleteIssue
+# mutation, which needs admin rights on the repository: REPORTS_ADMIN_TOKEN.
+# The technical lead checks this works (README, "Checks before release").
+
+name: Delete old VA reports
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'List what would be deleted, without deleting'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+        with:
+          github-token: ${{ secrets.REPORTS_ADMIN_TOKEN }}
+          script: |
+            const dryRun = process.env.DRY_RUN === 'true';
+            const cutoff = new Date(Date.now() - 183 * 24 * 60 * 60 * 1000);
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              per_page: 100,
+            });
+            const old = issues.filter(i => !i.pull_request && new Date(i.created_at) < cutoff);
+            core.info(`${old.length} report issue(s) opened before ${cutoff.toISOString().slice(0, 10)}${dryRun ? ' (dry run)' : ''}.`);
+            let failed = 0;
+            for (const issue of old) {
+              if (dryRun) { core.info(`Would delete #${issue.number}`); continue; }
+              try {
+                await github.graphql(
+                  'mutation($id: ID!) { deleteIssue(input: { issueId: $id }) { clientMutationId } }',
+                  { id: issue.node_id },
+                );
+                core.info(`Deleted #${issue.number}`);
+              } catch (e) {
+                failed += 1;
+                core.error(`Could not delete #${issue.number}: ${e.message}`);
+              }
+            }
+            if (failed > 0) core.setFailed(`${failed} issue(s) could not be deleted.`);

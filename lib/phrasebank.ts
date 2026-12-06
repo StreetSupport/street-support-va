@@ -2908,6 +2908,90 @@ Local outreach teams will try to find the person and offer support with:
 The more details you can provide (location, description, best time to find them), the more likely they can help.`
   },
 
+  // ============================================================
+  // PROBLEM REPORTER (components/ReportProblem.tsx, lib/report)
+  // ============================================================
+  // Drafted from this phrasebank only. Pending comparison with the original
+  // phrasebank (CHAR_VA_Phrasebank_v7.md) before release. The type options are
+  // backlog item 82's five choices, in the order of lib/report/types.ts. The
+  // safety confirmation reuses the 999 line from SAFETY_TYPE_OF_HARM and gives
+  // no other guidance: the reporter does not judge anyone's circumstances.
+
+  REPORT_LINK: {
+    text: `Report a problem`
+  },
+
+  REPORT_INTRO: {
+    text: `Tell us if something went wrong. A person at Street Support reads every report.
+
+Please don't include your name, address or anything else that could identify you or someone else.`
+  },
+
+  REPORT_TYPE_QUESTION: {
+    text: `What went wrong?`,
+    options: [
+      "A service's details are wrong or out of date",
+      "A service didn't fit what I needed",
+      "Something didn't work",
+      "Something felt unsafe or upsetting",
+      "Something else"
+    ]
+  },
+
+  REPORT_DESCRIPTION_LABEL: {
+    text: `Tell us more (optional)`
+  },
+
+  REPORT_EMAIL_LABEL: {
+    text: `Your email address, only if you'd like a reply (optional)`
+  },
+
+  REPORT_EMAIL_HINT: {
+    text: `We only use it to reply to you.`
+  },
+
+  REPORT_ATTACH_LABEL: {
+    text: `Send the options I chose, to help find the problem`
+  },
+
+  REPORT_ATTACH_HINT: {
+    text: `This sends the options you picked. It doesn't send anything you typed, your name or your postcode.`
+  },
+
+  REPORT_SEND: {
+    text: `Send report`
+  },
+
+  REPORT_CANCEL: {
+    text: `Cancel`
+  },
+
+  REPORT_SENT: {
+    text: `Thank you. Your report has been sent to a person at Street Support.`
+  },
+
+  REPORT_SENT_SAFETY: {
+    text: `Thank you. Your report has gone straight to a person at Street Support.
+
+If you are in danger right now, call 999.`
+  },
+
+  REPORT_FAILED: {
+    text: `Sorry, your report didn't send. Please try again in a moment.`
+  },
+
+  REPORT_CHOOSE_TYPE: {
+    text: `Please choose what went wrong.`
+  },
+
+  REPORT_EMAIL_INVALID: {
+    text: `Please check the email address, or leave it empty.`
+  },
+
+  REPORT_BACK: {
+    text: `Back to the conversation`
+  },
+
 };
 
 // Helper function
