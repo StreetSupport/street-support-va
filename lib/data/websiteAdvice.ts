@@ -52,6 +52,8 @@ export interface WebsiteAdviceQuestion {
   shortAnswer: string;
   shortAnswerSupporter: string;
   findHelp: { cat: string | null; subcat: string | null; linkText: string };
+  // The website shows the council's housing contacts with this question.
+  councilBox: boolean;
 }
 
 export interface AdviceFeed {
@@ -107,6 +109,7 @@ function pick(raw: unknown): WebsiteAdviceQuestion | null {
       subcat: q.findHelp?.subcat ?? null,
       linkText: q.findHelp?.linkText ?? '',
     },
+    councilBox: q.councilBox === true,
   };
 }
 

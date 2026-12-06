@@ -429,7 +429,8 @@
         "cat": "housing",
         "subcat": "emergency-accommodation",
         "linkText": ""
-      }
+      },
+      "councilBox": true
     }
   ],
   "localQuestions": [

@@ -18,6 +18,7 @@
  */
 
 import { getPhrase } from '../phrasebank';
+import endpointsData from '../data/housing-pathway-endpoints.json';
 import type { SessionState, RoutingResult } from '../types';
 import { visibleFirstOptions, type FirstOptionId } from '../data/v4Categories';
 import {
@@ -327,11 +328,36 @@ export function adviceAnswer(session: SessionState, questionId: string): Routing
   if (q.findHelp.cat) {
     body += `\n\n${getPhrase('ADVICE_FIND_HELP', session.isSupporter)?.text ?? ''}\n${findHelpUrl(slug, q.findHelp.cat, q.findHelp.subcat)}`;
   }
+  if (q.councilBox) body += councilContacts(session);
   if (!session.adviceBoundaryShown) {
     body += `\n\n${getPhrase('ADVICE_BOUNDARY', session.isSupporter)?.text ?? ''}`;
     updates.adviceBoundaryShown = true;
   }
   return withBridge(session, body, updates);
+}
+
+type CouncilContact = {
+  name: string; phone: string; website: string;
+  phoneOption?: string; phoneHours?: string; phoneOOH?: string; phoneOOHNote?: string; phoneNote?: string;
+};
+
+/**
+ * The area's Housing Options contact, as the housing route shows it, for the
+ * questions the website shows its council box with ("Is there anywhere I can
+ * sleep tonight?" among them), so someone told to ring the council has the
+ * number in front of them (technical lead's review of #114, 6 December 2026).
+ */
+function councilContacts(session: SessionState): string {
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  const c = (endpointsData as unknown as Record<string, { housingOptions?: CouncilContact }>)[la]?.housingOptions;
+  if (!c) return '';
+  const main = [c.phone, c.phoneOption].filter(Boolean).join(', ');
+  const lines = [c.name, c.phoneHours ? `${main} (${c.phoneHours})` : main];
+  if (c.phoneNote) lines.push(c.phoneNote);
+  if (c.phoneOOH) lines.push(`Out of hours: ${c.phoneOOH}${c.phoneOOHNote ? ` (${c.phoneOOHNote})` : ''}`);
+  lines.push(c.website);
+  const heading = session.isSupporter ? "THE COUNCIL'S HOUSING OPTIONS TEAM" : "YOUR COUNCIL'S HOUSING OPTIONS TEAM";
+  return `\n\n${heading}\n${lines.join('\n')}`;
 }
 
 // ----------------------------------------------------------------------------
@@ -344,6 +370,10 @@ export function adviceAnswer(session: SessionState, questionId: string): Routing
  * the assistant asks once and uses only a "yes" (Managing Director, 1 December
  * 2026; the VA acts only on what the person confirms, 27 November 2026).
  */
+// LGBTQ+ is not asked here either: this question comes before the need is
+// chosen, so it can't follow the data protection notes pathway by pathway; each
+// pathway's own question asks it where those notes allow (technical lead's
+// review of #114, 6 December 2026).
 // Leaving prison is not asked here: leaving prison is not the same as a
 // conviction (people on remand leave without one), and leaving-prison services
 // match on the assistant's own leaving-prison answer, never on a criminal-records
@@ -354,7 +384,6 @@ export function adviceAnswer(session: SessionState, questionId: string): Routing
 const SITUATIONS: Record<string, { named: string; answer: Partial<SessionState>; asked?: string }> = {
   'situations.care_leaver': { named: 'people who have been in care', answer: { careExperience: 'YES' } },
   'situations.armed_forces': { named: 'people who have served in the armed forces', answer: { servedInArmedForces: true } },
-  'situations.lgbtq': { named: 'LGBTQ+ people', answer: { lgbtq: true }, asked: 'lgbtq' },
   'situations.parents': { named: 'parents', answer: { hasChildren: true }, asked: 'children' },
 };
 
