@@ -157,6 +157,13 @@ describe('who is asked', () => {
 });
 
 describe('16 and 17', () => {
+  test('16 or 17 in Birmingham with a social worker: the youth route\'s Housing Options shows the plain daytime line', () => {
+    const text = results(sixteen({ localAuthority: 'Birmingham', socialServices: 'Yes' }), ['3']);
+    const ho = text.slice(text.indexOf('HOUSING OPTIONS'));
+    expect(ho).toContain('0121 303 7410');
+    expect(ho.split('\n\n')[0]).not.toContain('0121 303 2296');
+  });
+
   test('16 or 17 in Birmingham, not in care: Housing Options shows the plain daytime line, not the adults-only out-of-hours number', () => {
     // Birmingham's out-of-hours line is "if you are aged 18 or over"; the line
     // for 17 and under is on the Children's Services card (technical lead's
