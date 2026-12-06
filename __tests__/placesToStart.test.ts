@@ -18,7 +18,7 @@ import {
   mapPlaces, runWithPlacesPool, PLACE_TO_START_PAGE, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
 } from '../lib/data/placesToStart';
 import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
-import { youthProvisionFor, MAX_SHOWN, placeCard } from '../lib/placeToStart';
+import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard } from '../lib/placeToStart';
 import type { SessionState } from '../lib/types';
 
 // A made-up point in central Wolverhampton.
@@ -201,6 +201,23 @@ describe('16 and 17: youth provision in their borough first', () => {
   test('matched by borough, not distance: no adult navigators', () => {
     expect(youthProvisionFor('Coventry').map(e => e.name)).not.toContain('P3 Coventry');
     expect(youthProvisionFor('Birmingham').map(e => e.name)).not.toContain('SIFA Fireside');
+  });
+
+  // St Basil's hubs as their own hub pages describe them, not as housing only;
+  // by appointment, so the card gives the address and hours to book against
+  // (read 6 December 2026).
+  test("St Basil's Birmingham: its own description, address and hours on the card", () => {
+    const [hub] = youthProvisionFor('Birmingham').filter(e => e.name === "St Basil's Birmingham");
+    const card = youthCard(hub, { latitude: null, longitude: null });
+    expect(card).toContain('Youth Hub for 16 to 24 year olds: advice, mediation');
+    expect(card).toContain('Heath Mill Lane, Birmingham B9 4AX');
+    expect(card).toContain('Mon, Tue, Thu, Fri 9am-5pm; Wed 1pm-5pm');
+    expect(card).not.toContain('Specialist housing support');
+  });
+
+  test("St Basil's Solihull: the email its hub page gives", () => {
+    const [hub] = youthProvisionFor('Solihull').filter(e => e.name.startsWith("St Basil's"));
+    expect(hub.email).toBe('solihull.youthhub@stbasils.org.uk');
   });
 
   test('Sandwell and Walsall have none, so a place to start is offered', () => {

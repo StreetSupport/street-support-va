@@ -29,6 +29,7 @@ export interface YouthEntry {
   email?: string | null;
   website?: string | null;
   address?: string | null;
+  hours?: string | null;
   latitude?: number | null;
   longitude?: number | null;
 }
@@ -51,8 +52,8 @@ export function youthProvisionFor(localAuthority: string | null): YouthEntry[] {
     n => n.ageMin != null && n.ageMax != null && n.ageMin <= 16 && n.ageMax >= 17,
   );
   const extra = ((youthData as unknown as Record<string, YouthEntry[]>)[la] ?? []);
-  return [...navigators, ...extra].map(({ name, description, phone, email, website, address, latitude, longitude }) => ({
-    name, description, phone, email, website, address, latitude, longitude,
+  return [...navigators, ...extra].map(({ name, description, phone, email, website, address, hours, latitude, longitude }) => ({
+    name, description, phone, email, website, address, hours, latitude, longitude,
   }));
 }
 
@@ -67,6 +68,7 @@ export function youthCard(entry: YouthEntry, session: Pick<SessionState, 'latitu
   if (entry.email) s += `${entry.email}\n`;
   if (entry.website) s += `${entry.website}\n`;
   if (entry.address) s += `${entry.address}\n`;
+  if (entry.hours) s += `${entry.hours}\n`;
   if (entry.latitude != null && entry.longitude != null && session.latitude != null && session.longitude != null) {
     s += `${km(distanceKm(session.latitude, session.longitude, entry.latitude, entry.longitude))}\n`;
   }
