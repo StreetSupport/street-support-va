@@ -23,11 +23,17 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { DB_NAME, getClient } from './platformServices';
 import { DEFAULT_RADIUS_KM, FailureMemory, TtlCache, cacheKey, withTimeout } from './platformMapping';
 import { placeToStartShown } from './v4Categories';
+import { websiteUrl } from './websiteAdvice';
 
 export const PLACE_TO_START_RADIUS_KM = DEFAULT_RADIUS_KM;
 export const EARTH_RADIUS_KM = 6371;
-// Where each place to start has its own page on the website.
-export const PLACE_TO_START_PAGE = 'https://streetsupport.net/find-help/place-to-start/';
+// Where each place to start has its own page on the website. It follows
+// VA_WEBSITE_URL, as the advice links do (#114), so on staging it opens the
+// v4-copy preview, where these pages exist (technical lead's review of #102,
+// 6 December 2026). Unset, it is streetsupport.net.
+export function placeToStartPage(): string {
+  return `${websiteUrl()}/find-help/place-to-start/`;
+}
 
 export interface PlaceToStart {
   id: string;

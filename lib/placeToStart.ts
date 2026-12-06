@@ -17,7 +17,7 @@ import type { SessionState } from './types';
 import endpointsData from './data/housing-pathway-endpoints.json';
 import youthData from './data/youth-provision-16-17.json';
 import { normalizeLA } from './serviceMatcher';
-import { distanceKm, PLACE_TO_START_PAGE, type PlaceToStart } from './data/placesToStart';
+import { distanceKm, placeToStartPage, type PlaceToStart } from './data/placesToStart';
 import { placeToStartLead, youthProvisionLead, type PlaceToStartReason } from './noticing';
 
 export const MAX_SHOWN = 5;
@@ -88,7 +88,7 @@ export function placeCard(place: PlaceToStart): string {
   // where the address has them (technical lead's review of #102).
   if (place.phone) s += `${place.phone}\n`;
   if (place.hours) s += `${place.hours}\n`;
-  s += `${PLACE_TO_START_PAGE}${place.id}\n`;
+  s += `${placeToStartPage()}${place.id}\n`;
   return s + '\n';
 }
 

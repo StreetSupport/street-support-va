@@ -15,7 +15,7 @@ import {
   NO_PLACE_TO_START, notSureOptions, placeToStartLead, youthProvisionLead,
 } from '../lib/noticing';
 import {
-  mapPlaces, runWithPlacesPool, PLACE_TO_START_PAGE, PLACE_TO_START_RESTRICTIONS, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
+  mapPlaces, runWithPlacesPool, placeToStartPage, PLACE_TO_START_RESTRICTIONS, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
 } from '../lib/data/placesToStart';
 import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
 import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard } from '../lib/placeToStart';
@@ -115,7 +115,7 @@ describe('the offer, 18 and over', () => {
     const { r, s } = step(toAge(label), AGE.adult, ready([place(1), place(2)]));
     expect(r.text.startsWith(placeToStartLead(reason, false))).toBe(true);
     expect(r.text).toContain('Test Drop-in 1\nTest Org 1\nMade-up text 1.\n1 Test Street, Wolverhampton\n0.5 km away\n');
-    expect(r.text).toContain(`${PLACE_TO_START_PAGE}aaaaaaaaaaaaaaaaaaaaaaa1`);
+    expect(r.text).toContain(`${placeToStartPage()}aaaaaaaaaaaaaaaaaaaaaaa1`);
     expect(r.text.endsWith(additional.text)).toBe(true);
     expect(s.currentGate).toBe('TERMINAL_ADDITIONAL_NEEDS');
     expect(s.placeToStartReason).toBeNull();
@@ -334,5 +334,18 @@ describe('the in-person reason does not outlive its route', () => {
     expect(r.stateUpdates?.terminalOutcome).not.toBe('place_to_start');
     expect(r.stateUpdates?.notSureInPersonShown).toBeFalsy();
     expect(r.text).not.toContain("There isn't a drop-in near you");
+  });
+});
+
+describe('the place to start link follows VA_WEBSITE_URL (technical lead, review of #102)', () => {
+  const saved = process.env.VA_WEBSITE_URL;
+  afterEach(() => { if (saved === undefined) delete process.env.VA_WEBSITE_URL; else process.env.VA_WEBSITE_URL = saved; });
+  test('unset: streetsupport.net', () => {
+    delete process.env.VA_WEBSITE_URL;
+    expect(placeToStartPage()).toBe('https://streetsupport.net/find-help/place-to-start/');
+  });
+  test('set: the preview it names, trailing slash or not', () => {
+    process.env.VA_WEBSITE_URL = 'https://preview.example.test/';
+    expect(placeToStartPage()).toBe('https://preview.example.test/find-help/place-to-start/');
   });
 });
