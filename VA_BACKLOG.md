@@ -1117,21 +1117,22 @@ When enriched eligibility data is in use, confidence levels must influence langu
 
 ### 82. Report a problem: a route from the assistant for people to say something went wrong
 
-**Source:** Managing Director, 8 November 2026. The chat links to the website's existing "Report an issue" reporter, where Claude examines the report, proposes a fix and submits it to the technical lead for review, rather than building another route (technical lead, 8 November 2026).
+**Source:** Managing Director, 8 November 2026. First planned as a link to the existing "Report an issue" reporter in Street Support Admin, with Claude proposing fixes (technical lead, 8 November 2026). Built in the VA instead, with fixed choices only, using that reporter's learning; the admin reporter stays as it is (Managing Director, 6 December 2026, option A, after two reviews).
 
-**Status:** Not started. **Needed for launch:** the weeks after launch, with publicity, are when most people will point things out.
+**Status:** Built: VA #132, in review. **Needed for launch:** the weeks after launch, with publicity, are when most people will point things out.
 
 **What:**
 - A "Report a problem" link in the chat, after results and at the end of a conversation.
-- The person chooses what went wrong: a service's details are wrong or out of date; a service did not fit; something did not work; something felt unsafe or upsetting; something else.
-- An optional description. Personal details are removed before it is saved, as the Analytics Contract's feedback rules require.
-- An optional email, only if they want a reply.
-- The conversation is not attached by default, because the Analytics Contract keeps feedback apart from the conversation. A tick-box lets the person choose to attach the answers they gave, to help reproduce a fault.
-- Triage by Claude: wrong listing details go to the listing correction route; code faults get a proposed fix sent to the technical lead as a pull request; anything marked unsafe or upsetting, or carrying personal details, goes straight to the Managing Director and is never fixed automatically. Because the reporter turns reports into GitHub issues, those reports never become an issue (technical lead, 8 November 2026).
+- The person chooses what went wrong: a service's details are wrong or out of date; the services shown didn't match their answers; something didn't work; something felt unsafe or upsetting; something else.
+- No free text and no email address, and no AI. This keeps the reporter inside the VA Analytics Contract (no free text outside the feedback exception, no contact details) and the Safeguarding Policy (the VA keeps no disclosures).
+- A tick-box lets the person attach a fixed set of their answers, value-checked, to help reproduce a fault. Never anything typed, and nothing if the conversation touched Safety, a crisis exit or a domestic abuse or sexual violence question. No session ID is sent.
+- "Something felt unsafe or upsetting" goes by email to the Managing Director only, so the assistant can be fixed. Other reports become issues in a private reports repository, emailed to the Managing Director. Kept six months, then deleted.
+- The reporter is for problems with the assistant, not individual situations, and says so; it promises no reply. This is proportionate to our role: we make support visible and do not provide support ourselves.
+- Organisations and partners: a separate partner reporter in the VA, behind the CMS login, is scoped and parked until after launch (`governance/VA_Partner_Reporter_Proposal_2026-12-06.md`). Until then they use admin@streetsupport.net.
 
-**Why:** it is the route for complaints and corrections from the public (the VA Terms and Conditions need one line pointing to it), and it lets the Managing Director, who owns the assistant after launch, see problems in one place, already sorted.
+**Why:** it is the route for the public to tell us something in the assistant went wrong (the VA Terms and Conditions need one line pointing to it), and it lets the Managing Director, who owns the assistant after launch, see problems in one place.
 
-**Governance:** a free-text field from the public, so the feedback rules apply (opt-in, scrubbed, de-linked); the attach-my-answers option is a new choice the Data Minimisation and Lawful Basis Note v2.0 should mention; and the privacy notes cover what a report holds and that it is held on GitHub (technical lead, 8 November 2026). **Done, 8 November 2026:** the Note carries it (#54, `679eab6`); the Privacy Policy and the VA Terms carry it in the policy pack for launch. Built to the accessibility rules in the design note.
+**Governance:** no free text, contact details or AI, so the Analytics Contract's feedback exception is not needed. The attach-my-answers option is in the Data Minimisation and Lawful Basis Note (#54, `679eab6`). Data Protection Policy 3.6 and the Privacy Policy describe the reporter as built (pipeline #253). Built to the accessibility rules in the design note.
 
 ### 81. Choose the Claude model the assistant uses, and set it in configuration
 
