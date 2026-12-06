@@ -19,7 +19,7 @@
 // slow down or break a conversation. A failure logs its error type only.
 
 import { after } from 'next/server';
-import { talliesFor, areaOf, type CountableSession } from './tallies';
+import { talliesFor, feedbackTallies, areaOf, type CountableSession, type Tally } from './tallies';
 import { isAnalyticsEnabled, periodOf, writeTotals, type TotalsWriter } from './store';
 import { OPENING_LINE_COUNTS_ANSWERS } from './notice';
 
@@ -35,9 +35,6 @@ export function sessionRecord(session: CountableSession) {
     escalation: session.escalationLevel,
     duration: session.duration,
     routeType: session.routeType,
-    // From VA #127; left out of the line until then.
-    helpful: session.helpful ?? undefined,
-    contactIntent: session.contactIntent ?? undefined,
   };
 }
 
@@ -63,12 +60,31 @@ const afterResponse: Schedule = task => {
 export function recordSessionEnd(
   session: CountableSession,
   arrivedEnded: boolean,
-  deps: { schedule?: Schedule; write?: TotalsWriter; now?: () => Date } = {},
+  deps: Deps = {},
 ): void {
   console.log('[VA] SESSION END:', JSON.stringify(sessionRecord(session)));
+  count(session, arrivedEnded, talliesFor, deps);
+}
 
+/**
+ * The two feedback answers (VA #127), on their own line under the same id as
+ * the session record, which was written on reaching "Was this helpful?"
+ * (technical lead's review of #127, 6 December 2026). Counted on their own.
+ */
+export function recordFeedback(
+  session: CountableSession,
+  arrivedEnded: boolean,
+  deps: Deps = {},
+): void {
+  console.log('[VA] FEEDBACK:', JSON.stringify({ id: session.sessionId, helpful: session.helpful ?? null, contactIntent: session.contactIntent ?? null }));
+  count(session, arrivedEnded, feedbackTallies, deps);
+}
+
+type Deps = { schedule?: Schedule; write?: TotalsWriter; now?: () => Date };
+
+function count(session: CountableSession, arrivedEnded: boolean, which: (s: CountableSession) => Tally[], deps: Deps): void {
   if (!shouldCount(session, arrivedEnded)) return;
-  const tallies = talliesFor(session);
+  const tallies = which(session);
   const area = areaOf(session.localAuthority);
   const period = periodOf((deps.now ?? (() => new Date()))());
   const write = deps.write ?? writeTotals;

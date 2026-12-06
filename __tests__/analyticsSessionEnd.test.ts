@@ -8,7 +8,7 @@ jest.mock('../lib/analytics/notice', () => ({
 }));
 
 import { createSession } from '../lib/stateMachine';
-import { recordSessionEnd, sessionRecord, shouldCount } from '../lib/analytics/sessionEnd';
+import { recordFeedback, recordSessionEnd, sessionRecord, shouldCount } from '../lib/analytics/sessionEnd';
 import { operationsFor, periodOf, isAnalyticsEnabled } from '../lib/analytics/store';
 import type { CountableSession } from '../lib/analytics/tallies';
 
@@ -68,10 +68,19 @@ describe('the session record line', () => {
     }
   });
 
-  test('carries helpful and contactIntent once VA #127 sets them, and leaves them out before', () => {
-    expect(sessionRecord(ended())).not.toHaveProperty('helpful', expect.anything());
-    expect(JSON.parse(JSON.stringify(sessionRecord(ended({ helpful: "Yes", contactIntent: "Maybe" })))) as Record<string, unknown>).toMatchObject({ helpful: 'Yes', contactIntent: 'Maybe' });
-    expect(Object.keys(JSON.parse(JSON.stringify(sessionRecord(ended()))) as Record<string, unknown>)).not.toContain('helpful');
+  test('never carries the feedback answers: they have their own line (review of #127)', () => {
+    expect(Object.keys(sessionRecord(ended({ helpful: 'Yes', contactIntent: 'Maybe' })))).not.toContain('helpful');
+  });
+
+  test('the feedback line: both answers under the same id, and only those two counted', async () => {
+    const tasks: (() => Promise<void>)[] = [];
+    const write = jest.fn((): Promise<void> => Promise.resolve());
+    recordFeedback(ended({ helpful: 'Yes', contactIntent: 'Maybe' }), false, { schedule: t => { tasks.push(t); }, write, now: () => new Date('2027-01-15T12:00:00Z') });
+    expect(logs).toContain('[VA] FEEDBACK: {"id":"sid-123","helpful":"Yes","contactIntent":"Maybe"}');
+    for (const t of tasks) await t();
+    expect(write).toHaveBeenCalledTimes(1);
+    const tallies = (write.mock.calls[0] as unknown[])[2] as { tally: string }[];
+    expect(tallies.map(t => t.tally)).toEqual(['helpful', 'contactIntent']);
   });
 
   test('is logged even when nothing is counted', () => {

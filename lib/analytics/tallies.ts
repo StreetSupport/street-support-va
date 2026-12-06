@@ -58,7 +58,9 @@ export const ALLOWED = {
   outcome: ['results', 'no_suitable_local_option', 'local_results_unavailable', 'outside_area', 'safety_or_crisis_exit'],
   // Sensitive: each counted on its own, by area only.
   safetyExit: ['UNDER_16', 'SELF_HARM', 'HEALTH_CRISIS', 'FIRE_FLOOD', 'CHILD_AT_RISK', 'DOMESTIC_ABUSE', 'IMMEDIATE_DANGER', 'SEXUAL_VIOLENCE', 'MODERN_SLAVERY', 'SAFETY_GENERAL'],
-  ethnicity: ['White British', 'White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed'],
+  // The census groups as VA #128 stores them (Managing Director, 6 December
+  // 2026), with the two values staging stores before #128 is in.
+  ethnicity: ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', 'Black African', 'Black Caribbean'],
   immigrationStatus: ['British', 'EUSS', 'Refugee', 'Leave to remain', 'Asylum seeker', 'No status', 'Prefer not to say'],
   publicFunds: ['Yes', 'No', 'Not sure'],
   gender: ['Male', 'Female', 'Non-binary or other', 'Trans', 'Trans Female', 'Trans Male', 'Prefer not to say'],
@@ -67,10 +69,11 @@ export const ALLOWED = {
 export type Dimension = keyof typeof ALLOWED;
 
 // The answers that are sensitive for the rule that two are never combined.
-// Need is here because choosing Health or Addiction reveals health (Note,
-// section 6); a safety or crisis exit reveals what was disclosed.
+// A safety or crisis exit reveals what was disclosed. Choosing a need is an
+// area of help, not a disclosure, so need is not among them (Managing
+// Director, 6 December 2026; Note, section 6).
 export const SENSITIVE: ReadonlySet<Dimension> = new Set<Dimension>([
-  'need', 'safetyExit', 'ethnicity', 'immigrationStatus', 'publicFunds', 'gender',
+  'safetyExit', 'ethnicity', 'immigrationStatus', 'publicFunds', 'gender',
 ]);
 
 export interface Tally {
@@ -112,8 +115,6 @@ export function talliesFor(s: CountableSession): Tally[] {
     { tally: 'age', values: { age: pick('age', s.detailedAge ?? s.ageCategory) } },
     { tally: 'housing', values: { housing: housingOf(s) } },
     { tally: 'escalation', values: { escalation: pick('escalation', s.escalationLevel) } },
-    { tally: 'helpful', values: { helpful: pick('helpful', s.helpful) } },
-    { tally: 'contactIntent', values: { contactIntent: pick('contactIntent', s.contactIntent) } },
     { tally: 'usedBefore', values: { usedBefore: s.returnUser === true ? 'used_before' : s.returnUser === false ? 'first_time' : NOT_STATED } },
     { tally: 'returnOutcome', values: { returnOutcome: pick('returnOutcome', s.returnOutcome) } },
     { tally: 'accessLocation', values: { accessLocation: pick('accessLocation', s.accessLocation) } },
@@ -138,4 +139,17 @@ export function talliesFor(s: CountableSession): Tally[] {
     if (v !== NOT_STATED) t.push({ tally: dim, values: { [dim]: v } });
   }
   return t;
+}
+
+/**
+ * The two end-of-conversation answers (VA #127), counted when the feedback
+ * ends, not with the rest: the session record is written on reaching "Was this
+ * helpful?", and the answers follow on their own line under the same id
+ * (technical lead's review of #127, 6 December 2026).
+ */
+export function feedbackTallies(s: CountableSession): Tally[] {
+  return [
+    { tally: 'helpful', values: { helpful: pick('helpful', s.helpful) } },
+    { tally: 'contactIntent', values: { contactIntent: pick('contactIntent', s.contactIntent) } },
+  ];
 }

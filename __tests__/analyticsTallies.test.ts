@@ -6,7 +6,7 @@ import { createSession, processInput } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
 import {
   ALLOWED, SENSITIVE, NOT_STATED, ELSEWHERE, AREA_NOT_KNOWN,
-  talliesFor, areaOf, outcomeOf, type CountableSession, type Dimension,
+  talliesFor, feedbackTallies, areaOf, outcomeOf, type CountableSession, type Dimension,
 } from '../lib/analytics/tallies';
 
 const at = (gate: SessionState['currentGate'], p: Partial<SessionState> = {}): SessionState =>
@@ -73,17 +73,17 @@ describe('nothing typed, nothing identifying, nothing not listed', () => {
 
   test('only the listed totals are counted', () => {
     expect(talliesFor(full()).map(t => t.tally).sort()).toEqual([
-      'accessLocation', 'age', 'contactIntent', 'conversations', 'escalation', 'ethnicity', 'gender', 'helpful',
+      'accessLocation', 'age', 'conversations', 'escalation', 'ethnicity', 'gender',
       'housing', 'immigrationStatus', 'outcome', 'publicFunds', 'returnOutcome', 'usedBefore', 'userType',
     ]);
   });
 
   test('a value not on its list counts as not stated', () => {
-    const t = talliesFor(full({ userType: 'Typed words' as never, accessLocation: 'my sister’s flat', helpful: 'very', supportNeed: 'whatever I typed' }));
+    const t = talliesFor(full({ userType: 'Typed words' as never, accessLocation: 'my sister’s flat', supportNeed: 'whatever I typed' }));
     const v = (tally: string) => t.find(x => x.tally === tally)?.values;
     expect(v('userType')).toEqual({ userType: NOT_STATED });
     expect(v('accessLocation')).toEqual({ accessLocation: NOT_STATED });
-    expect(v('helpful')).toEqual({ helpful: NOT_STATED });
+    expect(feedbackTallies(full({ helpful: 'very' })).find(x => x.tally === 'helpful')?.values).toEqual({ helpful: NOT_STATED });
     expect(v('outcome')?.need).toBe(NOT_STATED);
   });
 
@@ -95,13 +95,16 @@ describe('nothing typed, nothing identifying, nothing not listed', () => {
     expect(t.map(x => x.tally)).not.toEqual(expect.arrayContaining(['publicFunds']));
   });
 
-  test('before VA #127 the two feedback answers count as not stated', () => {
+  test('the two feedback answers are counted on their own, not with the rest (review of #127)', () => {
+    expect(talliesFor(full()).map(x => x.tally)).not.toEqual(expect.arrayContaining(['helpful']));
+    expect(feedbackTallies(full())).toEqual([
+      { tally: 'helpful', values: { helpful: 'Partly' } },
+      { tally: 'contactIntent', values: { contactIntent: 'Maybe' } },
+    ]);
     const s = full();
     delete s.helpful;
     delete s.contactIntent;
-    const t = talliesFor(s);
-    expect(t.find(x => x.tally === 'helpful')?.values).toEqual({ helpful: NOT_STATED });
-    expect(t.find(x => x.tally === 'contactIntent')?.values).toEqual({ contactIntent: NOT_STATED });
+    expect(feedbackTallies(s).map(x => x.values)).toEqual([{ helpful: NOT_STATED }, { contactIntent: NOT_STATED }]);
   });
 });
 
