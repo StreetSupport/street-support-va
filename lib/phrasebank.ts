@@ -2398,7 +2398,7 @@ If a child is in immediate danger, call 999.`
 
   STREETLINK_SIGNPOST: {
     text: `If you'd like to, you can make a StreetLink alert. This lets your local outreach team know where you are so they can try to find you and offer support. You can do that here:
-https://streetlink.org.uk
+https://thestreetlink.org.uk
 
 Once you submit the alert, your information goes straight to a local outreach team. They'll do their best to find you, check in, and connect you with the right help.
 
@@ -2719,7 +2719,7 @@ You may also find it helpful to speak with Shelter, who can explain how the syst
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.`
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.`
   },
 
   ESCALATION_LEVEL_2_CHILDREN_RISK__SUPPORTER: {
@@ -2740,7 +2740,7 @@ They may also find it helpful to speak with Shelter, who can explain how the sys
 
 Shelter Emergency Helpline
 0808 800 4444
-Free. Weekdays 8am to 8pm. Weekends 9am to 5pm.`
+Free. Monday to Friday 8am to 5pm. Closed at weekends and on bank holidays.`
   },
 
   // Restored from the original phrasebank (v7.1), Managing Director,
@@ -2872,7 +2872,7 @@ Citizens Advice: https://www.citizensadvice.org.uk/housing/renting-privately/end
 
 1. Contact your local council's Housing Options team - they can help if you have nowhere to stay tonight. Many have out-of-hours numbers.
 
-2. StreetLink can alert local outreach services to your location: https://streetlink.org.uk
+2. StreetLink can alert local outreach services to your location: https://thestreetlink.org.uk
 
 3. Shelter's helpline: 0808 800 4444
 
@@ -2887,7 +2887,7 @@ Your safety matters. If you're in danger, call 999.`
 Steps to take:
 1. Talk to your landlord - explain your situation, many will work with you
 2. Check whether benefits could help (Universal Credit, Housing Benefit)
-3. Contact your council - they may have Discretionary Housing Payments available
+3. Contact your council - they may be able to help through the Crisis and Resilience Fund, which can include a housing payment towards a rent shortfall
 4. Get debt advice - organisations like StepChange can help you manage overall debt
 
 Being behind on rent doesn't mean you'll lose your home straight away, and there's time to get help.
@@ -2918,7 +2918,7 @@ https://england.shelter.org.uk/housing_advice/eviction`
 Help that might be available:
 - Universal Credit or Housing Benefit for rent
 - Council Tax Reduction
-- Discretionary Housing Payments from your council
+- Crisis and Resilience Fund support from your council, which can include a housing payment towards a rent shortfall
 - Local welfare assistance schemes
 - Charitable grants
 
@@ -2964,9 +2964,7 @@ Contact your local council's housing team to apply.`
     text: `If you're sleeping rough or know someone who is:
 
 StreetLink connects people sleeping rough with local services. You can:
-- Report via the website: https://streetlink.org.uk
-- Use the StreetLink app
-- Call: 0300 500 0914
+- Report via the website: https://thestreetlink.org.uk
 
 Local outreach teams will try to find the person and offer support with:
 - Emergency accommodation

@@ -146,6 +146,9 @@ export interface SessionState {
   longitude: number | null;
   locationMethod: 'GEOLOCATION' | 'POSTCODE' | 'MANUAL' | null;
   jurisdiction: 'ENGLAND' | 'SCOTLAND';
+  // Set once a postcode or location has told us the nation; until then
+  // 'jurisdiction' is only its starting value (technical lead's review of #106).
+  jurisdictionKnown?: boolean;
   userType: 'SELF' | 'SUPPORTER' | 'PROFESSIONAL' | null;
   ageCategory: string | null;
   gender: string | null;

@@ -49,7 +49,7 @@
   },
 
   "dv_local": {
-    "_note": "Local DV crisis lines per LA. Supplement national floors hardcoded in handlers: National DV Helpline 0808 2000 247, ManKind Initiative 0808 800 1170, Galop 0800 999 5428.",
+    "_note": "Local DV crisis lines per LA. Supplement national floors hardcoded in handlers: National DV Helpline 0808 2000 247, ManKind Initiative 0808 800 1170, Men's Advice Line 0808 801 0327 (UK-wide), Galop 0800 999 5428. In Scotland, Scotland's Domestic Abuse and Forced Marriage Helpline 0800 027 1234 replaces the National DV Helpline (Managing Director, 1 December 2026).",
 
     "birmingham": {
       "name": "Birmingham & Solihull Women's Aid",
@@ -147,7 +147,7 @@
   "routing_notes": {
     "sarc_all_las": "Horizon SARC (0330 223 0099) is the verified local SARC for all 7 LAs. Surface alongside Rape Crisis E&W national floor (0808 500 2222). For users under 18: CYPSAS (same number, different service name and URL).",
     "dv_female": "Surface LA-specific local line from dv_local. Where is_24hr is false, note that National DV Helpline covers outside hours.",
-    "dv_male": "ManKind Initiative (hardcoded) is primary male route. BCWA office line accepts male referrals in Sandwell/Dudley/Walsall. Valley House Coventry and The Haven Wolverhampton explicitly include all genders.",
+    "dv_male": "ManKind Initiative and the Men's Advice Line (both hardcoded, UK-wide) are the primary male routes; in Scotland, Scotland's Domestic Abuse and Forced Marriage Helpline (24/7) comes first. BCWA office line accepts male referrals in Sandwell/Dudley/Walsall. Valley House Coventry and The Haven Wolverhampton explicitly include all genders.",
     "dv_lgbtq": "Galop (hardcoded) is primary LGBTQ+ route. Valley House Coventry and The Haven Wolverhampton explicitly include LGBTQ+ users.",
     "coventry_sarc": "Blue Sky Centre entry is marked NEEDS VERIFICATION. Do not surface until confirmed. Horizon SARC covers Coventry and is safe default."
   },

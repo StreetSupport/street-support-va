@@ -26,6 +26,13 @@ function isInWMCA(adminDistrict: string): boolean {
   return WMCA_NAMES.some(name => normalized.includes(name));
 }
 
+// The country postcodes.io returns with each result, so Scotland gets its own
+// lines after a postcode (technical lead's review of #106, 4 December 2026).
+// A terminated postcode carries no country, so it is treated as before.
+function isScotlandCountry(country: unknown): boolean {
+  return country === 'Scotland';
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -80,7 +87,8 @@ export async function POST(request: NextRequest) {
           longitude: data.result.longitude,
           localAuthority: normalizeLocalAuthority(data.result.admin_district),
           postcode: data.result.postcode,
-          isWMCA: isInWMCA(data.result.admin_district)
+          isWMCA: isInWMCA(data.result.admin_district),
+          isScotland: isScotlandCountry(data.result.country)
         });
       }
 
@@ -117,7 +125,8 @@ export async function POST(request: NextRequest) {
           longitude: result.longitude,
           localAuthority: normalizeLocalAuthority(result.admin_district),
           postcode: result.postcode,
-          isWMCA: isInWMCA(result.admin_district)
+          isWMCA: isInWMCA(result.admin_district),
+          isScotland: isScotlandCountry(result.country)
         });
       }
 
@@ -142,6 +151,7 @@ export async function POST(request: NextRequest) {
             longitude: result.longitude,
             localAuthority: normalizeLocalAuthority(adminDistrict),
             isWMCA: isInWMCA(adminDistrict),
+            isScotland: isScotlandCountry(Array.isArray(result.country) ? result.country[0] : result.country),
             approximate: true
           });
         }

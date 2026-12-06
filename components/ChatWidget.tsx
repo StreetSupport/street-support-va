@@ -160,6 +160,9 @@ const SECTION_HEADERS: Record<string, string> = {
   'LOCAL DOMESTIC ABUSE SUPPORT': 'Local Domestic Abuse Support',
   'HOUSING OPTIONS': 'Housing Options',
   'UNDER 18 SEXUAL ASSAULT SERVICE': 'Under 18 Sexual Assault Service',
+  // Where the West Midlands centres don't cover the area (crisis.ts).
+  'SEXUAL ASSAULT REFERRAL CENTRES IN ENGLAND': 'Sexual Assault Referral Centres in England',
+  'SEXUAL ASSAULT SERVICES IN SCOTLAND': 'Sexual Assault Services in Scotland',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);

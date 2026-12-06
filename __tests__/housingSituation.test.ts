@@ -234,7 +234,7 @@ describe('someone who has already lost their home, or is not sure', () => {
   test('sleeping rough or nowhere tonight: StreetLink is shown, and it is urgent', () => {
     const text = answer('6').result.text;
     expect(text).toContain('OUTREACH SUPPORT');
-    expect(text).toContain('https://streetlink.org.uk');
+    expect(text).toContain('https://thestreetlink.org.uk');
     expect(text).toContain('nowhere to stay tonight - this is urgent');
   });
 
