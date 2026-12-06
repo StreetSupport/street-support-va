@@ -54,12 +54,12 @@ The basis is legitimate interests (Article 6(1)(f)), for every field on every pa
 
 ## 6. Sensitive information: Articles 9 and 10
 
-**The principle.** Every sensitive question says, in one natural line, why it is asked. Answering a question that states its purpose is the person's explicit consent (Article 9(2)(a)). Declining loses nothing essential: the statutory routes, fixed contacts and helplines are always shown.
+**The principle.** Every sensitive question says, in one natural line, why it is asked, and its Yes answer is an express statement of consent: "Yes, and I agree to you using this to find services" ("they agree" for a supporter, who is asked to check with them first). Choosing that answer is the person's explicit consent (Article 9(2)(a)). Prefer not to say is always offered and stores nothing. Declining loses nothing essential: the statutory routes, fixed contacts and helplines are always shown. This follows the ICO's guidance that explicit consent is confirmed in a clear statement, which the organisation may draft for the person to agree to, and is not inferred from an answer alone ("What is valid consent?", checked 6 December 2026; Managing Director, 6 December 2026, option A, for release condition 8).
 
 The question takes one of two forms:
 
-- **Where the answer only adds specialist services**, the question is an offer: "Specialist services exist for people who identify as LGBTQ+. If that's relevant to you, would you like us to include them? It's up to you, and we only use your answer to find services." The choices are "Yes, include them" and "No thanks". The assistant records yes or nothing, never no, so no prefer-not-to-say option is needed.
-- **Where the answer routes**, the question is asked directly with its reason, and prefer not to say is offered.
+- **Where the answer only adds specialist services**, the question is an offer: "Some services specialise in supporting LGBTQ+ people. Would services like these be relevant to you? It's up to you, and you'll still get help either way." The choices are the Yes statement above, No and Prefer not to say. The assistant records yes or nothing, never no.
+- **Where the answer routes**, the question is asked directly with its reason, with the Yes statement where the question has a yes, and prefer not to say is offered. Ethnicity, which has census groups rather than a yes, is asked in two steps when it is switched on: whether the person agrees to say, with both purposes stated, then the group (VA backlog items 99 and 109).
 
 **Criminal offence data.** Convictions are asked directly with their reason. The condition is consent (DPA 2018, Schedule 1, Part 3, paragraph 29).
 
