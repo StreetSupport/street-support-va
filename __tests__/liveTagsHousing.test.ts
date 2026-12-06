@@ -524,6 +524,20 @@ describe('the ethnicity question uses the census groups (backlog item 90)', () =
   });
 });
 
+describe('a dogs answer lifts services that take dogs (design note 3.3)', () => {
+  const dogPool = () => poolOf([row('plain', 'dropin', 'x'), row('dogs', 'dropin', 'x', ['people-with-dogs'])]);
+  const shown = (hasDog: boolean | null) =>
+    runWithServicePool(dogPool(), () => getServicesForNeed('Drop In', profile({ hasDog }))).map(x => x.organizationId);
+
+  test('yes: services that take dogs first, nothing hidden', () => {
+    expect(shown(true)).toEqual(['org-dogs', 'org-plain']);
+  });
+
+  test.each([false, null])('%s: no lift, nothing hidden', (hasDog) => {
+    expect(shown(hasDog)).toEqual(['org-plain', 'org-dogs']);
+  });
+});
+
 describe('the ethnicity switch (29 November 2026)', () => {
   const saved = process.env.VA_ETHNICITY;
   afterEach(() => { if (saved === undefined) delete process.env.VA_ETHNICITY; else process.env.VA_ETHNICITY = saved; });

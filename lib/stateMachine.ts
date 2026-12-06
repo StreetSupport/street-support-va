@@ -23,7 +23,7 @@ import {
   getShelterInfo,
   shelterHours,
   getStreetLinkInfo,
-  getOpFortitudeInfo,
+  getOpFortitudeInfo, getDogsTrustInfo,
   getServicesForNeed,
   getHousingAdviceServices,
   getHousingServicesForPopulation,
@@ -82,7 +82,7 @@ import {
   isAged16To24,
   handleC3Q4Gender,
   handleC3Q5Pregnancy,
-  handleC3Q6Ethnicity,
+  handleC3Dog, handleC3Q6Ethnicity,
   handleC3Q7PhysicalHealth,
   handleC3Q8MentalHealth,
   handleC3Q9CriminalConvictions,
@@ -166,6 +166,7 @@ export function createSession(sessionId: string): SessionState {
     careExperience: null,
     careCouncil: null,
     servedInArmedForces: null,
+    hasDog: null,
     isSupporter: false,
     youthServicesFlag: false,
     safeguardingTriggered: false,
@@ -1259,6 +1260,17 @@ function buildServicesResults(session: SessionState): TerminalResult {
     text += heading('SUPPORT FOR VETERANS');
     text += serviceLines(getOpFortitudeInfo(isSupporter));
     for (const svc of getHousingServicesForPopulation('veterans', profile)) text += serviceLines(svc);
+  }
+
+  // ----------------------------------------
+  // DOGS - a yes to the dogs question (design note 3.3; Managing Director,
+  // 8 November 2026). Dogs Trust's Together Through Homelessness scheme and
+  // one line. Services that take dogs are lifted in the match, nothing hidden.
+  // ----------------------------------------
+  if (session.hasDog === true) {
+    text += heading('IF YOU HAVE A DOG');
+    text += serviceLines(getDogsTrustInfo(isSupporter));
+    text += `Many places to stay can't take dogs, so it's worth checking with each one before you go.\n\n`;
   }
   
   // ----------------------------------------
@@ -2545,6 +2557,9 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
     case 'C3Q5_PREGNANCY':
       return handleC3Q5Pregnancy(session, choice);
     
+    case 'C3_DOG':
+      return handleC3Dog(session, choice);
+
     case 'C3Q6_ETHNICITY':
       return handleC3Q6Ethnicity(session, choice);
     
