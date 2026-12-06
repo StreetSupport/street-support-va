@@ -520,7 +520,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Source:** VA #81 description; `lib/serviceMatcher.ts` on VA #81.
 
 ### 90. Ethnicity question: census-group options
-**Status:** Decided 9 November 2026, not built. The question on VA #81 (`C3Q6_ETHNICITY`) offers six options and Prefer not to say.
+**Status:** Built, 6 December 2026, on `feat/ethnicity-census-groups-2026-12-06` (into #127): White British; White, other; Asian or Asian British; Black or Black British; Mixed or multiple; Other ethnic group (including Arab); Prefer not to say. White British is kept apart for the lift rule. Was: decided 9 November 2026, not built.
 **Scope:** The answers use the five census high-level groups, with a short list beneath each (Service Matching and Questions Design Note, section 3.1).
 **Related:** item 86.
 
@@ -573,6 +573,8 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 ### 99. Ethnicity: switch back on
 **Status:** Built on VA #81 (`d8c1564`), switched off (Managing Director, 29 November 2026, on James's review of VA #81). `VA_ETHNICITY=on` switches it on. While it is off, the ethnicity question (`C3Q6_ETHNICITY`) is not asked and nothing is lifted by ethnicity, so a sensitive question is not asked when nothing uses the answer.
 **To switch on:** once the Data Minimisation Note (v2.0) covers ethnicity, with its Article 9 basis for both uses (lifting services, and counting reach), and at the same time as the analytics starts counting it.
+**Also at switch-on:** put back the reach line in the question, "and it helps us check we're reaching every community", so the question states both purposes as the Note's appendix wording does. It was taken out on 29 November because nothing counts reach yet.
+**Update, 6 December 2026:** the question now uses the census groups (item 90).
 **Related:** items 86 and 90; session analytics.
 
 ### 100. Safety exits and the matcher: contract before the route goes on
