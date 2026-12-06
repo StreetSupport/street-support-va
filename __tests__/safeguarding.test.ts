@@ -643,6 +643,26 @@ describe('Fire/Flood Emergency', () => {
     expect(hasShelter).toBe(true);
   });
 
+  // The age is not known at this exit (the crisis question comes first), so
+  // Birmingham's adults-only out-of-hours line shows its under-18 number
+  // (Managing Director, 6 December 2026).
+  test('Birmingham: the out-of-hours line says it is for 18 and over, with the under-18 number', () => {
+    const result = select(sessionAt('CRISIS_FIRE_FLOOD_LOCATION'), 2);
+    expect(result.text).toContain('Out of hours: 0121 303 2296 (18+ only. Under 18: 0121 675 4806)');
+  });
+
+  // Needs #120's data (Dudley's note), so tested here where both meet.
+  test('Dudley: the daytime number is not repeated as the out-of-hours number', () => {
+    const result = select(sessionAt('CRISIS_FIRE_FLOOD_LOCATION'), 4);
+    expect(result.text).toContain('The same number reaches the emergency housing team out of hours');
+    expect(result.text).not.toMatch(/out of hours: 0300 555 2345/i);
+  });
+
+  test('somewhere else: the way to find the local council', () => {
+    const result = select(sessionAt('CRISIS_FIRE_FLOOD_LOCATION'), 8);
+    expect(result.text).toContain('https://www.gov.uk/find-local-council');
+  });
+
 });
 
 // =============================================================================
