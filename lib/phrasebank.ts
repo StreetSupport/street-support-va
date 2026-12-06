@@ -26,9 +26,12 @@ export const phrasebank: Record<string, PhraseEntry> = {
   // ============================================================
 
   // The assistant says plainly that it uses AI (Managing Director,
-  // 4 December 2026; Data Minimisation and Lawful Basis Note, section 8).
+  // 4 December 2026; Data Minimisation and Lawful Basis Note, section 8), and
+  // that answers are counted anonymously, as the Note's section 9 counts. Counting
+  // starts only once this wording is live, never for earlier answers (Managing
+  // Director, 2 and 6 December 2026; VA backlog item 107).
   OPENING_LINE: {
-    text: `Hello. I'm here to help you find support in your area. I use AI to help understand what you type.`
+    text: `Hello. I'm here to help you find support in your area. I use AI to help understand what you type. Nothing that could identify you is kept, and we count answers anonymously to help improve local services.`
   },
 
   LANG_HINT_LINE: {
