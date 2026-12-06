@@ -2,7 +2,7 @@
 // Handles session state and Claude interpretation fallback
 
 import { NextRequest, NextResponse } from 'next/server';
-import { SAFETY_DISCLOSURE_GATE, handleSafetyDisclosureAnswer, interceptSafetyDisclosure } from '@/lib/handlers/safetyDisclosureCheck';
+import { SAFETY_DISCLOSURE_GATE, SAFETY_LINK_GATE, SAFETY_LINK_MESSAGE, handleSafetyDisclosureAnswer, handleSafetyLinkAnswer, interceptSafetyDisclosure, openSafetyLink, safetyLinkAvailable } from '@/lib/handlers/safetyDisclosureCheck';
 import { checkScope, detectAdviceQuestion, interpretWithClaude } from '@/lib/claudeClassifiers';
 import type { SessionState, RoutingResult } from '@/lib/types';
 import { crisisQuestionFallback, isStrictCrisisGate, parseStrictChoice } from '@/lib/handlers/crisis';
@@ -54,6 +54,13 @@ export async function POST(request: NextRequest) {
     
     // Decode or create session
     let session: SessionState = decodeState(encodedState) || createSession(crypto.randomUUID());
+
+    // Every reply says whether the "Help with staying safe" link shows at the
+    // step it leaves the person on (sl), read from the session as it then is.
+    // (Named reply, not respond: respond(before, result) below builds a reply
+    // from the state machine's result, and adds sl the same way.)
+    const reply = (out: Record<string, unknown>) =>
+      NextResponse.json({ ...out, sl: safetyLinkAvailable(session) });
     
     console.log(`[VA] Gate: ${session.currentGate}`);
     
@@ -62,7 +69,7 @@ export async function POST(request: NextRequest) {
       const result = getFirstMessage(session);
       session = { ...session, ...result.stateUpdates };
       
-      return NextResponse.json({
+      return reply({
         s: encodeState(session),
         m: result.text,
         o: result.options,
@@ -83,7 +90,7 @@ export async function POST(request: NextRequest) {
       const result = processLocationInput(session, locationData);
       session = { ...session, ...result.stateUpdates };
       
-      return NextResponse.json({
+      return reply({
         s: encodeState(session),
         m: result.text,
         o: result.options,
@@ -99,11 +106,31 @@ export async function POST(request: NextRequest) {
     const under16Exit = interceptUnder16Age(session, message);
     if (under16Exit) {
       session = { ...session, ...under16Exit.stateUpdates };
-      return NextResponse.json({
+      return reply({
         s: encodeState(session),
         m: under16Exit.text,
         o: under16Exit.options,
         e: under16Exit.sessionEnded,
+      });
+    }
+
+    // The "Help with staying safe" link (design paper H13): its confirming
+    // question, and the answer to it. Read strictly, by code only, before any
+    // Claude classifier and any step's own handling. Nothing about it is logged.
+    const safetyLink = message === SAFETY_LINK_MESSAGE
+      ? openSafetyLink(session)
+      : session.currentGate === SAFETY_LINK_GATE
+        ? handleSafetyLinkAnswer(session, message)
+        : null;
+    if (safetyLink) {
+      session = { ...session, ...safetyLink.stateUpdates };
+      return reply({
+        s: encodeState(session),
+        m: safetyLink.text,
+        o: safetyLink.options,
+        e: safetyLink.sessionEnded ?? false,
+        responseType: safetyLink.responseType,
+        ms: safetyLink.multiSelect,
       });
     }
 
@@ -134,7 +161,7 @@ export async function POST(request: NextRequest) {
           routeType: session.routeType
         }));
       }
-      return NextResponse.json({
+      return reply({
         s: encodeState(session),
         m: safetyCheck.text,
         o: safetyCheck.options,
@@ -162,7 +189,7 @@ export async function POST(request: NextRequest) {
       const scope = await checkScope(message);
       if (scope === 'out_of_scope') {
         const outOfScope = getPhrase('OUT_OF_SCOPE_GENERAL', session.isSupporter);
-        return NextResponse.json({
+        return reply({
           s: encodeState(session),
           m: outOfScope?.text || 'I\'m here to help with housing and homelessness support. Is there something related to that I can help you with?',
           o: currentPhrase?.options,
@@ -182,7 +209,7 @@ export async function POST(request: NextRequest) {
           session.currentGate = 'ADVICE_BRIDGE';
 
           // Return advice content with bridge options
-          return NextResponse.json({
+          return reply({
             s: encodeState(session),
             m: `${adviceContent.text}\n\n---\n\n${adviceBridge?.text || 'Is there anything else I can help with?'}`,
             o: adviceBridge?.options || ['Connect me to support services', 'I have another question', 'That\'s all I needed, thanks'],
@@ -225,7 +252,7 @@ export async function POST(request: NextRequest) {
     if (isCarryOn && parseStrictChoice(message, ['Carry on']) !== 1) {
       const again = getPhrase('GATE0_CRISIS_DANGER', session.isSupporter);
       session = { ...session, currentGate: 'GATE0_CRISIS_DANGER', unclearCount: 0 };
-      return NextResponse.json({ s: encodeState(session), m: `I didn't quite catch that. Please choose one of the options.\n\n${again?.text ?? ''}`, o: again?.options, e: false });
+      return reply({ s: encodeState(session), m: `I didn't quite catch that. Please choose one of the options.\n\n${again?.text ?? ''}`, o: again?.options, e: false });
     }
     let parsed = isRawGate
       ? 0
@@ -276,14 +303,14 @@ export async function POST(request: NextRequest) {
             duration: session.duration,
             routeType: session.routeType
           }));
-          return NextResponse.json({
+          return reply({
             s: encodeState(session),
             m: help.text,
             o: help.options,
             e: help.sessionEnded,
           });
         }
-        return NextResponse.json({
+        return reply({
           s: encodeState(session),
           m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
           o: currentPhrase?.options,
@@ -298,7 +325,7 @@ export async function POST(request: NextRequest) {
         return respond(session, crisisQuestionFallback(session));
       }
       if (strictGate) {
-        return NextResponse.json({
+        return reply({
           s: encodeState(session),
           m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
           o: currentPhrase?.options,
@@ -309,7 +336,7 @@ export async function POST(request: NextRequest) {
       // Level 1 escalation at 2 unclear
       if (session.unclearCount === 2) {
         const level1 = getPhrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
-        return NextResponse.json({
+        return reply({
           s: encodeState(session),
           m: level1?.text || 'I\'m having trouble understanding. Could you try again?',
           o: level1?.options,
@@ -323,7 +350,7 @@ export async function POST(request: NextRequest) {
         session.escalationLevel = 2;
         session.currentGate = 'ESCALATION_LEVEL_2';
         
-        return NextResponse.json({
+        return reply({
           s: encodeState(session),
           m: level2?.text || 'This doesn\'t seem to be working. Let me help another way.',
           o: level2?.options,
@@ -332,7 +359,7 @@ export async function POST(request: NextRequest) {
       }
       
       // Simple retry
-      return NextResponse.json({
+      return reply({
         s: encodeState(session),
         m: `I didn't quite catch that. Please reply with a number from the options.\n\n${currentPhrase?.text || ''}`,
         o: currentPhrase?.options,
@@ -377,6 +404,7 @@ function respond(before: SessionState, result: RoutingResult) {
     }
     
     return NextResponse.json({
+      sl: safetyLinkAvailable(session),
       s: encodeState(session),
       m: result.text,
       o: result.options,
