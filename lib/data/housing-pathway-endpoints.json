@@ -80,7 +80,7 @@
         "name": "Refugee and Migrant Centre (RMC)",
         "description": "Advice and support on immigration, housing and related matters.",
         "phone": "0121 374 0140",
-        "website": "https://rmcentre.org.uk",
+        "website": "https://www.rmccharity.org.uk",
         "verified": "2026-12-02",
         "verifiedSource": "birmingham.gov.uk directory record 364885 (RMC Birmingham)"
       },
@@ -187,11 +187,11 @@
       "name": "Dudley Council Housing Options",
       "phone": "0300 555 2345",
       "phoneHours": "Mon-Fri 8:30am-5pm",
-      "phoneOOH": "0300 555 2345",
+      "phoneNote": "The same number reaches the emergency housing team out of hours",
       "website": "https://www.dudley.gov.uk/resident/housing",
       "verified": "2026-12-02",
       "verifiedSource": "dudley.gov.uk homelessness page",
-      "verifiedNote": "Out of hours: the same number reaches the emergency housing team. 0300 555 8283, held before, is the housing repairs emergency line"
+      "verifiedNote": "Out of hours: the same number reaches the emergency housing team (dudley.gov.uk/residents/housing/housing-advice-information-and-support/homelessness, read 6 December 2026), so it is a note, not a second number (technical lead's review of #120). 0300 555 8283, held before, is the housing repairs emergency line"
     },
     "childrenServices": {
       "name": "Dudley Children's Services",
@@ -229,7 +229,7 @@
         "name": "Refugee and Migrant Centre (RMC)",
         "description": "Advice and support on immigration, housing and related matters.",
         "phone": "01902 311 554",
-        "website": "https://rmcentre.org.uk",
+        "website": "https://www.rmccharity.org.uk",
         "verified": "2026-12-02",
         "verifiedSource": "Charity Commission register 1104779 (RMC head office, Wolverhampton)"
       }
@@ -240,13 +240,12 @@
     "housingOptions": {
       "name": "Sandwell Council Housing Solutions",
       "phone": "0121 569 7474",
-      "phoneOption": "option 2",
-      "phoneHours": "Mon-Fri office hours",
+      "phoneHours": "Mon-Fri 8am-5:30pm",
       "phoneOOH": "01323 690856",
       "website": "https://www.sandwell.gov.uk/housing",
       "verified": "2026-12-02",
       "verifiedSource": "sandwell.gov.uk/homeless",
-      "verifiedNote": "Daytime: 0121 569 7474, the number Sandwell's own homelessness page gives for anyone with nowhere to stay tonight (sandwell.gov.uk/find-home/homeless-risk-losing-home, read 2 December 2026). Replaces 0121 368 1166 option 2, which is on the council's duty-to-refer page but not its homelessness page. The council's site is often out of date, so West Midlands Coordinator to confirm with Sandwell which number it wants people to use; the platform listing still shows 0121 368 1166 (Managing Director, 2 December 2026). Out-of-hours number confirmed by the Managing Director (outsourced out-of-hours provider)"
+      "verifiedNote": "Daytime: 0121 569 7474, the number Sandwell's own homelessness page gives for anyone with nowhere to stay tonight (sandwell.gov.uk/find-home/homeless-risk-losing-home, read 2 December 2026). Replaces 0121 368 1166 option 2, which is on the council's duty-to-refer page but not its homelessness page. The council's site is often out of date, so West Midlands Coordinator to confirm with Sandwell which number it wants people to use; the platform listing still shows 0121 368 1166 (Managing Director, 2 December 2026). Out-of-hours number confirmed by the Managing Director (outsourced out-of-hours provider). 6 December 2026: \"option 2\" went with 0121 368 1166, and the homelessness page gives 0121 569 7474 with no option, Monday to Friday 8am to 5.30pm (read 6 December 2026; technical lead's review of #120)"
     },
     "childrenServices": {
       "name": "Sandwell Children's Trust",
@@ -393,7 +392,7 @@
         "name": "Refugee and Migrant Centre (RMC)",
         "description": "Advice and support on immigration, housing and related matters.",
         "phone": "01902 311 554",
-        "website": "https://rmcentre.org.uk",
+        "website": "https://www.rmccharity.org.uk",
         "verified": "2026-12-02",
         "verifiedSource": "Charity Commission register 1104779 (RMC head office, Wolverhampton)"
       }
@@ -445,12 +444,12 @@
         "ageMin": 18,
         "ageMax": null,
         "phone": "0800 107 6753",
-        "phoneHours": "Mon-Fri 9am-5pm",
+        "phoneHours": "24 hours a day, 7 days a week",
         "website": "https://www.p3charity.org",
         "isDropIn": true,
-        "verified": "2026-12-02",
-        "verifiedSource": "wolverhampton.gov.uk/housing/homelessness/rough-sleepers",
-        "verifiedNote": "The council gives P3's Navigator as 0800 107 6753 (43 School Street); 01902 296451 was not found on the council's pages"
+        "verified": "2026-12-06",
+        "verifiedSource": "wolverhampton.gov.uk/housing/homelessness/rough-sleepers and wolverhampton.gov.uk/community/support-communities (\"P3 Navigator is available to support 24 hours a day\"); p3charity.org/services/wolverhampton-housing-and-homeless-service",
+        "verifiedNote": "The council gives P3's Navigator as 0800 107 6753 (43 School Street), available 24 hours a day. P3's own page gives 0800 107 6753 for emergency out of hours and 01902 296451 Mon-Fri 9am-5pm (read 6 December 2026; technical lead's review of #120)"
       }
     ],
     "dvOrgs": {
@@ -468,7 +467,7 @@
         "name": "Refugee and Migrant Centre (RMC)",
         "description": "Advice and support on immigration, housing and related matters. Main office in Wolverhampton.",
         "phone": "01902 311 554",
-        "website": "https://rmcentre.org.uk",
+        "website": "https://www.rmccharity.org.uk",
         "verified": "2026-12-02",
         "verifiedSource": "Charity Commission register 1104779 (RMC head office, Wolverhampton)"
       }
