@@ -1272,6 +1272,7 @@ When enriched eligibility data is in use, confidence levels must influence langu
 **Related:** AI Policy v3.0 (draft for trustee approval, 17 November 2026) added as `governance/AI_Policy_v3_0.md`.
 **Open items:** AI Policy updated when the new assistant goes live; Anthropic and hosting provider named in the Data Protection Policy and DPIA before launch (neither held in this repository); confirm where website form tickets are stored, since this repository is public; urgent notification route; closed ticket retention; second Claude Team workspace owner.
 **Website form change:** "Virtual assistant" content type with four fields, built in the admin site, not this repository.
+**Decided, 6 December 2026 (Managing Director, option a):** the website reporter removes personal details from the description before it is saved, as the Privacy Policy, Data Protection Policy and Terms say. The admin reporter takes nothing out (it puts the description, name and email into the issue as typed), so this is built in, not copied. The person's email stays out of the issue; reports are kept six months. Raised in the technical lead's reviews of pipeline #252 and #253 (6 December 2026). The governance documents cite this item as "VA backlog 82".
 **Note:** Item number 80 is referenced in the V4 Redesign Design Note but not yet entered here, so this item takes 81.
 
 ---
