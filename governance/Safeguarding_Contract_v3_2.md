@@ -367,7 +367,7 @@ Direction of travel approved by James Cross, 2 March 2026. Design note produced 
 
 Key design decisions: binary (not probabilistic) trigger threshold; explicit disclosure only (numeric age under 16, or school years 7–10 in England/Wales/Northern Ireland); silent escalation with visible explanation; session termination on trigger with no re-entry; deterministic pattern matching (not LLM interpretation); categorical audit logging only (no raw user text retained); contextual qualifiers do not suppress escalation (“I’m 14 but asking for my mum” still triggers).
 
-At the age question itself, a typed answer the assistant can't match may be read by AI; the assistant acts on that reading only once the person confirms it, and the mid-conversation trigger stays deterministic, with no AI (Managing Director, 4 December 2026; VA backlog item 98; principle 7).
+At the age question itself, a typed age is read by code, with no AI and no confirmation, so Under 16 goes straight to the exit. Another typed answer may be read by AI: a reading of Under 16 goes straight to the exit, unconfirmed; any other reading is acted on only once the person confirms it. The mid-conversation trigger stays deterministic, with no AI (Managing Director, 4 and 6 December 2026, on the technical lead's review of #124; VA backlog item 98; principle 7).
 
 Trustee-accessible summary: “Trustee Accessible Safeguarding Boundary Summary”, March 2026.
 
