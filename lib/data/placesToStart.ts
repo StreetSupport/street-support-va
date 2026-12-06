@@ -10,8 +10,8 @@
 // The card's heading is Title and the text underneath is Text; everything
 // under Internal is never read (technical lead, 26 November 2026). A phone
 // number and hours, where an address carries them (Addresses[].Telephone and
-// Hours, which the website reads after #444), come from the nearest address
-// that has them (technical lead's review of #102, 6 December 2026); the card
+// Hours, which the website reads after #444), come from the address shown,
+// the nearest (technical lead's review of #102, 6 December 2026); the card
 // also links to the place to start's own page.
 //
 // Radius: 5 km, the same as services, and never widened (Managing Director,
@@ -38,7 +38,7 @@ export interface PlaceToStart {
   restriction: string | null;
   address: string;
   distanceKm: number;
-  // From the nearest address within the radius that has one.
+  // From the address shown (the nearest within the radius), where it has one.
   phone: string | null;
   hours: string | null;
 }
@@ -160,8 +160,10 @@ export function mapPlaces(
       restriction: PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null,
       address: addressLine(near[0].a),
       distanceKm: near[0].km,
-      phone: near.map(x => text(x.a.Telephone)).find((v): v is string => v !== null) ?? null,
-      hours: near.map(x => text(x.a.Hours)).find((v): v is string => v !== null) ?? null,
+      // From the address shown only, so the number and times always belong
+      // to the place the card sends someone to (independent review).
+      phone: text(near[0].a.Telephone),
+      hours: text(near[0].a.Hours),
     });
   }
   return places.sort((a, b) => a.distanceKm - b.distanceKm);

@@ -259,10 +259,12 @@ describe('the place to start card: phone and hours from the address', () => {
     expect(p.hours).toBe('Mondays 10am to 2pm');
   });
 
-  test('where the nearest address has none, the next nearest that has one is used', () => {
+  test('where the nearest address has none, nothing is borrowed from another site', () => {
+    // Times or a number from another site under this site's address could send
+    // someone to the wrong place at the wrong time.
     const [p] = mapPlaces([doc2([addr(0.01), addr(0.02, { Telephone: '01234 000002', Hours: 'Fridays 1pm to 3pm' })])], orgs2, HERE2.latitude, HERE2.longitude);
-    expect(p.phone).toBe('01234 000002');
-    expect(p.hours).toBe('Fridays 1pm to 3pm');
+    expect(p.phone).toBeNull();
+    expect(p.hours).toBeNull();
   });
 
   test('with none on any address, nothing is shown and nothing is made up', () => {
@@ -272,7 +274,7 @@ describe('the place to start card: phone and hours from the address', () => {
     expect(placeCard(p)).not.toMatch(/01234/);
   });
 
-  test('the card shows the number as its own line (so the card parser gives it a call button), then the hours', () => {
+  test('the card shows the number as its own line, then the hours', () => {
     const card = placeCard(place(1, { phone: '01234 000001', hours: 'Mondays 10am to 2pm' }));
     expect(card).toContain('\n01234 000001\nMondays 10am to 2pm\n');
   });
