@@ -281,9 +281,10 @@ describe('someone keeping things steady who then says they have been told to lea
 });
 
 describe('the council housing line on the results shows its out-of-hours number', () => {
-  test('someone with nowhere to stay in Wolverhampton sees the out-of-hours number beside the main line', () => {
+  test('someone with nowhere to stay in Wolverhampton sees the out-of-hours number on its own line under the main one', () => {
     const text = answer('6').result.text;
-    expect(text).toContain('01902 556789 (out of hours: 01902 552999)');
+    // Its own line, so the card gives it its own call button (technical lead's review of #121).
+    expect(text).toContain('01902 556789\n01902 552999 (out of hours)');
   });
 
   test('in Solihull, where one line is answered around the clock, only that line is shown', () => {

@@ -1079,7 +1079,11 @@ function buildTerminalServices(session: SessionState): TerminalResult {
       text += `HOUSING OPTIONS\n`;
       text += `---------------\n`;
       text += `${councilOrg.name}\n`;
-      if (councilOrg.phone) text += `${councilPhoneLine(councilOrg)}\n`;
+      // The plain daytime number: a council's out-of-hours line can be for
+      // adults only (Birmingham's is "if you are aged 18 or over"), and the
+      // out-of-hours line for 17 and under is on the Children's Services card
+      // above (technical lead's review of #121, 6 December 2026).
+      if (councilOrg.phone) text += `${councilOrg.phone}\n`;
       if (councilOrg.website) text += `${councilOrg.website}\n`;
       // No staff referral line here: for 16 and 17 year olds it sits under
       // Children's Services (youthStaffLine).
@@ -1139,7 +1143,8 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   if (councilOrg) {
     text += `${councilOrg.name}\n`;
     if (councilOrg.phone) {
-      text += `${councilPhoneLine(councilOrg)}\n`;
+      // 16 and 17: the plain daytime line, as on the youth route above.
+      text += `${is16_17 ? councilOrg.phone : councilPhoneLine(councilOrg)}\n`;
     }
     if (councilOrg.website) {
       text += `${councilOrg.website}\n`;
@@ -1713,7 +1718,9 @@ export function interceptUnder16Age(session: SessionState, input: string): Routi
 // The council's housing line with its out-of-hours number, as the fire and flood exit shows it, so someone with
 // nowhere to stay in the evening is not given only a line that is closed (2 December 2026).
 function councilPhoneLine(org: { phone: string | null; phoneOOH?: string | null }): string {
-  return org.phoneOOH && org.phoneOOH !== org.phone ? `${org.phone} (out of hours: ${org.phoneOOH})` : `${org.phone}`;
+  // The out-of-hours number on its own line, so the card gives it its own call
+  // button (technical lead's review of #121, 6 December 2026).
+  return org.phoneOOH && org.phoneOOH !== org.phone ? `${org.phone}\n${org.phoneOOH} (out of hours)` : `${org.phone}`;
 }
 
 export function processInput(session: SessionState, input: string): RoutingResult {
