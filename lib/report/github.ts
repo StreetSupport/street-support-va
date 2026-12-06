@@ -7,12 +7,8 @@
 // six-month delete (ops/va-reports), which deletes every issue older than six
 // months, labelled or not.
 //
-// An issue is created automatically only for a report with no description: it
-// then holds the type, any allowed answers, the VA version and the date. For a
-// report with a description, nothing is created here: the reviewer gets a
-// "Create issue" link, filled in from Claude's draft, and decides.
-//
-// An issue never holds the person's email address or what they typed.
+// An issue holds the type, any allowed answers, the VA version and the date.
+// Reports hold no free text or contact details.
 
 import type { AttachedAnswers, ReportType } from './types';
 import { REPORT_TYPE_TEAM_LABEL } from './types';
@@ -48,15 +44,10 @@ export function buildIssue(input: {
   type: ReportType;
   answers: AttachedAnswers | null;
   meta: ReportMeta;
-  title?: string;
-  summary?: string;
 }): IssueContent {
   const typeLabel = REPORT_TYPE_TEAM_LABEL[input.type];
   const body = [
     `**Type:** ${typeLabel}`,
-    '',
-    '**Summary**',
-    input.summary ?? '_No description given._',
     '',
     '**Attached answers**',
     answersSection(input.answers),
@@ -67,7 +58,7 @@ export function buildIssue(input: {
     FOOTER,
   ].join('\n');
   return {
-    title: input.title ?? `VA report: ${typeLabel}`,
+    title: `VA report: ${typeLabel}`,
     body,
     labels: reportLabels(input.type),
   };
@@ -76,18 +67,6 @@ export function buildIssue(input: {
 function repo(): string | null {
   const r = process.env.REPORT_GITHUB_REPO?.trim();
   return r && /^[\w.-]+\/[\w.-]+$/.test(r) ? r : null;
-}
-
-/** A link that opens a new issue already filled in. Nothing is created until the reviewer submits it. */
-export function newIssueUrl(content: IssueContent): string | null {
-  const r = repo();
-  if (!r) return null;
-  const params = new URLSearchParams({
-    title: content.title,
-    body: content.body,
-    labels: content.labels.join(','),
-  });
-  return `https://github.com/${r}/issues/new?${params.toString()}`;
 }
 
 /** Create an issue. Returns its web address, or null if it could not be created. */

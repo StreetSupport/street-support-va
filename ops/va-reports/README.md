@@ -10,8 +10,7 @@ reports never go here.
 1. Create a private repository for VA reports only.
 2. Create the labels `va-report`, `va-report:listing`, `va-report:fit`,
    `va-report:broken` and `va-report:other`. They are for sorting only: the
-   delete job does not depend on them. Labels from a "Create issue" link only
-   apply if the reviewer has triage access or above.
+   delete job does not depend on them.
 3. Add no workflows apart from `delete-old-reports.yml` from this folder, copied
    to `.github/workflows/`. In particular, no coding agent or "investigate bug"
    workflow: reports come from the public.
@@ -21,8 +20,7 @@ reports never go here.
    `owner/name`.
 5. Create a token with the admin rights the delete job needs, and add it to this
    repository's Actions secrets as `REPORTS_ADMIN_TOKEN`.
-6. Limit access to the people who review reports, with triage access or above
-   so the labels in "Create issue" links apply.
+6. Limit access to the people who review reports.
 
 ## Checks before release
 
@@ -35,11 +33,10 @@ reports never go here.
 
 ## What an issue holds
 
-The type, any answers the person chose to attach (an allow-list of predefined
-options, `lib/report/attachableAnswers.ts`), the VA version and the date. For
-a report with a description, only what the reviewer submits through the
-"Create issue" link. Never the person's email address. Never copy anything from
-an issue into a public pull request.
+The type, any answers the person chose to attach (a value-checked allow-list
+of predefined options, `lib/report/attachableAnswers.ts`), the VA version and
+the date. The reporter takes no free text and no contact details. Never copy
+anything from an issue into a public pull request.
 
 ## Retention
 

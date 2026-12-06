@@ -42,7 +42,7 @@ export interface ClaudeClient {
 
 let client: ClaudeClient | null = null;
 
-export function getClient(): ClaudeClient {
+function getClient(): ClaudeClient {
   client ??= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   return client;
 }
@@ -52,7 +52,7 @@ export function setClaudeClientForTests(c: ClaudeClient | null): void {
   client = c;
 }
 
-export type ClaudeCheck = 'scope_check' | 'advice_topic' | 'interpretation' | 'report_draft';
+export type ClaudeCheck = 'scope_check' | 'advice_topic' | 'interpretation';
 
 /** One log line for a failed call: the check, the model, the status and type. Never the input. */
 export function logClaudeFailure(check: ClaudeCheck, error: unknown): void {

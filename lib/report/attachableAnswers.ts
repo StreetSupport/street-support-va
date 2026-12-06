@@ -2,7 +2,9 @@
 //
 // Only these session fields can go with a report, and only when the person
 // ticks to attach them. Each holds a predefined option, never anything typed.
-// localAuthority is the council area the session record already keeps.
+// The council area (localAuthority) is not attached: it is worked out from a
+// postcode or location, not chosen, and a pattern check cannot stop free text
+// being put in it (option A review, 6 December 2026).
 //
 // v4Choice and supportNeed are never attached: the second screen's choices
 // include "Mental health", "Sexual health", "Drugs or alcohol" and "Gambling",
@@ -39,10 +41,7 @@ const OPTIONS: Record<string, readonly string[]> = {
   jurisdiction: ['ENGLAND', 'SCOTLAND'],
 };
 
-// A council name: letters and simple punctuation, one line, no links or markup.
-const COUNCIL_NAME = /^[A-Za-z][A-Za-z .,'&()-]{1,59}$/;
-
-export const ATTACHABLE_FIELDS = [...Object.keys(OPTIONS), 'localAuthority'] as const;
+export const ATTACHABLE_FIELDS = Object.keys(OPTIONS);
 
 const BLOCKED_GATE_PREFIXES = ['SAFETY_', 'CRISIS_', 'GATE0_CRISIS', 'DV_', 'SA_', 'ESCALATION_'];
 
@@ -54,6 +53,9 @@ export function touchedSafety(session: Partial<SessionState>): boolean {
   if (session.safeguardingType) return true;
   if (session.safetyHarm) return true;
   if (session.dvGender != null || session.dvChildren != null || session.saGender != null) return true;
+  // The safety disclosure check fired, whatever the answer.
+  if ((session.safetyCheckDeclined?.length ?? 0) > 0 || (session.safetyCheckPending?.length ?? 0) > 0) return true;
+  if (session.safetyCheckCameAs) return true;
   const gate = typeof session.currentGate === 'string' ? session.currentGate : '';
   return BLOCKED_GATE_PREFIXES.some(p => gate.startsWith(p));
 }
@@ -72,10 +74,22 @@ export function attachableAnswers(session: Partial<SessionState> | null): Attach
     const value = s[field];
     if (typeof value === 'string' && allowed.includes(value)) out[field] = value;
   }
-  if (typeof s.localAuthority === 'string' && COUNCIL_NAME.test(s.localAuthority)) {
-    out.localAuthority = s.localAuthority;
-  }
   return Object.keys(out).length > 0 ? out : null;
+}
+
+/**
+ * What the panel sends when the person ticks: only the allowed answers, worked
+ * out in the browser, never the rest of the session. So no session ID, name,
+ * location or other answer leaves the browser (VA Analytics Contract v2.0, no
+ * linking a report to a session). The server applies the value checks again.
+ */
+export function sessionForReport(blob: string | null): string | undefined {
+  const answers = attachableAnswers(decodeSessionBlob(blob));
+  if (!answers) return undefined;
+  const json = JSON.stringify(answers);
+  return typeof Buffer !== 'undefined'
+    ? Buffer.from(json).toString('base64')
+    : btoa(unescape(encodeURIComponent(json)));
 }
 
 /** Read the chat's session blob (base64 JSON, as app/api/chat sends it). */

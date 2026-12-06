@@ -1,10 +1,8 @@
 // Street Support VA: problem reporter, emails to the team through SendGrid.
 //
-// Every report is emailed to the person who reviews reports (REPORT_EMAIL_TO),
-// so a person reads every one. This is the only place the reporter's email
-// address goes: it is set as the reply-to and shown in the body, so the reviewer
-// can reply. Subjects stay generic, so SendGrid's delivery logs hold nothing
-// from the report. Click and open tracking are turned off, so links are not
+// Every report is emailed to the Managing Director (REPORT_EMAIL_TO).
+// Reports hold no free text or contact details. Subjects stay generic, so
+// SendGrid's delivery logs hold nothing from the report. Click and open tracking are turned off, so links are not
 // rewritten through SendGrid.
 //
 // Copies in the inbox are deleted after six months by a mailbox rule (release
@@ -13,7 +11,6 @@
 export interface ReportEmail {
   subject: string;
   text: string;
-  replyTo?: string;
 }
 
 export async function sendReportEmail(email: ReportEmail, fetchImpl: typeof fetch = fetch): Promise<boolean> {
@@ -31,7 +28,6 @@ export async function sendReportEmail(email: ReportEmail, fetchImpl: typeof fetc
       body: JSON.stringify({
         personalizations: [{ to: [{ email: to }] }],
         from: { email: from },
-        ...(email.replyTo ? { reply_to: { email: email.replyTo } } : {}),
         subject: email.subject,
         content: [{ type: 'text/plain', value: email.text }],
         tracking_settings: {

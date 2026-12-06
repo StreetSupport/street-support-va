@@ -1,15 +1,16 @@
 'use client';
 
 // Street Support VA: the "Report a problem" panel. What happens to a report is
-// in lib/report/handleReport.ts. The person chooses the type; nothing here
-// judges what they write. The tick box to attach answers is only offered when
-// lib/report/attachableAnswers.ts allows it, and never for "Something felt
-// unsafe or upsetting". The server checks both again.
+// in lib/report/handleReport.ts. Fixed choices only: no free text and no email
+// address (Managing Director, 6 December 2026, option A). The tick box to
+// attach answers is only offered when lib/report/attachableAnswers.ts allows
+// it, and never for "Something felt unsafe or upsetting". Only the allowed
+// answers are sent; the server checks them again.
 
 import { useEffect, useRef, useState } from 'react';
 import { phrasebank } from '@/lib/phrasebank';
-import { canAttachAnswers, decodeSessionBlob } from '@/lib/report/attachableAnswers';
-import { EMAIL_SHAPE, MAX_DESCRIPTION_LENGTH, REPORT_TYPES, type ReportType } from '@/lib/report/types';
+import { canAttachAnswers, decodeSessionBlob, sessionForReport } from '@/lib/report/attachableAnswers';
+import { REPORT_TYPES, type ReportType } from '@/lib/report/types';
 
 const FOCUS_RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ss-primary';
 const PRIMARY = '#236c58';
@@ -29,8 +30,6 @@ type Status = 'editing' | 'sending' | 'sent' | 'sent_safety' | 'failed';
 
 export default function ReportProblem({ sessionState, onClose }: ReportProblemProps) {
   const [type, setType] = useState<ReportType | null>(null);
-  const [description, setDescription] = useState('');
-  const [email, setEmail] = useState('');
   const [attach, setAttach] = useState(false);
   const [website, setWebsite] = useState(''); // hidden from people
   const [status, setStatus] = useState<Status>('editing');
@@ -52,7 +51,6 @@ export default function ReportProblem({ sessionState, onClose }: ReportProblemPr
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!type) { setError(t('REPORT_CHOOSE_TYPE')); return; }
-    if (email.trim() && !EMAIL_SHAPE.test(email.trim())) { setError(t('REPORT_EMAIL_INVALID')); return; }
     setError(null);
     setStatus('sending');
     try {
@@ -63,10 +61,8 @@ export default function ReportProblem({ sessionState, onClose }: ReportProblemPr
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type,
-          description,
-          email: email.trim(),
           attach: attachAllowed && attach,
-          s: attachAllowed && attach ? sessionState : undefined,
+          s: attachAllowed && attach ? sessionForReport(sessionState) : undefined,
           website,
         }),
       });
@@ -116,34 +112,6 @@ export default function ReportProblem({ sessionState, onClose }: ReportProblemPr
             </label>
           ))}
         </fieldset>
-
-        <label htmlFor="ssn-va-report-description" className="block text-sm font-bold mb-1" style={{ color: TEXT }}>
-          {t('REPORT_DESCRIPTION_LABEL')}
-        </label>
-        <textarea
-          id="ssn-va-report-description"
-          value={description}
-          onChange={e => setDescription(e.target.value)}
-          maxLength={MAX_DESCRIPTION_LENGTH}
-          rows={4}
-          className={`w-full px-3 py-2 rounded-lg text-sm mb-4 ${FOCUS_RING}`}
-          style={{ color: TEXT, border: `1px solid ${INPUT_BORDER}` }}
-        />
-
-        <label htmlFor="ssn-va-report-email" className="block text-sm font-bold mb-1" style={{ color: TEXT }}>
-          {t('REPORT_EMAIL_LABEL')}
-        </label>
-        <p id="ssn-va-report-email-hint" className="text-sm mb-1" style={{ color: '#555555' }}>{t('REPORT_EMAIL_HINT')}</p>
-        <input
-          id="ssn-va-report-email"
-          type="email"
-          autoComplete="email"
-          aria-describedby="ssn-va-report-email-hint"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          className={`w-full px-3 py-2 rounded-lg text-sm mb-4 ${FOCUS_RING}`}
-          style={{ color: TEXT, border: `1px solid ${INPUT_BORDER}` }}
-        />
 
         {attachAllowed && (
           <div className="mb-4">
