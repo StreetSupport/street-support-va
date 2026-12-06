@@ -457,7 +457,7 @@ describe('confirmed leaving care teams', () => {
     sandwell: ['Care Experienced Team', '0121 569 8565 (out of hours: 0121 569 3100)\n'],
     solihull: ['Next Steps team', '0121 717 1473 (option 1) (Monday to Friday, 9am to 5pm)\n'],
     walsall: ['Transition and Leaving Care Hub', '01922 650575\n'],
-    wolverhampton: ['REACH Leaving Care Team', '01902 551155\nAsk to speak to a Duty Worker\nhttps://www.wolveschildrenincare.com/\n'],
+    wolverhampton: ['REACH Leaving Care Team', '01902 551155\nAsk to speak to a Duty Worker.\nhttps://www.wolveschildrenincare.com/\n'],
   };
   const TEAM_PHONES: Record<string, string> = {
     birmingham: '0121 464 1229', coventry: '024 7678 7808', dudley: '01384 813223', sandwell: '0121 569 8565',
@@ -487,7 +487,7 @@ describe('confirmed leaving care teams', () => {
 
   test.each(both)('Wolverhampton shows the Duty Worker note after the number (supporter %s)', isSupporter => {
     for (const text of [results(nineteen({ isSupporter }), ['1', WOLVERHAMPTON]), results(sixteen({ isSupporter }), ['2', WOLVERHAMPTON])]) {
-      expect(text).toContain('REACH Leaving Care Team\n01902 551155\nAsk to speak to a Duty Worker\n');
+      expect(text).toContain('REACH Leaving Care Team\n01902 551155\nAsk to speak to a Duty Worker.\n');
     }
   });
 
