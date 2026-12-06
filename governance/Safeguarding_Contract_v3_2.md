@@ -397,6 +397,8 @@ Direction of travel approved by James Cross, 2 March 2026. Design note produced 
 
 Key design decisions: binary (not probabilistic) trigger threshold; explicit disclosure only (numeric age under 16, or school years 7–10 in England/Wales/Northern Ireland); silent escalation with visible explanation; session termination on trigger with no re-entry; deterministic pattern matching (not LLM interpretation); categorical audit logging only (no raw user text retained); contextual qualifiers do not suppress escalation (“I’m 14 but asking for my mum” still triggers).
 
+At the age question itself, a typed age is read by code, with no AI and no confirmation, so Under 16 goes straight to the exit. Another typed answer may be read by AI: a reading of Under 16 goes straight to the exit, unconfirmed; any other reading is acted on only once the person confirms it. The mid-conversation trigger stays deterministic, with no AI (Managing Director, 4 and 6 December 2026, on the technical lead's review of #124; VA backlog item 98; principle 7).
+
 Trustee-accessible summary: “Trustee Accessible Safeguarding Boundary Summary”, March 2026.
 
 ## Version history
@@ -405,7 +407,7 @@ Trustee-accessible summary: “Trustee Accessible Safeguarding Boundary Summary�
 |---|---|---|
 | 3.2 | April 2026 | Mid-conversation age detection recorded |
 | 3.3 | November 2026 | Safety from harm route added, open to everyone, outside the crisis gate (Managing Director, 2 November 2026). General exit where gender is not given, in the domestic abuse and sexual assault routes (Managing Director, 11 November 2026). Safety route contacts added to the governed data. Mid-conversation age check confirmed on the Safety route. |
-| 3.4 | November 2026 | The Safety from harm results screen: the prescribed contacts first and unchanged, then a local section of matched local listings and, for 16 and 17 year olds, local Children's Services; no listings are shown when the live read fails, times out, finds nothing or does not run (Managing Director, 30 November 2026; VA backlog item 100). Also: the visible "Help with staying safe" link (VA #100); the national lines shared with the crisis gate's exits, under the helpline's own name (VA #93); where age is not known, both sexual assault centres and Children's Services "if you're under 18", and sex work services on sexual violence (VA #104); Housing Options and Children's Services in the domestic abuse exits, and one order for their contacts (VA #105) (Managing Director, 8, 22, 26 and 30 November 2026). |
+| 3.4 | November 2026 | The Safety from harm results screen: the prescribed contacts first and unchanged, then a local section of matched local listings and, for 16 and 17 year olds, local Children's Services; no listings are shown when the live read fails, times out, finds nothing or does not run (Managing Director, 30 November 2026; VA backlog item 100). Also: the visible "Help with staying safe" link (VA #100); the national lines shared with the crisis gate's exits, under the helpline's own name (VA #93); where age is not known, both sexual assault centres and Children's Services "if you're under 18", and sex work services on sexual violence (VA #104); Housing Options and Children's Services in the domestic abuse exits, and one order for their contacts (VA #105) (Managing Director, 8, 22, 26 and 30 November 2026). At the age question, a typed age is read by code with no confirmation, and an AI reading of Under 16 goes straight to the exit (VA #124 and #125; Managing Director, 4 and 6 December 2026). |
 
 ## Status
 
