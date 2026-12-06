@@ -277,19 +277,20 @@ describe('The shared national lines on the Safety route', () => {
 
 // Scotland: Scotland's Domestic Abuse and Forced Marriage Helpline in place of
 // the National Domestic Abuse Helpline, Rape Crisis Scotland in place of Rape
-// Crisis England & Wales, and no Men's Advice Line, which is for England and
-// Wales (Managing Director, 1 December 2026). Jurisdiction is set from the
-// postcode, so these sessions set it directly.
+// Crisis England & Wales (Managing Director, 1 December 2026). Men see the
+// Men's Advice Line here too, which covers the UK, and on the male exit the
+// Scottish helpline comes first (Managing Director, 6 December 2026).
+// Jurisdiction is set from the postcode, so these sessions set it directly.
 
 describe('Scotland: the national lines by jurisdiction', () => {
   const scot = { jurisdiction: 'SCOTLAND', jurisdictionKnown: true } as Partial<SessionState>;
-  const SCOTLAND_DV = `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`;
+  const SCOTLAND_DV = `${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
 
-  test('the general domestic abuse exit shows the Scottish helpline, ManKind and Galop', () => {
+  test('the general domestic abuse exit shows the Scottish helpline, ManKind, the Men\'s Advice Line and Galop', () => {
     const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Prefer not to say' }), '2');
     expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${SCOTLAND_DV}`);
     expect(r.text).not.toContain('National Domestic Abuse Helpline');
-    expect(r.text).not.toContain("Men's Advice Line");
+    expect(r.text).not.toContain('in England and Wales');
   });
 
   test('the female gendered exit shows the Scottish helpline, not the England line', () => {
@@ -298,11 +299,17 @@ describe('Scotland: the national lines by jurisdiction', () => {
     expect(r.text).not.toContain('National Domestic Abuse Helpline');
   });
 
-  test('the male gendered exit shows ManKind, without the Men\'s Advice Line', () => {
+  test('the male gendered exit shows the Scottish 24/7 helpline first, then ManKind and the Men\'s Advice Line', () => {
     const r = processInput(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Male' }), '2');
-    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${MANKIND}`);
-    expect(r.text).not.toContain("Men's Advice Line");
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}`);
+    expect(r.text).not.toContain('in England and Wales');
     expect(r.text).not.toContain('National Domestic Abuse Helpline');
+  });
+
+  test('the male gendered exit before the nation is known: ManKind, the Men\'s Advice Line for men anywhere, then the Scottish helpline', () => {
+    const r = processInput(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Male' }), '2');
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${SDAFMH}`);
+    expect(r.text).not.toContain('For men in England and Wales');
   });
 
   test('the crisis fallback shows the Scottish helpline and Rape Crisis Scotland', () => {
