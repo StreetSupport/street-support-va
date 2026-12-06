@@ -36,3 +36,21 @@ export function notifyHost(open: boolean, win: FrameWindow, targetOrigin: string
     // The page holding the VA is not told; the VA itself works as before.
   }
 }
+
+interface PageWindow extends FrameWindow {
+  addEventListener: (type: 'pagehide', listener: () => void) => void;
+  removeEventListener: (type: 'pagehide', listener: () => void) => void;
+}
+
+/**
+ * While the VA is open, say closed when the page goes away (pagehide): a page
+ * that unloads, or reloads and fails, does not run React's cleanup, so the
+ * website's button would stay hidden (technical lead's review of #101,
+ * 6 December 2026). Returns the function that stops listening.
+ */
+export function closeOnPageHide(open: boolean, win: PageWindow, targetOrigin?: string): () => void {
+  if (!open) return () => {};
+  const onHide = () => notifyHost(false, win, targetOrigin);
+  win.addEventListener('pagehide', onHide);
+  return () => win.removeEventListener('pagehide', onHide);
+}
