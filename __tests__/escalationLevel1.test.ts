@@ -85,3 +85,83 @@ describe('level 1 escalation at the age question', () => {
     expect(decode(b.s).currentGate).toBe('GATE0_CRISIS_DANGER');
   });
 });
+
+// The technical lead's review of #123 (6 December 2026).
+async function unclearTwice(start: SessionState): Promise<SessionState> {
+  let s = start;
+  s = decode((await send('qwzx', s)).s);
+  return decode((await send('qwzx', s)).s);
+}
+
+describe('anything other than the three choices is a fresh answer to the question', () => {
+  test('"my partner hits me" at the level 1 step goes to the safety check, not level 2', async () => {
+    const b = await send('my partner hits me', await toLevel1());
+    const after = decode(b.s);
+    expect(after.currentGate).not.toBe('ESCALATION_LEVEL_2');
+    expect(after.currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
+  });
+
+  test('a typed "I\'m 15" at the level 1 step takes the under-16 exit', async () => {
+    const b = await send("I'm 15", await toLevel1());
+    expect(b.m).toMatch(UNDER_16_EXIT);
+    expect(b.e).toBe(true);
+  });
+
+  test('a further unclear answer reaches level 2, with its phone number', async () => {
+    const s = await toLevel1();
+    const b = await send('qwzx', s);
+    expect(decode(b.s).currentGate).toBe('ESCALATION_LEVEL_2');
+    const phone = await send('2', decode(b.s));
+    expect(phone.e).toBe(true);
+  });
+});
+
+describe('going back shows the screen as it was', () => {
+  test('from the second screen: no missing phrase, with its buttons', async () => {
+    const start: SessionState = { ...createSession('t'), currentGate: 'B5_SECOND_SCREEN', v4Option: 'everyday', localAuthority: 'Wolverhampton' };
+    const level1 = await unclearTwice(start);
+    expect(level1.currentGate).toBe('ESCALATION_LEVEL_1');
+    const b = await send('1', level1);
+    expect(b.m).not.toMatch(/Missing phrase/);
+    expect(b.o?.length).toBeGreaterThan(0);
+    expect(decode(b.s).currentGate).toBe('B5_SECOND_SCREEN');
+  });
+
+  test('from the area check: no missing phrase, names the area, with its buttons', async () => {
+    const start: SessionState = { ...createSession('t'), currentGate: 'LOCATION_CONFIRM', localAuthority: 'Walsall' };
+    const level1 = await unclearTwice(start);
+    const b = await send('1', level1);
+    expect(b.m).not.toMatch(/Missing phrase/);
+    expect(b.m).toContain('Walsall');
+    expect(b.o?.length).toBeGreaterThan(0);
+  });
+
+  test('after going back, the count is kept, so the next unclear answer reaches level 2', async () => {
+    const back = decode((await send('1', await toLevel1())).s);
+    const b = await send('qwzx', back);
+    expect(decode(b.s).currentGate).toBe('ESCALATION_LEVEL_2');
+  });
+
+  test('level 2 "Carry on with the questions" goes back to the question, with a fresh count', async () => {
+    const level2 = decode((await send('qwzx', await toLevel1())).s);
+    const b = await send('3', level2);
+    expect(b.m).not.toMatch(/Missing phrase/);
+    const after = decode(b.s);
+    expect(after.currentGate).toBe('B5_PROFILE_AGE');
+    expect(after.unclearCount).toBe(0);
+  });
+});
+
+describe('the under-16 and fire or flood area questions stay out of the escalation', () => {
+  test.each(['CRISIS_UNDER16_LOCATION', 'CRISIS_FIRE_FLOOD_LOCATION'] as const)('%s: two unclear answers show the national help, not the escalation', async (gate) => {
+    const start: SessionState = { ...createSession('t'), currentGate: gate };
+    const once = await send('qwzx', start);
+    expect(decode(once.s).currentGate).toBe(gate);
+    const twice = await send('qwzx', decode(once.s));
+    const after = decode(twice.s);
+    expect(after.currentGate).not.toMatch(/ESCALATION/);
+    expect(twice.m).not.toMatch(/feeling difficult|Explain things in a different way/);
+    if (gate === 'CRISIS_UNDER16_LOCATION') expect(twice.m).toMatch(/Childline/);
+    else expect(twice.m).toMatch(/Shelter/);
+  });
+});

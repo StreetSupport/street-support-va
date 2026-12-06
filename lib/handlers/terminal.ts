@@ -10,6 +10,7 @@
  * additional needs selection, and escalation pathways.
  */
 
+import { questionAgain } from './safetyDisclosureCheck';
 import { getPhrase } from '../phrasebank';
 import type { SessionState, RoutingResult, TerminalResult } from '../types';
 import { phrase } from './shared';
@@ -44,9 +45,11 @@ export function handleEscalationLevel1(
   restartSession: () => RoutingResult
 ): RoutingResult {
   switch (choice) {
-    case 1: { // Explain differently -> back to the question it interrupted
+    case 1: { // Explain differently -> back to the question it interrupted,
+      // shown as it was, including the screens built from the conversation
+      // (questionAgain: the second screens, the area check). The count is kept.
       const back = session.escalationReturnGate ?? 'GATE0_CRISIS_DANGER';
-      const again = phrase(back, session.isSupporter);
+      const again = questionAgain(session, back);
       return { ...again, stateUpdates: { ...again.stateUpdates, currentGate: back, escalationReturnGate: null } };
     }
     case 2: // Skip
@@ -91,9 +94,15 @@ export function handleEscalationLevel2(
         stateUpdates: { currentGate: 'SESSION_END', escalationLevel: 3, timestampEnd: new Date().toISOString() },
         sessionEnded: true
       };
-    case 3: // Continue
-      return phrase(session.currentGate, session.isSupporter);
+    case 3: { // Continue: back to the question they were on, with a fresh count
+      // (technical lead, 6 December 2026: this showed the missing
+      // ESCALATION_LEVEL_2 phrase and the conversation could not move on).
+      const back = session.escalationReturnGate;
+      if (!back) return phrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
+      const again = questionAgain(session, back);
+      return { ...again, stateUpdates: { ...again.stateUpdates, currentGate: back, unclearCount: 0, escalationReturnGate: null } };
+    }
     default:
-      return phrase('ESCALATION_LEVEL_2', session.isSupporter);
+      return phrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
   }
 }

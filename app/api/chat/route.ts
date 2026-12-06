@@ -138,6 +138,18 @@ export async function POST(request: NextRequest) {
       });
     }
     
+    // At the escalation steps, anything other than one of their three choices
+    // is a fresh answer to the question they interrupted, as at "Is that
+    // right?" (#124): so the under-16 check and the safety check read it as
+    // they would there, and a typed "under 16" or "my partner hits me" is not
+    // lost (technical lead's review of #123, 6 December 2026).
+    if ((session.currentGate === 'ESCALATION_LEVEL_1' || session.currentGate === 'ESCALATION_LEVEL_2') && session.escalationReturnGate) {
+      const stepPhrase = getPhrase(session.currentGate === 'ESCALATION_LEVEL_1' ? 'ESCALATION_LEVEL_1_BRIDGE' : 'ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
+      if (parseStrictChoice(message, stepPhrase?.options) === null) {
+        session = { ...session, currentGate: session.escalationReturnGate };
+      }
+    }
+
     // Mid-conversation under-16 safeguarding intercept.
     // Runs at every gate, not just early gates. Must fire BEFORE any Claude
     // classifier (checkScope, detectAdviceQuestion) to ensure safeguarding
@@ -449,6 +461,25 @@ export async function POST(request: NextRequest) {
         });
       }
 
+      // The under-16 and fire or flood area questions stay out of the
+      // escalation, like the crisis question: ask once more, then treat it as
+      // "Somewhere else", so the national lines (Childline, Shelter) show
+      // rather than general results (technical lead's review of #123,
+      // 6 December 2026).
+      if (session.currentGate === 'CRISIS_UNDER16_LOCATION' || session.currentGate === 'CRISIS_FIRE_FLOOD_LOCATION') {
+        if (session.unclearCount >= 2) {
+          session.unclearCount = 0;
+          const somewhereElse = String(currentPhrase?.options?.length ?? 8);
+          return respond(session, processInput(session, somewhereElse));
+        }
+        return NextResponse.json({
+          s: encodeState(session),
+          m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
+          o: currentPhrase?.options,
+          e: false
+        });
+      }
+
       // Level 1 escalation at 2 unclear
       if (session.unclearCount === 2) {
         const level1 = getPhrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
@@ -470,6 +501,9 @@ export async function POST(request: NextRequest) {
       if (session.unclearCount >= 3) {
         const level2 = getPhrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
         session.escalationLevel = 2;
+        // The question they were on, so "Carry on with the questions" goes back
+        // to it (technical lead, 6 December 2026; was #130).
+        if (session.currentGate !== 'ESCALATION_LEVEL_1') session.escalationReturnGate = session.currentGate;
         session.currentGate = 'ESCALATION_LEVEL_2';
         
         return reply({
@@ -491,7 +525,9 @@ export async function POST(request: NextRequest) {
     
     // Reset unclear count on successful parse. The noticing step reads its own
     // answer and keeps its own count, so a second unclear answer reaches results.
-    if (session.currentGate !== 'B5_NOTICING' && session.currentGate !== 'B5_NOT_SURE' && session.currentGate !== 'B5_HOUSING_OFFER') session.unclearCount = 0;
+    // Choosing at the level 1 step keeps the count, so a further unclear answer
+    // reaches level 2 and its phone number (technical lead, 6 December 2026).
+    if (session.currentGate !== 'B5_NOTICING' && session.currentGate !== 'B5_NOT_SURE' && session.currentGate !== 'B5_HOUSING_OFFER' && session.currentGate !== 'ESCALATION_LEVEL_1') session.unclearCount = 0;
     
     // Process the input through state machine
     const input = isRawGate ? message : String(parsed);
