@@ -321,6 +321,7 @@ export async function POST(request: NextRequest) {
       if (session.unclearCount >= 3) {
         const level2 = getPhrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
         session.escalationLevel = 2;
+        session.escalationReturnGate = session.currentGate;
         session.currentGate = 'ESCALATION_LEVEL_2';
         
         return NextResponse.json({

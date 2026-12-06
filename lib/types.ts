@@ -257,6 +257,9 @@ export interface SessionState {
 
   // Escalation
   unclearCount: number;
+  // The question the person was on when the level 2 step was offered, so
+  // "Carry on with the questions" can go back to it (technical lead, 6 December 2026).
+  escalationReturnGate?: GateType | null;
   skipCount: number;
   escalationLevel: number;
 

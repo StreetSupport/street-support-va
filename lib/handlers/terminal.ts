@@ -85,9 +85,17 @@ export function handleEscalationLevel2(
         stateUpdates: { currentGate: 'SESSION_END', escalationLevel: 3, timestampEnd: new Date().toISOString() },
         sessionEnded: true
       };
-    case 3: // Continue
-      return phrase(session.currentGate, session.isSupporter);
+    case 3: { // Continue: back to the question they were on, with a fresh count
+      // (technical lead's review, 6 December 2026: this showed the missing
+      // ESCALATION_LEVEL_2 phrase and the conversation could not move on).
+      const back = session.escalationReturnGate;
+      if (!back) return phrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
+      return {
+        ...phrase(back, session.isSupporter),
+        stateUpdates: { currentGate: back, unclearCount: 0, escalationReturnGate: null }
+      };
+    }
     default:
-      return phrase('ESCALATION_LEVEL_2', session.isSupporter);
+      return phrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
   }
 }
