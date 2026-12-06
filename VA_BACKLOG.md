@@ -1137,7 +1137,7 @@ Endpoint surfacing: cards alongside the conversation (not a terminal page), coll
 **Tests needed:** No routing change — phrasebank edit only.
 
 ### 89. Dogs question and the Dogs Trust card
-**Status:** Decided 9 November 2026, not built.
+**Status:** Built, 6 December 2026, on `feat/dogs-question-2026-12-06` (into #127). Asked on the full housing route, after gender or pregnancy, only where the person has nowhere to stay tonight or is staying somewhere temporarily: not leaving prison or hospital, not Essentials (Managing Director, 6 December 2026). Dogs Trust's phone and email checked at dogstrust.org.uk on 6 December 2026. The vet towns question is closed: Dogs Trust's own pages say registered dogs get free vet care anywhere in the UK, at a partner or local practice, so no local vet is named. Was: decided 9 November 2026, not built.
 **Scope:** "Do you have a dog with you?", with Yes, No and Prefer not to say, asked where the result is accommodation. It lifts services that take dogs and hides nothing. On a yes, the assistant shows Dogs Trust's Together Through Homelessness scheme. The wording, contact details and placement are in the Service Matching and Questions Design Note, section 3.3.
 **Open:** which West Midlands towns the vet scheme covers (design note, section 12, work item 11).
 **Update, 23 November 2026:** the Managing Director confirmed the question is asked on the housing route. The record of restrictions is already wired to it (`hasDog`, VA #92), so "People with dogs" services surface once the question is built.
