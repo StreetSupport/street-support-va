@@ -31,7 +31,7 @@ Each decision carries its source. Anything marked *proposed* is not yet decided.
 - the Housing and Non-Housing Pathway Endpoints Contracts;
 - the VA Analytics Contract v2.0 and its amendments;
 - the Data Minimisation and Lawful Basis Note v2.0, the GDPR Implementation Map and the AI Usage Boundaries Contract;
-- the AI Policy v3.0 and the Governance Overview v3;
+- the AI Policy v4 and the Governance Overview v3;
 - the Accessibility Alignment Note v1.0, with Part C section 14.
 
 The contracts are the technical lead's to maintain. Four of them await board ratification (Part C, work item 7).
