@@ -81,6 +81,18 @@ describe('where the link shows', () => {
     expect(safetyLinkAvailable(atAge({ currentGate: gate }))).toBe(false);
   });
 
+  test('hidden on the help after two unclear answers to the crisis question (technical lead, 6 December 2026)', () => {
+    expect(safetyLinkAvailable(atAge({ currentGate: 'CRISIS_UNCLEAR_HELP' }))).toBe(false);
+  });
+
+  test('two unclear answers to the crisis question: the help screen carries no link', async () => {
+    const start: SessionState = { ...createSession('t'), currentGate: 'GATE0_CRISIS_DANGER' };
+    const once = await send('qwzx', start);
+    const twice = await send('qwzx', decode(once.s));
+    expect(decode(twice.s).currentGate).toBe('CRISIS_UNCLEAR_HELP');
+    expect(twice.sl).toBe(false);
+  });
+
   test('every reply says whether it shows', async () => {
     const opened = await send(SAFETY_LINK_MESSAGE, atAge());
     expect(opened.sl).toBe(false); // its own question is an excluded step
