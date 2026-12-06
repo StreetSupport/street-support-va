@@ -293,3 +293,17 @@ describe('the council housing line on the results shows its out-of-hours number'
     expect(text).not.toContain('(out of hours:');
   });
 });
+
+describe('the council card with an out-of-hours number (#121 with #104\'s card parser)', () => {
+  // Independent review, 6 December 2026: the out-of-hours number on its own
+  // line must become a second call button, not replace the daytime number.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { parseServiceContent } = require('../components/ChatWidget') as typeof import('../components/ChatWidget');
+  test('Wolverhampton: both numbers can be called, the daytime one first', () => {
+    const text = answer('6').result.text;
+    const card = parseServiceContent(text).services.find(c => c.phone?.includes('01902 556789') || (c.extraPhones ?? []).some(p => p.includes('01902 556789')));
+    expect(card).toBeTruthy();
+    expect(card!.phone).toContain('01902 556789');
+    expect((card!.extraPhones ?? []).join(' ')).toContain('01902 552999');
+  });
+});
