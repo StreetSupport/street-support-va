@@ -15,7 +15,7 @@ import {
   NO_PLACE_TO_START, notSureOptions, placeToStartLead, youthProvisionLead,
 } from '../lib/noticing';
 import {
-  mapPlaces, runWithPlacesPool, PLACE_TO_START_PAGE, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
+  mapPlaces, runWithPlacesPool, PLACE_TO_START_PAGE, PLACE_TO_START_RESTRICTIONS, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
 } from '../lib/data/placesToStart';
 import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
 import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard } from '../lib/placeToStart';
@@ -226,6 +226,12 @@ describe('16 and 17: youth provision in their borough first', () => {
     const { r } = step(toAge("I'm not sure", { localAuthority: 'Sandwell' }), AGE.youth, ready([place(1)]));
     expect(r.text.startsWith(placeToStartLead('not-sure', false))).toBe(true);
     expect(r.text).toContain('Test Drop-in 1');
+  });
+});
+
+describe('who a place to start is for', () => {
+  test("Pioneer Group's Men's Wellbeing Group reads for men only, as the website", () => {
+    expect(PLACE_TO_START_RESTRICTIONS['pioneergroup#PTS-LD-pioneergroup-11']).toBe('For men only');
   });
 });
 
