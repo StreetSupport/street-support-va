@@ -154,6 +154,19 @@ describe('the advice path', () => {
     expect(again.text).not.toContain(getPhrase('ADVICE_BOUNDARY', false)!.text);
   });
 
+  // The council's number with the questions the website shows its council box
+  // with (technical lead's review of #114, 6 December 2026).
+  test("sleep tonight: the area's Housing Options contact, out-of-hours line and its note included", () => {
+    const r = runWithAdvice(ready, () => adviceAnswer(sessionAt('ADVICE_QUESTION'), 'urgent.sleep_tonight'));
+    expect(r.text).toContain("YOUR COUNCIL'S HOUSING OPTIONS TEAM\nBirmingham City Council Housing Options\n0121 303 7410");
+    expect(r.text).toContain('Out of hours: 0121 303 2296 (18+ only. Under 18: 0121 675 4806)');
+  });
+
+  test('a question without the council box has no council block', () => {
+    const r = runWithAdvice(ready, () => adviceAnswer(sessionAt('ADVICE_QUESTION'), 'money.bills_debt'));
+    expect(r.text).not.toContain('HOUSING OPTIONS TEAM');
+  });
+
   test('someone asking for another person sees the supporter version', () => {
     const r = runWithAdvice(ready, () => adviceAnswer(sessionAt('ADVICE_QUESTION', { isSupporter: true }), 'housing.notice'));
     expect(r.text).toContain('Supporter short answer for housing.notice.');
@@ -200,15 +213,23 @@ describe('the advice path', () => {
   };
 
   test('from a situation question, the VA asks once whether it applies, then uses only a yes', () => {
-    const at = toWhoFor('situations.lgbtq');
+    const at = toWhoFor('situations.parents');
     const ask = step(at, '1'); // for myself
     expect(ask.r.stateUpdates.currentGate).toBe('ADVICE_SITUATION_CONFIRM');
-    expect(ask.r.text).toContain('You looked at advice for LGBTQ+ people. Does that apply to you?');
+    expect(ask.r.text).toContain('You looked at advice for parents. Does that apply to you?');
     const yes = step(ask.s, '1');
     expect(yes.r.stateUpdates.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
-    expect(yes.s.lgbtq).toBe(true);
-    expect(yes.s.profileAsked).toContain('lgbtq');
+    expect(yes.s.hasChildren).toBe(true);
+    expect(yes.s.profileAsked).toContain('children');
     expect(yes.s.adviceSituation).toBeNull();
+  });
+
+  // LGBTQ+ is left to each pathway's own question (technical lead's review of #114).
+  test('LGBTQ+: no confirming question, nothing recorded', () => {
+    const out = step(toWhoFor('situations.lgbtq'), '1');
+    expect(out.r.stateUpdates.currentGate).toBe('B5_MAIN_SUPPORT_NEED');
+    expect(out.s.lgbtq ?? null).toBeNull();
+    expect(out.s.profileAsked ?? []).not.toContain('lgbtq');
   });
 
   test('a no or prefer not to say assumes nothing', () => {

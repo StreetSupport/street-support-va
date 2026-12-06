@@ -324,4 +324,12 @@ describe('the advice screens, built from the website, after the safety check', (
     expect(back.options).toEqual(screen.options);
     expect(back.stateUpdates?.currentGate).toBe(gate);
   });
+
+  test('at the confirming question, No asks it again with the situation named', () => {
+    const at = atAge({ currentGate: 'ADVICE_SITUATION_CONFIRM', adviceSituation: 'situations.care_leaver' });
+    const back = questionAgain(at, 'ADVICE_SITUATION_CONFIRM');
+    expect(back.text).toContain('You looked at advice for people who have been in care. Does that apply to you?');
+    expect(back.text).not.toContain('{situation}');
+    expect(back.stateUpdates?.currentGate).toBe('ADVICE_SITUATION_CONFIRM');
+  });
 });

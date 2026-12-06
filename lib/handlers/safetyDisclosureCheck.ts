@@ -22,6 +22,7 @@ import { isSafetyRouteEnabled } from '../safetyRouteSwitch';
 import { firstQuestionWithoutNotSure, secondScreenPhraseKey } from '../stateMachine';
 import { HOUSING_OFFER_OPTIONS, housingOfferText, noticingMultiSelect, noticingOptions, noticingText, notSureMultiSelect, notSureOptions, notSureText } from '../noticing';
 import { detectDisclosure, readDisclosureAnswer } from '../safetyDisclosure';
+import { adviceSituationConfirm } from './advice';
 
 export const SAFETY_DISCLOSURE_GATE: GateType = 'SAFETY_DISCLOSURE_CHECK';
 
@@ -89,6 +90,14 @@ export function questionAgain(session: SessionState, gate: GateType): RoutingRes
       }
       if (gate === 'ADVICE_QUESTION') return { ...phrase('ADVICE_TOPIC', s), stateUpdates: { currentGate: 'ADVICE_TOPIC' } };
       return phrase(gate, s);
+    // The confirming question is built from the situation the person read
+    // about, so it is built again rather than shown from the phrasebank
+    // (technical lead's review of #114, 6 December 2026).
+    case 'ADVICE_SITUATION_CONFIRM': {
+      const r = adviceSituationConfirm(session);
+      if (r) return { ...r, stateUpdates: { ...r.stateUpdates, currentGate: gate } };
+      return phrase(gate, s);
+    }
     case 'B5_SECOND_SCREEN': {
       const r = phrase(secondScreenPhraseKey(session.v4Option), s);
       return { ...r, stateUpdates: { currentGate: 'B5_SECOND_SCREEN' } };
