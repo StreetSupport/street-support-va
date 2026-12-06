@@ -82,6 +82,10 @@ export function placeCard(place: PlaceToStart): string {
   if (place.text) s += `${place.text}\n`;
   if (place.address) s += `${place.address}\n`;
   s += `${km(place.distanceKm)}\n`;
+  // The lead says "walk in or ring", so the number and hours go on the card
+  // where the address has them (technical lead's review of #102).
+  if (place.phone) s += `${place.phone}\n`;
+  if (place.hours) s += `${place.hours}\n`;
   s += `${PLACE_TO_START_PAGE}${place.id}\n`;
   return s + '\n';
 }

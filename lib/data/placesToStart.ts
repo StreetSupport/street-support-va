@@ -8,9 +8,11 @@
 // - the organisation from ServiceProviders by Key, published organisations
 //   only.
 // The card's heading is Title and the text underneath is Text; everything
-// under Internal is never read (technical lead, 26 November 2026). There is
-// no telephone on the collection, so the card links to the place to start's
-// own page instead.
+// under Internal is never read (technical lead, 26 November 2026). A phone
+// number and hours, where an address carries them (Addresses[].Telephone and
+// Hours, which the website reads after #444), come from the nearest address
+// that has them (technical lead's review of #102, 6 December 2026); the card
+// also links to the place to start's own page.
 //
 // Radius: 5 km, the same as services, and never widened (Managing Director,
 // 13 and 30 November 2026). Same database, connection and read-only user as
@@ -36,6 +38,9 @@ export interface PlaceToStart {
   restriction: string | null;
   address: string;
   distanceKm: number;
+  // From the nearest address within the radius that has one.
+  phone: string | null;
+  hours: string | null;
 }
 
 export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status: 'unavailable' };
@@ -93,7 +98,11 @@ interface RawAddress {
   City?: string;
   Postcode?: string;
   Location?: { coordinates?: number[] };
+  Telephone?: unknown;
+  Hours?: unknown;
 }
+
+const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
 
 export interface RawPlaceToStart {
   _id: unknown;
@@ -151,6 +160,8 @@ export function mapPlaces(
       restriction: PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null,
       address: addressLine(near[0].a),
       distanceKm: near[0].km,
+      phone: near.map(x => text(x.a.Telephone)).find((v): v is string => v !== null) ?? null,
+      hours: near.map(x => text(x.a.Hours)).find((v): v is string => v !== null) ?? null,
     });
   }
   return places.sort((a, b) => a.distanceKm - b.distanceKm);
