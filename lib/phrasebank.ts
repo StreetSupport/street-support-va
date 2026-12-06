@@ -31,7 +31,7 @@ export const phrasebank: Record<string, PhraseEntry> = {
   // starts only once this wording is live, never for earlier answers (Managing
   // Director, 2 and 6 December 2026; VA backlog item 107).
   OPENING_LINE: {
-    text: `Hello. I'm here to help you find support in your area. I use AI to help understand what you type. Nothing that could identify you is kept, and we count answers anonymously to help improve local services.`
+    text: `Hello. I'm here to help you find support in your area. I use AI to help understand what you type. Nothing that could identify you is kept, and we count answers anonymously to help improve local services. Privacy info: https://streetsupport.net/about/privacy-and-data/`
   },
 
   LANG_HINT_LINE: {

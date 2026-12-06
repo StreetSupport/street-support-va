@@ -58,8 +58,39 @@ const SAFETY_OPTION_LABEL = 'Staying safe from abuse, exploitation or harm';
 // A yes or no to "Is that right?", read by fixed words only, never by AI:
 // the option's number or words, or a plain yes or no. Anything else is null,
 // and is taken as a fresh answer to the question (backlog item 98).
-const YES_WORDS = new Set(['yes', 'y', 'yeah', 'yep', 'yup', 'yes please', 'correct', 'thats right', 'that is right', 'right', 'ok', 'okay', 'sure']);
-const NO_WORDS = new Set(['no', 'n', 'nope', 'nah', 'no thanks', 'not quite', 'wrong', 'thats wrong', 'not right']);
+const YES_WORDS = new Set(['yes', 'y', 'yeah', 'yep', 'yup', 'yes please', 'correct', 'thats right', 'that is right', 'right', 'ok', 'okay', 'sure',
+  // Common short forms and typos (technical lead's review of #124, 6 December 2026).
+  'yea', 'yeh', 'yh', 'ye', 'ya', 'yess', 'yesss', 'yas', 'yeah thats right', 'yes thats right', 'thats it']);
+const NO_WORDS = new Set(['no', 'n', 'nope', 'nah', 'no thanks', 'not quite', 'wrong', 'thats wrong', 'not right', 'noo', 'na', 'no its not', 'no thats wrong']);
+
+// A typed age at the age questions is read by code, never by AI and with no
+// confirmation, so a typed "15" or "fifteen" goes straight to the under-16
+// exit as before (technical lead's review of #124, 6 December 2026; the same
+// reason the age note gives for not confirming the trigger).
+const AGE_GATES = new Set(['B5_PROFILE_AGE', 'C3Q3_AGE']);
+const UNITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function readTypedAge(message: string): number | null {
+  const plain = message.toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(im|i am|age|aged|my age is)\s+/, '').replace(/\s+(years? old|yrs? old|years?|yrs?|yo)$/, '').trim();
+  if (/^\d{1,3}$/.test(plain)) { const n = Number(plain); return n <= 120 ? n : null; }
+  const unit = UNITS.indexOf(plain);
+  if (unit >= 0) return unit;
+  const m = plain.match(/^([a-z]+)(?:[ -]([a-z]+))?$/);
+  if (m) {
+    const t = TENS.indexOf(m[1]);
+    if (t >= 2) {
+      if (!m[2]) return t * 10;
+      const u = UNITS.indexOf(m[2]);
+      if (u >= 1 && u <= 9) return t * 10 + u;
+    }
+  }
+  return null;
+}
+/** The age band's option number: Under 16, 16-17, 18-24, 25 or over. */
+function ageBandChoice(age: number): number {
+  return age < 16 ? 1 : age < 18 ? 2 : age < 25 ? 3 : 4;
+}
 function readConfirmation(message: string, options?: string[]): 'yes' | 'no' | null {
   const choice = parseSafetyChoice(message, options);
   if (choice === 1) return 'yes';
@@ -337,6 +368,10 @@ export async function POST(request: NextRequest) {
     // clearly stated Male can hide women-only services (Managing Director,
     // 29 November 2026, on James Cross's review of #81)
     const genderGate = GENDER_GATES.has(session.currentGate);
+    if (parsed === null && AGE_GATES.has(session.currentGate)) {
+      const age = readTypedAge(message);
+      if (age !== null) parsed = ageBandChoice(age);
+    }
     // The advice screens' own yes-or-no questions are never answered by AI's
     // reading: an unclear answer is asked again, as at the gender questions.
     const adviceYesNoGate = session.currentGate === 'ADVICE_TYPED_CONFIRM' || session.currentGate === 'ADVICE_SITUATION_CONFIRM';
@@ -349,7 +384,11 @@ export async function POST(request: NextRequest) {
       // 4 December 2026; backlog item 98).
       if (parsed !== null) {
         const label = currentPhrase.options[parsed - 1];
-        if (label) {
+        // An AI reading of Under 16 at an age question goes straight to the
+        // exit, unconfirmed, as the under-16 check does (technical lead's
+        // review of #124, 6 December 2026).
+        const under16Reading = AGE_GATES.has(session.currentGate) && parsed === 1;
+        if (label && !under16Reading) {
           const confirm = getPhrase('AI_READING_CONFIRM', session.isSupporter);
           session = { ...session, aiReading: { gate: session.currentGate, choice: parsed, label } };
           // Where AI has read the Safety option, 999 comes first, as on the
