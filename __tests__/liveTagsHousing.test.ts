@@ -482,20 +482,20 @@ describe('an ethnicity answer lifts services for ethnic minority communities', (
   beforeAll(() => { process.env.VA_ETHNICITY = 'on'; });
   afterAll(() => { if (savedEthnicity === undefined) delete process.env.VA_ETHNICITY; else process.env.VA_ETHNICITY = savedEthnicity; });
   const LIFTS: [string, string][] = [
-    ['White, other', '2'], ['Asian or Asian British', '3'], ['Black or Black British', '4'], ['Mixed or multiple', '5'], ['Other ethnic group', '6'],
+    ['White (Other)', '2'], ['Black (African)', '3'], ['Black (Caribbean)', '4'], ['Asian', '5'], ['Mixed or Multiethnic Groups', '6'],
   ];
-  const NO_LIFT: [string, string][] = [['White British', '1'], ['Prefer not to say', '7']];
+  const NO_LIFT: [string, string][] = [['White (British)', '1'], ['Prefer not to say', '7']];
 
   for (const isSupporter of [false, true]) {
     const who = isSupporter ? 'a supporter' : 'the person';
 
-    test(`${who}: each answer other than White British sees those services first`, () => {
+    test(`${who}: each answer other than White (British) sees those services first`, () => {
       for (const [label, answer] of LIFTS) {
         expect([label, shownFor(answered('C3Q6_ETHNICITY', answer, isSupporter))[0]]).toEqual([label, 'org-ethnic']);
       }
     });
 
-    test(`${who}: White British and Prefer not to say lift nothing and hide nothing`, () => {
+    test(`${who}: White (British) and Prefer not to say lift nothing and hide nothing`, () => {
       for (const [label, answer] of NO_LIFT) {
         expect([label, shownFor(answered('C3Q6_ETHNICITY', answer, isSupporter))])
           .toEqual([label, ['org-plain', 'org-men', 'org-women', 'org-ethnic']]);
@@ -503,39 +503,11 @@ describe('an ethnicity answer lifts services for ethnic minority communities', (
     });
 
     test(`${who}: the answer is kept in the conversation and moves on to the next question`, () => {
-      const s = answered('C3Q6_ETHNICITY', '3', isSupporter);
+      const s = answered('C3Q6_ETHNICITY', '5', isSupporter);
       expect(s.ethnicity).toBe('Asian');
-      expect(s.currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
+      expect(s.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
     });
   }
-});
-
-describe('the ethnicity question uses the census groups (backlog item 90)', () => {
-  test.each([false, true])('supporter=%s: five groups, White British apart', (supporter) => {
-    const q = getPhrase('C3Q6_ETHNICITY', supporter)!;
-    expect(q.options).toHaveLength(7);
-    expect(q.options![0]).toMatch(/^White British/);
-    expect(q.options![6]).toBe('Prefer not to say');
-  });
-
-  test.each([['1', 'White British'], ['2', 'White Other'], ['3', 'Asian'], ['4', 'Black'], ['5', 'Mixed'], ['6', 'Other'], ['7', null]])
-  ('answer %s is kept as %s', (answer, value) => {
-    expect(answered('C3Q6_ETHNICITY', answer, false).ethnicity).toBe(value);
-  });
-});
-
-describe('a dogs answer lifts services that take dogs (design note 3.3)', () => {
-  const dogPool = () => poolOf([row('plain', 'dropin', 'x'), row('dogs', 'dropin', 'x', ['people-with-dogs'])]);
-  const shown = (hasDog: boolean | null) =>
-    runWithServicePool(dogPool(), () => getServicesForNeed('Drop In', profile({ hasDog }))).map(x => x.organizationId);
-
-  test('yes: services that take dogs first, nothing hidden', () => {
-    expect(shown(true)).toEqual(['org-dogs', 'org-plain']);
-  });
-
-  test.each([false, null])('%s: no lift, nothing hidden', (hasDog) => {
-    expect(shown(hasDog)).toEqual(['org-plain', 'org-dogs']);
-  });
 });
 
 describe('the ethnicity switch (29 November 2026)', () => {
@@ -547,8 +519,8 @@ describe('the ethnicity switch (29 November 2026)', () => {
 
     test(`${who}, switch off: the ethnicity question is not asked after gender or pregnancy`, () => {
       delete process.env.VA_ETHNICITY;
-      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
-      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
+      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
     });
 
     test(`${who}, switch off: a stored ethnicity answer lifts nothing`, () => {
@@ -805,7 +777,7 @@ describe('every trans phrase is read as trans before anything else', () => {
         try {
           const s = answered('C3Q4_GENDER', typed, isSupporter);
           expect(s.detailedGender).toBe('Trans Male');
-          expect(s.currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
+          expect(s.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
         } finally {
           if (saved !== undefined) process.env.VA_ETHNICITY = saved;
         }

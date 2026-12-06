@@ -365,8 +365,7 @@ function matchesAge(clientGroups: string[], ageCategory: string | null): boolean
 }
 
 // The C3Q6 answers, as stored, that lift services for ethnic minority communities.
-// Any answer except White British lifts (Managing Director, 9 November 2026).
-const ETHNIC_MINORITY_ANSWERS = ['White Other', 'Asian', 'Black', 'Mixed', 'Other'];
+const ETHNIC_MINORITY_ANSWERS = ['White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed'];
 
 /**
  * Calculate match score for a service based on profile
@@ -431,12 +430,6 @@ function calculateMatchScore(service: Service, profile: UserProfile): number {
   
   // Veterans match - boost services designed for veterans
   if (profile.servedInArmedForces === true && tagged('veterans')) {
-    score += 20;
-  }
-
-  // Dogs (Managing Director, 8 November 2026): a yes lifts services that take
-  // dogs. It hides nothing, because "no dogs" is not an established hard gate.
-  if (profile.hasDog === true && tagged('people-with-dogs')) {
     score += 20;
   }
 
@@ -899,23 +892,6 @@ export function getOpFortitudeInfo(isSupporter: boolean): DefaultOrg {
     description: isSupporter
       ? "The government-backed referral route for veterans who are homeless or at risk of homelessness. They can contact Op FORTITUDE themselves."
       : "The government-backed referral route for veterans who are homeless or at risk of homelessness. You can contact them yourself."
-  };
-}
-
-// Dogs Trust's Together Through Homelessness scheme, national and hardcoded
-// (design note 3.3; Managing Director, 8 November 2026). Phone and email as
-// dogstrust.org.uk/how-we-help/hope-project gives them, checked 6 December
-// 2026. Its own pages say registered dogs can get free vet care anywhere in
-// the UK, at a partner or local practice depending on availability, so no
-// particular local vet is named. No hours are stated here.
-export function getDogsTrustInfo(isSupporter: boolean): DefaultOrg {
-  return {
-    name: "Dogs Trust: Together Through Homelessness",
-    phone: "020 7833 7611",
-    website: "https://www.dogstrust.org.uk/how-we-help/hope-project",
-    description: isSupporter
-      ? "Free vet care for dogs whose owners are homeless or at risk of homelessness, and a guide to dog-friendly services. They can contact them directly, or ask a service supporting them to apply. Email: tth@dogstrust.org.uk"
-      : "Free vet care for dogs whose owners are homeless or at risk of homelessness, and a guide to dog-friendly services. You can contact them directly, or ask a service supporting you to apply. Email: tth@dogstrust.org.uk"
   };
 }
 

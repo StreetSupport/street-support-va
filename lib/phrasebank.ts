@@ -1100,13 +1100,14 @@ It's fine if they're not sure. We just want to understand how best to help.
   // SECTION C: DETAILED PROFILING
   // ============================================================
 
-  // A choice about the conversation, not consent: each sensitive question says
-  // why it is asked, and consent is given there (Data Minimisation and Lawful
-  // Basis Note v2.2, sections 4 and 6; design note, "Extra questions"). Health
-  // is no longer asked, and answers are counted anonymously, so the old
-  // consent-style lines are gone (Managing Director, 6 December 2026).
   C2_CONSENT_GATE: {
-    text: `Thanks for sharing that. Some services are for people in particular circumstances, so a few more questions can help. Some are about your background and circumstances, and each one says why it's asked. You can skip any question or choose "Prefer not to say", and you'll still get help.
+    text: `Thanks for sharing that. To help you find the right support, I can ask a few more questions.
+
+Some of these might be about sensitive topics - like your health, ethnicity, or sexual orientation. I only ask because certain services are designed for people in particular circumstances, and this helps me guide you to the right places.
+
+- We don't collect or store anything that can personally identify you
+- Your answers are only used to match you with the right organisation
+- You can skip any question or choose "Prefer not to say"
 
 Privacy info: https://streetsupport.net/about/privacy-and-data/
 
@@ -1118,9 +1119,15 @@ Would you like to answer a few more questions so I can find services that fit yo
   },
 
   C2_CONSENT_GATE__SUPPORTER: {
-    text: `Thanks for sharing that. Some services are for people in particular circumstances, so a few more questions can help. Some are about their background and circumstances, and each one says why it's asked. They can skip any question or choose "Prefer not to say", and they'll still get help.
+    text: `Thanks for sharing that. To help them find the right support, I can ask a few more questions.
+
+Some of these might be about sensitive topics - like their health, ethnicity, or sexual orientation. I only ask because certain services are designed for people in particular circumstances, and this helps me guide them to the right places.
 
 Please check with them before you answer.
+
+- We don't collect or store anything that can personally identify them
+- Their answers are only used to match them with the right organisation
+- They can skip any question or choose "Prefer not to say"
 
 Privacy info: https://streetsupport.net/about/privacy-and-data/
 
@@ -1154,11 +1161,11 @@ Would they like to answer a few more questions so I can find services that fit t
   },
 
   C2A_CONSENT_ACKNOWLEDGED: {
-    text: `Thank you. I'll ask about a few different topics now - your background and circumstances. Remember you can skip any question or say 'prefer not to say'.`
+    text: `Thank you. I'll ask about a few different topics now - health, background, and circumstances. Remember you can skip any question or say 'prefer not to say'.`
   },
 
   C2A_CONSENT_ACKNOWLEDGED__SUPPORTER: {
-    text: `Thank you. I'll ask about a few different topics now - their background and circumstances. Remember they can skip any question or say 'prefer not to say'.`
+    text: `Thank you. I'll ask about a few different topics now - health, background, and circumstances. Remember they can skip any question or say 'prefer not to say'.`
   },
 
   C3Q1_IMMIGRATION_STATUS: {
@@ -1311,45 +1318,19 @@ We fully respect and support all gender identities. We know this question might 
     options: ["Yes", "No"]
   },
 
-  // Dogs (design note 3.3; Managing Director, 8 and 23 November and 6 December
-  // 2026): housing route, nowhere tonight or staying somewhere, after household
-  // and gender. A yes lifts services that
-  // take dogs and shows Dogs Trust's Together Through Homelessness scheme.
-  C3_DOG: {
-    text: `Do you have a dog with you?
-
-Some places to stay can take dogs and some can't, so this helps me show you the right ones.
-
-1. Yes
-2. No
-3. Prefer not to say`,
-    options: ["Yes", "No", "Prefer not to say"]
-  },
-
-  C3_DOG__SUPPORTER: {
-    text: `Do they have a dog with them?
-
-Some places to stay can take dogs and some can't, so this helps me show them the right ones.
-
-1. Yes
-2. No
-3. Prefer not to say`,
-    options: ["Yes", "No", "Prefer not to say"]
-  },
-
   C3Q6_ETHNICITY: {
     text: `What is your ethnicity?
 
 Some services are run by and for particular communities. If you tell us your ethnicity, we can show you those. It's up to you.
 
-1. White British (English, Welsh, Scottish, Northern Irish or British)
-2. White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)
-3. Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)
-4. Black or Black British (African, Caribbean, or any other Black background)
-5. Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)
-6. Other ethnic group (including Arab)
+1. White (British)
+2. White (Other)
+3. Black (African)
+4. Black (Caribbean)
+5. Asian
+6. Mixed or Multiethnic Groups
 7. Prefer not to say`,
-    options: ["White British (English, Welsh, Scottish, Northern Irish or British)", "White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)", "Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)", "Black or Black British (African, Caribbean, or any other Black background)", "Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)", "Other ethnic group (including Arab)", "Prefer not to say"]
+    options: ["White (British)", "White (Other)", "Black (African)", "Black (Caribbean)", "Asian", "Mixed or Multiethnic Groups", "Prefer not to say"]
   },
 
   C3Q6_ETHNICITY__SUPPORTER: {
@@ -1357,14 +1338,14 @@ Some services are run by and for particular communities. If you tell us your eth
 
 Some services are run by and for particular communities. If you tell us their ethnicity, we can show you those. It's up to you.
 
-1. White British (English, Welsh, Scottish, Northern Irish or British)
-2. White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)
-3. Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)
-4. Black or Black British (African, Caribbean, or any other Black background)
-5. Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)
-6. Other ethnic group (including Arab)
+1. White (British)
+2. White (Other)
+3. Black (African)
+4. Black (Caribbean)
+5. Asian
+6. Mixed or Multiethnic Groups
 7. Prefer not to say`,
-    options: ["White British (English, Welsh, Scottish, Northern Irish or British)", "White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)", "Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)", "Black or Black British (African, Caribbean, or any other Black background)", "Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)", "Other ethnic group (including Arab)", "Prefer not to say"]
+    options: ["White (British)", "White (Other)", "Black (African)", "Black (Caribbean)", "Asian", "Mixed or Multiethnic Groups", "Prefer not to say"]
   },
 
   C3Q7_PHYSICAL_HEALTH: {
@@ -2584,45 +2565,6 @@ In the meantime, keep chatting with me. I can help you look for more support now
 1. Yes, there's another need
 2. No, that's everything`,
     options: ["Yes, there's another need", "No, that's everything"]
-  },
-
-  // Optional, at the end of a conversation (Analytics Contract v2.0, structured
-  // feedback). The rating only, counted anonymously; no free text (Managing
-  // Director, 6 December 2026).
-  FEEDBACK_HELPFUL: {
-    text: `Before you go, was this helpful?
-
-1. Yes, I found what I needed
-2. Partly, I got some useful information
-3. No, I couldn't find what I needed`,
-    options: ["Yes, I found what I needed", "Partly, I got some useful information", "No, I couldn't find what I needed"]
-  },
-
-  FEEDBACK_HELPFUL__SUPPORTER: {
-    text: `Before you go, was this helpful?
-
-1. Yes, I found what I needed
-2. Partly, I got some useful information
-3. No, I couldn't find what I needed`,
-    options: ["Yes, I found what I needed", "Partly, I got some useful information", "No, I couldn't find what I needed"]
-  },
-
-  FEEDBACK_CONTACT: {
-    text: `Thanks. Do you think you'll get in touch with any of the support I've suggested?
-
-1. Yes
-2. Maybe
-3. No`,
-    options: ["Yes", "Maybe", "No"]
-  },
-
-  FEEDBACK_CONTACT__SUPPORTER: {
-    text: `Thanks. Do you think you or they will get in touch with any of the support I've suggested?
-
-1. Yes
-2. Maybe
-3. No`,
-    options: ["Yes", "Maybe", "No"]
   },
 
   TERMINAL_GOODBYE: {

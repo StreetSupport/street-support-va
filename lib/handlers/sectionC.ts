@@ -25,7 +25,7 @@
  */
 
 import { getPhrase } from '../phrasebank';
-import type { SessionState, HousingSituation, RoutingResult, TerminalResult, CareExperience } from '../types';
+import type { SessionState, RoutingResult, TerminalResult, CareExperience } from '../types';
 import { phrase, buildUnder16Exit } from './shared';
 import { isEthnicityEnabled } from '../ethnicitySwitch';
 
@@ -268,50 +268,22 @@ export function handleC3Q5Pregnancy(session: SessionState, choice: number | null
 }
 
 // The question after gender and pregnancy: ethnicity while its switch is on,
-// otherwise convictions (lib/ethnicitySwitch.ts). Health and disability are not
-// asked: V4 holds no health or disability population tag, and listings say too
-// little for the answer to change the match (Managing Director, 2 November 2026;
-// Data Minimisation and Lawful Basis Note v2.2, section 6). The two health
-// questions are no longer reached (Managing Director, 6 December 2026).
+// otherwise physical health (lib/ethnicitySwitch.ts).
 function afterPregnancy(session: SessionState): RoutingResult {
-  // Dogs: asked after household and gender, only where the person has nowhere
-  // to stay tonight or is staying somewhere temporarily. Not asked of someone
-  // leaving prison or hospital: they rarely have a dog with them at that point
-  // (Managing Director, 8 and 23 November and 6 December 2026; design note
-  // 3.3; backlog item 89).
-  if (session.housingSituation && HOME_LOST.includes(session.housingSituation)) {
-    return { ...phrase('C3_DOG', session.isSupporter), stateUpdates: { currentGate: 'C3_DOG' } };
-  }
-  return afterDog(session);
-}
-
-const HOME_LOST: HousingSituation[] = ['NOWHERE_TONIGHT', 'STAYING_SOMEWHERE'];
-
-export function handleC3Dog(session: SessionState, choice: number | null): RoutingResult {
-  // Option 3, prefer not to say, stores null.
-  const hasDog = choice === 1 ? true : choice === 2 ? false : null;
-  const next = afterDog(session);
-  return { ...next, stateUpdates: { ...next.stateUpdates, hasDog } };
-}
-
-function afterDog(session: SessionState): RoutingResult {
   if (isEthnicityEnabled()) {
     return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
   }
-  return { ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter), stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS' } };
+  return { ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter), stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH' } };
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
-  // The five census groups, with White British kept apart for the lift rule
-  // (Managing Director, 9 November and 6 December 2026; backlog item 90).
-  // Option 7, prefer not to say, stores null.
-  const ethOptions: (string | null)[] = ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', null];
+  // Option 7, prefer not to say, stores null
+  const ethOptions: (string | null)[] = ['White British', 'White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed', null];
   const eth = choice ? (ethOptions[choice - 1] ?? null) : null;
 
-  // Health is not asked (see afterPregnancy).
   return {
-    ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter),
-    stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS', ethnicity: eth }
+    ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter),
+    stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH', ethnicity: eth }
   };
 }
 
