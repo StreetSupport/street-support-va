@@ -543,8 +543,9 @@ describe('the ethnicity switch (29 November 2026)', () => {
 
     test(`${who}, switch on: the ethnicity question follows gender and pregnancy`, () => {
       process.env.VA_ETHNICITY = 'on';
-      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q6_ETHNICITY');
-      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q6_ETHNICITY');
+      // Two steps under option A: first whether they agree to say.
+      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3_ETHNICITY_INTRO');
+      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3_ETHNICITY_INTRO');
     });
 
     test(`${who}: the question no longer says the answer is used to check reach`, () => {

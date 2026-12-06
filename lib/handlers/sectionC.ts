@@ -261,7 +261,9 @@ export function handleC3Q4Gender(session: SessionState, choice: number | null): 
 }
 
 export function handleC3Q5Pregnancy(session: SessionState, choice: number | null): RoutingResult {
-  const pregnant = choice === 1;
+  // Yes is an express statement of consent (Managing Director, 6 December 2026,
+  // option A, on the ICO's explicit consent guidance). Prefer not to say stores nothing.
+  const pregnant = choice === 1 ? true : choice === 2 ? false : null;
 
   const next = afterPregnancy(session);
   return { ...next, stateUpdates: { ...next.stateUpdates, pregnant } };
@@ -275,17 +277,38 @@ export function handleC3Q5Pregnancy(session: SessionState, choice: number | null
 // questions are no longer reached (Managing Director, 6 December 2026).
 function afterPregnancy(session: SessionState): RoutingResult {
   if (isEthnicityEnabled()) {
-    return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
+    // Two steps under option A: whether they agree to say, then the group.
+    return { ...phrase('ETHNICITY_INTRO', session.isSupporter), stateUpdates: { currentGate: 'C3_ETHNICITY_INTRO' } };
   }
   return { ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter), stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS' } };
+}
+
+const ETHNICITY_VALUES: (string | null)[] = ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', null];
+/** The census group stored for an answer; Prefer not to say stores null. */
+export function ethnicityAnswer(choice: number | null): string | null {
+  return choice ? (ETHNICITY_VALUES[choice - 1] ?? null) : null;
+}
+
+/**
+ * The first of ethnicity's two steps (option A; Managing Director, 6 December
+ * 2026): "Yes, and I agree…" goes to the census groups; Prefer not to say
+ * stores nothing and moves on to convictions.
+ */
+export function handleC3EthnicityIntro(session: SessionState, choice: number | null): RoutingResult {
+  if (choice === 1) {
+    return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
+  }
+  return {
+    ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter),
+    stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS', ethnicity: null }
+  };
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
   // The five census groups, with White British kept apart for the lift rule
   // (Managing Director, 9 November and 6 December 2026; backlog item 90).
   // Option 7, prefer not to say, stores null.
-  const ethOptions: (string | null)[] = ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', null];
-  const eth = choice ? (ethOptions[choice - 1] ?? null) : null;
+  const eth = ethnicityAnswer(choice);
 
   // Health is not asked (see afterPregnancy).
   return {
@@ -330,7 +353,12 @@ export function handleC3Q10Lgbtq(
   choice: number | null,
   buildTerminalServices: (session: SessionState) => TerminalResult
 ): RoutingResult {
-  const lgbtq = choice === 1;
+  // Asked as whether specialist services are relevant, not as identity; Yes is
+  // an express statement of consent (Managing Director, 6 December 2026,
+  // option A). The answer is recorded as yes or nothing, never no (Data
+  // Minimisation Note, section 6, the offer form).
+  const lgbtqAnswer = choice === 1 ? true : null;
+  const lgbtq = lgbtqAnswer === true;
 
   if (lgbtq) {
     return {
@@ -340,12 +368,12 @@ export function handleC3Q10Lgbtq(
   }
 
   // Ask the care question of everyone aged 16 to 24, on the full route
-  const updatedSession = { ...session, lgbtq: false };
+  const updatedSession = { ...session, lgbtq: lgbtqAnswer };
   if (shouldAskCareQuestion(updatedSession)) {
     const gate = careQuestionGate(updatedSession);
     return {
       ...phrase(gate, session.isSupporter),
-      stateUpdates: { currentGate: gate, lgbtq: false }
+      stateUpdates: { currentGate: gate, lgbtq: lgbtqAnswer }
     };
   } else {
     // 25 and over: results
@@ -354,7 +382,7 @@ export function handleC3Q10Lgbtq(
     return {
       text: result.text + '\n' + additionalNeeds?.text,
       options: additionalNeeds?.options,
-      stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', lgbtq: false, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
+      stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', lgbtq: lgbtqAnswer, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
       sessionEnded: false
     };
   }

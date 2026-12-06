@@ -17,7 +17,7 @@ import {
   heldTransAnswer,
   processLocationInput,
   interceptUnder16Age,
-  secondScreenPhraseKey
+  phraseKeyForGate
 } from '@/lib/stateMachine';
 import { getPhrase } from '@/lib/phrasebank';
 import { generalSafetyExit, isSafetyGate, parseSafetyChoice } from '@/lib/handlers/safety';
@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
 
     // Get current phrase for option parsing
     const currentPhrase = getPhrase(
-      session.currentGate === 'B5_SECOND_SCREEN' ? secondScreenPhraseKey(session.v4Option) : session.currentGate,
+      phraseKeyForGate(session.currentGate, session.v4Option),
       session.isSupporter,
     );
 

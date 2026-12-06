@@ -988,7 +988,7 @@ describe('LGBTQ+ Specialist Follow-up', () => {
     expect(result.stateUpdates.lgbtq).toBe(true);
   });
 
-  test('answering No to LGBTQ sets lgbtq false and skips specialist ask', () => {
+  test('answering No to LGBTQ records nothing (yes or nothing, never no) and skips specialist ask', () => {
     const session = sessionAt('B5_PROFILE_LGBTQ', {
       supportNeed: 'Emergency Housing',
       ageCategory: '25+',
@@ -999,7 +999,7 @@ describe('LGBTQ+ Specialist Follow-up', () => {
     const result = select(session, 2); // No
     expect(result.stateUpdates.currentGate).not.toBe('B5_PROFILE_LGBTQ');
     expect(result.stateUpdates.currentGate).not.toBe('LGBTQ_SPECIALIST_ASK');
-    expect(result.stateUpdates.lgbtq).toBe(false);
+    expect(result.stateUpdates.lgbtq).toBeNull();
   });
 
   test('answering Prefer not to say to LGBTQ sets lgbtq null and skips specialist ask', () => {
