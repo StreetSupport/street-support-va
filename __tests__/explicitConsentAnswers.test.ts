@@ -26,7 +26,7 @@ describe.each(['C3Q5_PREGNANCY', 'C3Q10_LGBTQ', 'B5_PROFILE_LGBTQ'])('%s', (key)
   });
 });
 
-describe('Prefer not to say stores nothing', () => {
+describe('Prefer not to say stores nothing (and LGBTQ+ records yes or nothing, never no)', () => {
   test('pregnancy', () => {
     expect(processInput(at('C3Q5_PREGNANCY'), '3').stateUpdates.pregnant).toBeNull();
     expect(processInput(at('C3Q5_PREGNANCY'), '1').stateUpdates.pregnant).toBe(true);
@@ -34,7 +34,7 @@ describe('Prefer not to say stores nothing', () => {
   });
   test('LGBTQ+ on the housing route', () => {
     expect(processInput(at('C3Q10_LGBTQ'), '3').stateUpdates.lgbtq).toBeNull();
-    expect(processInput(at('C3Q10_LGBTQ'), '2').stateUpdates.lgbtq).toBe(false);
+    expect(processInput(at('C3Q10_LGBTQ'), '2').stateUpdates.lgbtq).toBeNull();
     expect(processInput(at('C3Q10_LGBTQ'), '1').stateUpdates.currentGate).toBe('C3Q10A_LGBTQ_SERVICE_PREFERENCE');
   });
 });

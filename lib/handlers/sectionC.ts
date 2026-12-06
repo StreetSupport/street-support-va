@@ -332,8 +332,9 @@ export function handleC3Q10Lgbtq(
 ): RoutingResult {
   // Asked as whether specialist services are relevant, not as identity; Yes is
   // an express statement of consent (Managing Director, 6 December 2026,
-  // option A). Prefer not to say stores nothing.
-  const lgbtqAnswer = choice === 1 ? true : choice === 2 ? false : null;
+  // option A). The answer is recorded as yes or nothing, never no (Data
+  // Minimisation Note, section 6, the offer form).
+  const lgbtqAnswer = choice === 1 ? true : null;
   const lgbtq = lgbtqAnswer === true;
 
   if (lgbtq) {
