@@ -1,10 +1,10 @@
 {
  "_source": {
   "file": "ssn-enrichment-pipeline: governance/assurance/source_first/v4_carry_over_working_records_2026-11-01/wmca_restriction_record_2026-11-25.jsonl",
-  "branch": "build/wmca-packs-2026-11-25 (#255)",
-  "sha256": "2cf0a5f27b8463b0713c0bec933432ab82aaf6d2196962c3d172a2d4944ef8ee",
-  "entries": 853,
-  "status": "in the build, reviewed 23 November 2026; not yet switched on in the virtual assistant"
+  "branch": "align/pts-restrictions-2026-12-01 (#267), onto build/wmca-packs-2026-11-25 (#255)",
+  "sha256": "1c7efa0e11de69361dcabc638e280b2de651f7d5de048515fe4dc874c4730b32",
+  "entries": 854,
+  "status": "in the build: reviewed 23 November 2026, rebuilt 25 November 2026 (842 entries); 12 place to start entries added 1 December 2026, and Walsall Connected Women designed for women, 6 December 2026 (#267, for review); not yet switched on in the virtual assistant"
  },
  "entries": [
   {
@@ -1247,36 +1247,6 @@
     },
     {}
    ]
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.1",
-   "kind": "how to get it",
-   "group_or_condition": "Solihull Community Housing tenants and leaseholders",
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.2",
-   "kind": "how to get it",
-   "group_or_condition": "Solihull Community Housing tenants and leaseholders",
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.3",
-   "kind": "how to get it",
-   "group_or_condition": "Solihull Community Housing tenants and leaseholders",
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
   },
   {
    "listing_id": "st-basils#L1.3",
@@ -4508,66 +4478,6 @@
    "age_branches": []
   },
   {
-   "listing_id": "provision-house#L3.1",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "provision-house#L3.1",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "provision-house#L3.2",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "provision-house#L3.2",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "provision-house#L3.3",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "provision-house#L3.3",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
    "listing_id": "riverside-money-advice#L1",
    "kind": "how to get it",
    "group_or_condition": null,
@@ -4599,66 +4509,6 @@
   },
   {
    "listing_id": "solihull-churches-action-on-homelessness-scah#L1",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.1",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.1",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.2",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.2",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.3",
-   "kind": "how to get it",
-   "group_or_condition": null,
-   "min_age": null,
-   "max_age": null,
-   "either_or": [],
-   "exclusion_effect": "none: wording shown in How to get it",
-   "age_branches": []
-  },
-  {
-   "listing_id": "solihull-community-housing#L2.3",
    "kind": "how to get it",
    "group_or_condition": null,
    "min_age": null,
@@ -7078,6 +6928,16 @@
    "age_branches": []
   },
   {
+   "listing_id": "st-george-s-house-charity#G-bills-and-energy",
+   "kind": "only for",
+   "group_or_condition": "Men",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "gender gate (B)",
+   "age_branches": []
+  },
+  {
    "listing_id": "stonewall-housing#L1",
    "kind": "designed for",
    "group_or_condition": "LGBTQ+",
@@ -9414,6 +9274,159 @@
    "listing_id": "the-roma-project#L6",
    "kind": "designed for",
    "group_or_condition": "Ethnic minority communities",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "yemeni-community-association-in-sandwell#G-bills-and-energy",
+   "kind": "designed for",
+   "group_or_condition": "Ethnic minority communities",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "the-roma-project#G-bills-and-energy",
+   "kind": "designed for",
+   "group_or_condition": "Ethnic minority communities",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "st-basils#G-bills-and-energy",
+   "kind": "designed for",
+   "group_or_condition": "Young people",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "fwt-a-centre-for-women#PTS-organisation",
+   "kind": "only for",
+   "group_or_condition": "Women",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "gender gate (B)",
+   "age_branches": []
+  },
+  {
+   "listing_id": "the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03",
+   "kind": "only for",
+   "group_or_condition": "Women",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "gender gate (B)",
+   "age_branches": []
+  },
+  {
+   "listing_id": "walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04",
+   "kind": "designed for",
+   "group_or_condition": "Women",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04",
+   "kind": "designed for",
+   "group_or_condition": "Women or young people",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [
+    "Women",
+    "Young people"
+   ],
+   "exclusion_effect": "recommended only to people who have said either group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "birmingham-family-hubs#PTS-confirm-first",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "coventry-family-hubs#PTS-organisation",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "sandwell-family-hubs#PTS-organisation",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "sandwell-family-hubs#PTS-confirm-first",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "solihull-family-hubs#PTS-organisation",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "walsall-family-hubs#PTS-organisation",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "wolverhampton-best-start-family-hubs#PTS-organisation",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
+   "min_age": null,
+   "max_age": null,
+   "either_or": [],
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
+   "age_branches": []
+  },
+  {
+   "listing_id": "wolverhampton-best-start-family-hubs#PTS-confirm-first",
+   "kind": "designed for",
+   "group_or_condition": "Parents and families",
    "min_age": null,
    "max_age": null,
    "either_or": [],
