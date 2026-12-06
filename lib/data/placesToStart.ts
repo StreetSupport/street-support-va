@@ -53,10 +53,13 @@ export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status:
 //   "only" (Managing Director, 1 December 2026).
 // - Women's places to start are for women only (decision 59). Aspiring Futures
 //   is for women and young people (decision 62). Every family hub network
-//   carries the families entry (one class, 20 November 2026).
+//   carries the families entry (one class, 20 November 2026). Pioneer Group's
+//   Men's Wellbeing Group is for men only, as its row in the record (technical
+//   lead's review of pipeline #267, 6 December 2026).
 // A label only: it is shown on the card and filters nothing. Temporary until
 // the rebuild writes a restriction field onto PlacesToStart.
 const WOMEN_ONLY = 'For women only';
+const MEN_ONLY = 'For men only';
 const VETERANS = 'For veterans';
 const FAMILIES = 'For parents and families';
 
@@ -68,6 +71,7 @@ export const PLACE_TO_START_RESTRICTIONS: Record<string, string> = {
   'fwt-a-centre-for-women#PTS-organisation': WOMEN_ONLY,
   'the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03': WOMEN_ONLY,
   'walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04': WOMEN_ONLY,
+  'pioneergroup#PTS-LD-pioneergroup-11': MEN_ONLY,
   'family-hub-network-dudley#O1': FAMILIES,
   'birmingham-family-hubs#PTS-confirm-first': FAMILIES,
   'coventry-family-hubs#PTS-organisation': FAMILIES,
