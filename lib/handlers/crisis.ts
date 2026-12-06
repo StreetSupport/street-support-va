@@ -15,20 +15,10 @@
 import type { SessionState, RoutingResult } from '../types';
 import { phrase, safeguardingExit, buildUnder16Exit, childrensServicesBlock, housingOptionsBlock } from './shared';
 import { getPronouns } from '../utils/pronouns';
-import endpointsData from '../data/housing-pathway-endpoints.json';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import { reachedFromSafetyRoute, safetyLocalSections } from './safetyLocal';
 
-interface EndpointEntry {
-  housingOptions: { name: string; phone: string; phoneOOH?: string; website: string };
-}
-
-const councilHousingData = Object.fromEntries(
-  Object.entries(endpointsData)
-    .filter(([key]) => key !== '_metadata')
-    .map(([la, data]) => [la, (data as EndpointEntry).housingOptions])
-) as Record<string, { name: string; phone: string; phoneOOH?: string; website: string }>;
 
 // ============================================================================
 // Exit builders (local to crisis)
@@ -36,9 +26,6 @@ const councilHousingData = Object.fromEntries(
 
 function buildFireFloodExit(session: SessionState): RoutingResult {
   const isSupporter = session.isSupporter;
-  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
-  const councilHousing = councilHousingData[la];
-
   const { they, their, theyre } = getPronouns(isSupporter);
 
   let text = '';
@@ -46,22 +33,15 @@ function buildFireFloodExit(session: SessionState): RoutingResult {
   text += `I'm really sorry ${theyre} dealing with this. Losing ${their} home to fire or flood is traumatic, and ${they} deserve support right now.\n\n`;
   text += `The council's housing team is the place to start for emergency accommodation. Here's what to do:\n\n`;
 
-  if (councilHousing) {
-    text += `EMERGENCY HOUSING\n`;
-    text += `${councilHousing.name}\n`;
-    text += `${councilHousing.phone}`;
-    if (councilHousing.phoneOOH) {
-      text += ` (out of hours: ${councilHousing.phoneOOH})`;
-    }
-    text += `\n`;
-    text += `${councilHousing.website}\n\n`;
-    text += `Tell them ${theyre} homeless because of a fire or flood and ${they} need somewhere to stay today.\n\n`;
-  } else {
-    text += `EMERGENCY HOUSING\n`;
-    text += `Contact ${their} local council immediately\n`;
-    text += `https://www.gov.uk/find-local-council\n\n`;
-    text += `Tell them ${theyre} homeless because of a fire or flood and ${they} need somewhere to stay today.\n\n`;
-  }
+  // The council's Housing Options block, as every other exit shows it: menu
+  // option, hours and notes from the data, so Birmingham's adults-only
+  // out-of-hours line carries its under-18 number, and a council whose daytime
+  // number also covers out of hours says so rather than repeating it. The
+  // crisis question comes before the age question, so the age is not known
+  // here (Managing Director, 6 December 2026).
+  text += `EMERGENCY HOUSING\n`;
+  text += `${housingOptionsBlock(session)}\n\n`;
+  text += `Tell them ${theyre} homeless because of a fire or flood and ${they} need somewhere to stay today.\n\n`;
 
   text += `ADDITIONAL SUPPORT\n`;
   text += `Shelter Emergency Helpline\n`;
