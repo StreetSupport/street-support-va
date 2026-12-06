@@ -1770,6 +1770,20 @@ function councilPhoneLine(org: { phone: string | null; phoneOOH?: string | null 
 }
 
 export function processInput(session: SessionState, input: string): RoutingResult {
+  const result = processInputAtGate(session, input);
+  // The in-person route's reason belongs to its age question only. Once the
+  // conversation moves anywhere else (another need, "Look for services using
+  // what I know so far", skipping the question), it is cleared, so a later age
+  // answer on another route is not taken as the in-person route (technical
+  // lead's review of #102, 6 December 2026).
+  const next = result.stateUpdates?.currentGate ?? session.currentGate;
+  if (session.placeToStartReason && next !== 'B5_PROFILE_AGE' && !('placeToStartReason' in (result.stateUpdates ?? {}))) {
+    return { ...result, stateUpdates: { ...result.stateUpdates, placeToStartReason: null } };
+  }
+  return result;
+}
+
+function processInputAtGate(session: SessionState, input: string): RoutingResult {
   const gate = session.currentGate;
   const p = getPhrase(gate, session.isSupporter);
   // The Safety route reads only a chosen option, never a keyword (safety.ts).

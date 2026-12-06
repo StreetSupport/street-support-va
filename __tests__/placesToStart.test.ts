@@ -18,7 +18,7 @@ import {
   mapPlaces, runWithPlacesPool, PLACE_TO_START_PAGE, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
 } from '../lib/data/placesToStart';
 import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
-import { youthProvisionFor, MAX_SHOWN } from '../lib/placeToStart';
+import { youthProvisionFor, MAX_SHOWN, placeCard } from '../lib/placeToStart';
 import type { SessionState } from '../lib/types';
 
 // A made-up point in central Wolverhampton.
@@ -37,7 +37,7 @@ const toAge = (label: string, over: Partial<SessionState> = {}) =>
 
 const place = (n: number, over: Partial<PlaceToStart> = {}): PlaceToStart => ({
   id: `aaaaaaaaaaaaaaaaaaaaaaa${n}`, title: `Test Drop-in ${n}`, text: `Made-up text ${n}.`, orgName: `Test Org ${n}`,
-  restriction: null, address: `${n} Test Street, Wolverhampton`, distanceKm: n / 2, ...over,
+  restriction: null, address: `${n} Test Street, Wolverhampton`, distanceKm: n / 2, phone: null, hours: null, ...over,
 });
 const ready = (places: PlaceToStart[]): PlacesPool => ({ status: 'ready', places });
 const AGE = { under16: '1', youth: '2', young: '3', adult: '4' };
@@ -238,5 +238,72 @@ describe('when the read runs', () => {
   test('the services read is unchanged at the first question', () => {
     expect(readsLiveAt(at(), firstNumber('not-sure'))).toBe(true);
     expect(placesReadThisTurn(at(), firstNumber('not-sure'))).toBe(false);
+  });
+});
+
+describe('the place to start card: phone and hours from the address', () => {
+  // Technical lead's review of #102, 6 December 2026: the lead says "walk in
+  // or ring", so the card carries the number and hours the copy holds on the
+  // address. Made-up values.
+  const HERE2 = { latitude: 52.586, longitude: -2.128 };
+  const orgs2 = new Map([['test-org', 'Test Org']]);
+  const addr = (dLat: number, extra: Record<string, unknown> = {}) => ({ Location: { coordinates: [HERE2.longitude, HERE2.latitude + dLat] }, ...extra });
+  const doc2 = (addresses: Record<string, unknown>[]): RawPlaceToStart => ({
+    _id: 'p1', OrganisationKey: 'test-org', ListingId: 'x', Title: 'Test Drop-in', Text: 'Made up.', Publish: 'show at the switch',
+    Addresses: addresses as RawPlaceToStart['Addresses'],
+  });
+
+  test('the nearest address\'s phone and hours go on the place', () => {
+    const [p] = mapPlaces([doc2([addr(0.01, { Telephone: '01234 000001', Hours: 'Mondays 10am to 2pm' }), addr(0.02, { Telephone: '01234 000002' })])], orgs2, HERE2.latitude, HERE2.longitude);
+    expect(p.phone).toBe('01234 000001');
+    expect(p.hours).toBe('Mondays 10am to 2pm');
+  });
+
+  test('where the nearest address has none, the next nearest that has one is used', () => {
+    const [p] = mapPlaces([doc2([addr(0.01), addr(0.02, { Telephone: '01234 000002', Hours: 'Fridays 1pm to 3pm' })])], orgs2, HERE2.latitude, HERE2.longitude);
+    expect(p.phone).toBe('01234 000002');
+    expect(p.hours).toBe('Fridays 1pm to 3pm');
+  });
+
+  test('with none on any address, nothing is shown and nothing is made up', () => {
+    const [p] = mapPlaces([doc2([addr(0.01, { Telephone: '  ' })])], orgs2, HERE2.latitude, HERE2.longitude);
+    expect(p.phone).toBeNull();
+    expect(p.hours).toBeNull();
+    expect(placeCard(p)).not.toMatch(/01234/);
+  });
+
+  test('the card shows the number as its own line (so the card parser gives it a call button), then the hours', () => {
+    const card = placeCard(place(1, { phone: '01234 000001', hours: 'Mondays 10am to 2pm' }));
+    expect(card).toContain('\n01234 000001\nMondays 10am to 2pm\n');
+  });
+});
+
+describe('the in-person reason does not outlive its route', () => {
+  // Technical lead's review of #102, 6 December 2026: stuck at the age
+  // question, "Look for services using what I know so far", another need,
+  // housing, then an age answer showed places to start with no Housing
+  // Options or Shelter.
+  test('"Look for services using what I know so far" clears it', () => {
+    const s = { ...at(), currentGate: 'ESCALATION_LEVEL_2', placeToStartReason: 'not-sure' } as SessionState;
+    const r = processInput(s, '1');
+    expect(({ ...s, ...r.stateUpdates } as SessionState).placeToStartReason ?? null).toBeNull();
+  });
+
+  test('still at the age question, it is kept', () => {
+    const s = { ...at(), currentGate: 'B5_PROFILE_AGE', placeToStartReason: 'not-sure' } as SessionState;
+    const r = processInput(s, 'qwzx');
+    expect(r.stateUpdates?.currentGate ?? 'B5_PROFILE_AGE').toBe('B5_PROFILE_AGE');
+    expect('placeToStartReason' in (r.stateUpdates ?? {}) ? r.stateUpdates!.placeToStartReason : 'not-sure').toBe('not-sure');
+  });
+
+  test('a later age answer on the housing route gives housing results, not places to start', () => {
+    const start = { ...at(), currentGate: 'ESCALATION_LEVEL_2', placeToStartReason: 'not-sure' } as SessionState;
+    const first = processInput(start, '1');
+    const later = { ...start, ...first.stateUpdates, currentGate: 'B5_PROFILE_AGE', supportNeed: 'Emergency Housing', homeless: true, ageCategory: null } as SessionState;
+    const r = processInput(later, '4');
+    // Not the in-person route's offer (places, or the "no drop-in near you" line).
+    expect(r.stateUpdates?.terminalOutcome).not.toBe('place_to_start');
+    expect(r.stateUpdates?.notSureInPersonShown).toBeFalsy();
+    expect(r.text).not.toContain("There isn't a drop-in near you");
   });
 });
