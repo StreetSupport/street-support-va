@@ -19,7 +19,7 @@ import { phrase } from './shared';
 import { generalSafetyExit, startSafetyRoute } from './safety';
 import { crisisQuestionFallback } from './crisis';
 import { isSafetyRouteEnabled } from '../safetyRouteSwitch';
-import { secondScreenPhraseKey } from '../stateMachine';
+import { phraseKeyForGate, secondScreenPhraseKey } from '../stateMachine';
 import { HOUSING_OFFER_OPTIONS, housingOfferText, noticingMultiSelect, noticingOptions, noticingText, notSureMultiSelect, notSureOptions, notSureText } from '../noticing';
 import { detectDisclosure, readDisclosureAnswer } from '../safetyDisclosure';
 
@@ -103,7 +103,7 @@ export function questionAgain(session: SessionState, gate: GateType): RoutingRes
       };
     }
     default: {
-      const r = phrase(gate, s);
+      const r = phrase(phraseKeyForGate(gate, session.v4Option), s);
       return { ...r, stateUpdates: { currentGate: gate } };
     }
   }

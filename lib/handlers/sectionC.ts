@@ -277,17 +277,38 @@ export function handleC3Q5Pregnancy(session: SessionState, choice: number | null
 // questions are no longer reached (Managing Director, 6 December 2026).
 function afterPregnancy(session: SessionState): RoutingResult {
   if (isEthnicityEnabled()) {
-    return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
+    // Two steps under option A: whether they agree to say, then the group.
+    return { ...phrase('ETHNICITY_INTRO', session.isSupporter), stateUpdates: { currentGate: 'C3_ETHNICITY_INTRO' } };
   }
   return { ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter), stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS' } };
+}
+
+const ETHNICITY_VALUES: (string | null)[] = ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', null];
+/** The census group stored for an answer; Prefer not to say stores null. */
+export function ethnicityAnswer(choice: number | null): string | null {
+  return choice ? (ETHNICITY_VALUES[choice - 1] ?? null) : null;
+}
+
+/**
+ * The first of ethnicity's two steps (option A; Managing Director, 6 December
+ * 2026): "Yes, and I agree…" goes to the census groups; Prefer not to say
+ * stores nothing and moves on to convictions.
+ */
+export function handleC3EthnicityIntro(session: SessionState, choice: number | null): RoutingResult {
+  if (choice === 1) {
+    return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
+  }
+  return {
+    ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter),
+    stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS', ethnicity: null }
+  };
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
   // The five census groups, with White British kept apart for the lift rule
   // (Managing Director, 9 November and 6 December 2026; backlog item 90).
   // Option 7, prefer not to say, stores null.
-  const ethOptions: (string | null)[] = ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', null];
-  const eth = choice ? (ethOptions[choice - 1] ?? null) : null;
+  const eth = ethnicityAnswer(choice);
 
   // Health is not asked (see afterPregnancy).
   return {

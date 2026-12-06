@@ -6,6 +6,7 @@
 // - Restructured terminal output with clear hierarchy
 // - Trauma-informed language, Shelter as safety net
 
+import { isEthnicityEnabled } from './ethnicitySwitch';
 import { getPhrase } from './phrasebank';
 import { getPronouns } from './utils/pronouns';
 import { cleanPreferredName, withNameBeforeFullStop } from './utils/preferredName';
@@ -80,6 +81,8 @@ import {
   handleC3Q4Gender,
   handleC3Q5Pregnancy,
   handleC3Q6Ethnicity,
+  handleC3EthnicityIntro,
+  ethnicityAnswer,
   handleC3Q7PhysicalHealth,
   handleC3Q8MentalHealth,
   handleC3Q9CriminalConvictions,
@@ -251,17 +254,37 @@ const needProfileRequirements: Record<string, string[]> = {
 // Note, 3.7 (Managing Director, 8 November 2026), limited to the questions the
 // VA already asks. Care, armed forces, dogs and ethnicity are added when built,
 // and every question needs its data protection row (D2) before launch.
+// Armed forces on Finance and Employment, as the Data Minimisation Note's
+// table: a yes lifts services designed for veterans; Op FORTITUDE stays a
+// housing contact (Managing Director, 6 December 2026, option a). Ethnicity on
+// every parent except Food, asked only while its switch is on (item 109).
 const v4ParentRequirements: Record<string, string[]> = {
   food: [],
-  essentials: ['gender', 'children'],
-  finance: ['age', 'gender', 'nrpf', 'children'],
-  employment: ['age', 'gender', 'convictions', 'nrpf', 'children'],
-  health: ['age', 'gender', 'lgbtq', 'convictions', 'nrpf', 'children'],
-  addiction: ['age', 'gender', 'lgbtq'],
-  immigration: ['gender', 'lgbtq', 'nrpf'],
-  activities: ['age', 'gender'],
+  essentials: ['gender', 'children', 'ethnicity'],
+  finance: ['age', 'armedForces', 'gender', 'nrpf', 'children', 'ethnicity'],
+  employment: ['age', 'armedForces', 'gender', 'convictions', 'nrpf', 'children', 'ethnicity'],
+  health: ['age', 'gender', 'lgbtq', 'convictions', 'nrpf', 'children', 'ethnicity'],
+  addiction: ['age', 'gender', 'lgbtq', 'ethnicity'],
+  immigration: ['gender', 'lgbtq', 'nrpf', 'ethnicity'],
+  activities: ['age', 'gender', 'ethnicity'],
 };
-const PROFILE_ORDER = ['age', 'gender', 'lgbtq', 'convictions', 'nrpf', 'children'];
+// Armed forces after age; ethnicity last, behind its switch (backlog item 109;
+// Managing Director, 6 December 2026).
+type ProfileField = 'age' | 'armedForces' | 'gender' | 'lgbtq' | 'convictions' | 'nrpf' | 'children' | 'ethnicity';
+const PROFILE_ORDER: ProfileField[] = ['age', 'armedForces', 'gender', 'lgbtq', 'convictions', 'nrpf', 'children', 'ethnicity'];
+
+// Gates that show another gate's phrase (item 109): the route reads their
+// options from it, and questionAgain shows it again.
+const GATE_PHRASE: Partial<Record<string, string>> = {
+  B5_PROFILE_ARMED_FORCES: 'ARMED_FORCES_ASK',
+  B5_ETHNICITY_INTRO: 'ETHNICITY_INTRO',
+  C3_ETHNICITY_INTRO: 'ETHNICITY_INTRO',
+  B5_PROFILE_ETHNICITY: 'C3Q6_ETHNICITY',
+};
+export function phraseKeyForGate(gate: string, v4Option?: string | null): string {
+  if (gate === 'B5_SECOND_SCREEN') return secondScreenPhraseKey(v4Option);
+  return GATE_PHRASE[gate] ?? gate;
+}
 
 // The phrase shown at B5_SECOND_SCREEN depends on the first-question option.
 export function secondScreenPhraseKey(v4Option: string | null | undefined): string {
@@ -461,7 +484,7 @@ function v4DisplayName(session: SessionState): string {
 // Each profile answer is carried forward with whichever question comes next,
 // so no answer is lost when questions come in a different order for
 // different needs.
-function routeToNextProfileQuestion(session: SessionState, after?: 'age' | 'gender' | 'lgbtq' | 'convictions' | 'nrpf' | 'children'): RoutingResult {
+function routeToNextProfileQuestion(session: SessionState, after?: ProfileField): RoutingResult {
   const asked = [...new Set([...(session.profileAsked ?? []), ...(after ? [after] : [])])];
   const result = nextProfileQuestion({ ...session, profileAsked: asked }, after);
   const carried: Partial<SessionState> = {
@@ -473,11 +496,13 @@ function routeToNextProfileQuestion(session: SessionState, after?: 'age' | 'gend
     immigrationStatus: session.immigrationStatus,
     publicFunds: session.publicFunds,
     hasChildren: session.hasChildren,
+    servedInArmedForces: session.servedInArmedForces,
+    ethnicity: session.ethnicity,
   };
   return { ...result, stateUpdates: { ...carried, ...result.stateUpdates } };
 }
 
-function nextProfileQuestion(session: SessionState, after?: 'age' | 'gender' | 'lgbtq' | 'convictions' | 'nrpf' | 'children'): RoutingResult {
+function nextProfileQuestion(session: SessionState, after?: ProfileField): RoutingResult {
   const need = session.supportNeed || '';
   const required = session.v4Option ? v4Requirements(session) : (needProfileRequirements[need] || []);
 
@@ -500,6 +525,27 @@ function nextProfileQuestion(session: SessionState, after?: 'age' | 'gender' | '
       };
     }
     
+    // Armed forces: not asked of 16 and 17 year olds or under 16s (as on housing).
+    if (field === 'armedForces' && session.servedInArmedForces == null) {
+      const youngerThan18 = session.ageCategory === 'Under 16' || session.ageCategory === '16-17';
+      if (!youngerThan18) {
+        return {
+          ...phrase('ARMED_FORCES_ASK', session.isSupporter),
+          stateUpdates: { currentGate: 'B5_PROFILE_ARMED_FORCES' }
+        };
+      }
+      continue;
+    }
+
+    // Ethnicity, in two steps under option A, only while its switch is on.
+    if (field === 'ethnicity' && session.ethnicity == null) {
+      if (!isEthnicityEnabled()) continue;
+      return {
+        ...phrase('ETHNICITY_INTRO', session.isSupporter),
+        stateUpdates: { currentGate: 'B5_ETHNICITY_INTRO' }
+      };
+    }
+
     // Gender
     if (field === 'gender' && !session.gender) {
       return {
@@ -2227,6 +2273,24 @@ export function processInput(session: SessionState, input: string): RoutingResul
         },
       };
     }
+
+    case 'B5_PROFILE_ARMED_FORCES': {
+      // Yes true, No false, Prefer not to say null (as on housing).
+      const served = choice === 1 ? true : choice === 2 ? false : null;
+      return routeToNextProfileQuestion({ ...session, servedInArmedForces: served }, 'armedForces');
+    }
+
+    case 'B5_ETHNICITY_INTRO':
+      if (choice === 1) {
+        return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'B5_PROFILE_ETHNICITY' } };
+      }
+      return routeToNextProfileQuestion(session, 'ethnicity');
+
+    case 'B5_PROFILE_ETHNICITY':
+      return routeToNextProfileQuestion({ ...session, ethnicity: ethnicityAnswer(choice) }, 'ethnicity');
+
+    case 'C3_ETHNICITY_INTRO':
+      return handleC3EthnicityIntro(session, choice);
 
     case 'B5_PROFILE_CONVICTIONS':
       const convictionOptions = ['Yes', 'No', 'Prefer not to say'];

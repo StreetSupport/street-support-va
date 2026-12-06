@@ -1231,10 +1231,26 @@ Some services are for people expecting a baby, so this helps me show them the ri
     options: ["Yes, and they agree to you using this to find services", "No", "Prefer not to say"]
   },
 
+  // Ethnicity's first step (option A; Managing Director, 6 December 2026): the
+  // Yes answer states agreement to both purposes, then the census groups.
+  ETHNICITY_INTRO: {
+    text: `Some services are run by and for particular communities. Would you like to tell me your ethnicity? It helps me show you those, and helps us check we're reaching every community. Answers are only counted anonymously.
+
+1. Yes, and I agree to you using it for both
+2. Prefer not to say`,
+    options: ["Yes, and I agree to you using it for both", "Prefer not to say"]
+  },
+
+  ETHNICITY_INTRO__SUPPORTER: {
+    text: `Some services are run by and for particular communities. Would they like to tell me their ethnicity? It helps me show them those, and helps us check we're reaching every community. Answers are only counted anonymously. Please check with them before you answer.
+
+1. Yes, and they agree to you using it for both
+2. Prefer not to say`,
+    options: ["Yes, and they agree to you using it for both", "Prefer not to say"]
+  },
+
   C3Q6_ETHNICITY: {
     text: `What is your ethnicity?
-
-Some services are run by and for particular communities. If you tell us your ethnicity, we can show you those. It's up to you.
 
 1. White British (English, Welsh, Scottish, Northern Irish or British)
 2. White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)
@@ -1248,8 +1264,6 @@ Some services are run by and for particular communities. If you tell us your eth
 
   C3Q6_ETHNICITY__SUPPORTER: {
     text: `What is their ethnicity?
-
-Some services are run by and for particular communities. If you tell us their ethnicity, we can show you those. It's up to you.
 
 1. White British (English, Welsh, Scottish, Northern Irish or British)
 2. White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)
