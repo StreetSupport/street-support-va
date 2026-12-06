@@ -51,7 +51,9 @@ export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status:
 // thing:
 // - "only for" reads "For ... only"; "designed for" reads "For ...", with no
 //   "only" (Managing Director, 1 December 2026).
-// - Women's places to start are for women only (decision 59). Aspiring Futures
+// - Women's places to start are for women only (decision 59), except Walsall
+//   Connected Women, designed for women: its text says it "supports residents"
+//   (Managing Director, 6 December 2026). Aspiring Futures
 //   is for women and young people (decision 62). Every family hub network
 //   carries the families entry (one class, 20 November 2026). Pioneer Group's
 //   Men's Wellbeing Group is for men only, as its row in the record (technical
@@ -60,6 +62,7 @@ export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status:
 // the rebuild writes a restriction field onto PlacesToStart.
 const WOMEN_ONLY = 'For women only';
 const MEN_ONLY = 'For men only';
+const WOMEN = 'For women';
 const VETERANS = 'For veterans';
 const FAMILIES = 'For parents and families';
 
@@ -70,7 +73,7 @@ export const PLACE_TO_START_RESTRICTIONS: Record<string, string> = {
   'aspiring-futures-cic#PTS-LD-aspiring-futures-cic-04': 'For women and young people',
   'fwt-a-centre-for-women#PTS-organisation': WOMEN_ONLY,
   'the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03': WOMEN_ONLY,
-  'walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04': WOMEN_ONLY,
+  'walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04': WOMEN,
   'pioneergroup#PTS-LD-pioneergroup-11': MEN_ONLY,
   'family-hub-network-dudley#O1': FAMILIES,
   'birmingham-family-hubs#PTS-confirm-first': FAMILIES,

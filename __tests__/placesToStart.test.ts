@@ -233,6 +233,10 @@ describe('who a place to start is for', () => {
   test("Pioneer Group's Men's Wellbeing Group reads for men only, as the website", () => {
     expect(PLACE_TO_START_RESTRICTIONS['pioneergroup#PTS-LD-pioneergroup-11']).toBe('For men only');
   });
+
+  test('Walsall Connected Women reads "For women", without "only", as the website', () => {
+    expect(PLACE_TO_START_RESTRICTIONS['walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04']).toBe('For women');
+  });
 });
 
 describe('when the read runs', () => {
