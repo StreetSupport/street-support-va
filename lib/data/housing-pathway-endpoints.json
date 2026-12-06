@@ -48,12 +48,16 @@
       },
       {
         "name": "St Basil's Birmingham",
-        "description": "Specialist housing support for young people. Help to find and keep a home.",
+        "description": "Youth Hub for 16 to 24 year olds: advice, mediation, money, health and wellbeing, work and training, and help with housing. Book an appointment by phone, email or text.",
         "ageMin": 16,
         "ageMax": 24,
         "phone": "0300 303 0099",
-        "website": "https://www.stbasils.org.uk",
-        "isDropIn": true
+        "website": "https://stbasils.org.uk/hub/birmingham/",
+        "isDropIn": false,
+        "email": "youthline@stbasils.org.uk",
+        "address": "St Basils (Church building), Heath Mill Lane, Birmingham B9 4AX",
+        "hours": "Mon, Tue, Thu, Fri 9am-5pm; Wed 1pm-5pm",
+        "_source": "Read 6 December 2026 on St Basils' own hub page (stbasils.org.uk/hub/birmingham/): description, Youthline, email, address and hours. Appointments booked by phone, email or text, so not marked as a drop-in."
       }
     ],
     "dvOrgs": {
@@ -120,12 +124,14 @@
       },
       {
         "name": "St Basil's Coventry Youth Hub",
-        "description": "Specialist housing support for young people. Help to find and keep a home.",
+        "description": "Wellbeing Hub for 16 to 24 year olds: life skills, relationships, mediation, and links to mental health, health, and work and training. Visits by appointment: phone first.",
         "ageMin": 16,
         "ageMax": 24,
         "phone": "0121 269 1940",
-        "website": "https://www.stbasils.org.uk",
-        "isDropIn": true
+        "website": "https://stbasils.org.uk/hub/coventry/",
+        "isDropIn": false,
+        "hours": "Mon-Wed and Fri 9am-5pm; Thu 1.30pm-5pm",
+        "_source": "Read 6 December 2026 on St Basils' own hub page (stbasils.org.uk/hub/coventry/): description, phone and hours. 'Visits are by appointment only', so not marked as a drop-in. The page gives a postal address only, so no address is shown."
       }
     ],
     "dvOrgs": {
@@ -271,13 +277,16 @@
     "navigatorOrgs": [
       {
         "name": "St Basil's Solihull Youth Hub",
-        "description": "Specialist housing support for young people, commissioned by Solihull Housing Options.",
+        "description": "Youth Hub for 16 to 24 year olds: early help, advice, mediation, money, work and training, and help with housing. Book an appointment by phone, email or text.",
         "ageMin": 16,
         "ageMax": 24,
         "phone": "0330 332 7978",
-        "email": "SolihullYouthHub@stbasils.org.uk",
-        "website": "https://www.stbasils.org.uk",
-        "isDropIn": true
+        "email": "solihull.youthhub@stbasils.org.uk",
+        "website": "https://stbasils.org.uk/hub/solihull/",
+        "isDropIn": false,
+        "address": "Chelmsley Wood Library, 10 West Mall, Chelmsley Wood Shopping Centre, Solihull B37 5TN",
+        "hours": "Mon-Fri 9am-1pm and 2pm-5pm",
+        "_source": "Read 6 December 2026 on St Basils' own hub page (stbasils.org.uk/hub/solihull/): description, Youthline, email (corrected), address and hours. Appointments booked by phone, email or text, so not marked as a drop-in."
       }
     ],
     "dvOrgs": {
