@@ -95,7 +95,7 @@ import { careSections } from './handlers/careLeavers';
 import { areaSlug } from './data/websiteAdvice';
 import { findHelpUrl, adviceAfterHousingSituation, adviceAfterQuestion, adviceAfterTypedConfirm, adviceAfterTopic, adviceSituationAnswer, adviceSituationConfirm, adviceTopicChosen, adviceTopicMenu, pendingFirstOption, readMoreBlock } from './handlers/advice';
 import {
-  handleTerminalAdditionalNeeds,
+  handleTerminalAdditionalNeeds, handleFeedbackHelpful, handleFeedbackContact,
   handleEscalationLevel1,
   handleEscalationLevel2,
 } from './handlers/terminal';
@@ -114,6 +114,8 @@ export function createSession(sessionId: string): SessionState {
     accessLocation: null,
     returnUser: null,
     returnOutcome: null,
+    helpful: null,
+    contactIntent: null,
     housingOptionsInvolvement: null,
     housingSituation: null,
     localAuthority: null,
@@ -2573,6 +2575,12 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
     // ========================================
     case 'TERMINAL_ADDITIONAL_NEEDS':
       return handleTerminalAdditionalNeeds(session, choice);
+
+    case 'FEEDBACK_HELPFUL':
+      return handleFeedbackHelpful(session, choice);
+
+    case 'FEEDBACK_CONTACT':
+      return handleFeedbackContact(session, choice);
     
     // ========================================
     // ESCALATION

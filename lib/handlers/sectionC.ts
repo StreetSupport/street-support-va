@@ -268,12 +268,16 @@ export function handleC3Q5Pregnancy(session: SessionState, choice: number | null
 }
 
 // The question after gender and pregnancy: ethnicity while its switch is on,
-// otherwise physical health (lib/ethnicitySwitch.ts).
+// otherwise convictions (lib/ethnicitySwitch.ts). Health and disability are not
+// asked: V4 holds no health or disability population tag, and listings say too
+// little for the answer to change the match (Managing Director, 2 November 2026;
+// Data Minimisation and Lawful Basis Note v2.2, section 6). The two health
+// questions are no longer reached (Managing Director, 6 December 2026).
 function afterPregnancy(session: SessionState): RoutingResult {
   if (isEthnicityEnabled()) {
     return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
   }
-  return { ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter), stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH' } };
+  return { ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter), stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS' } };
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
@@ -281,9 +285,10 @@ export function handleC3Q6Ethnicity(session: SessionState, choice: number | null
   const ethOptions: (string | null)[] = ['White British', 'White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed', null];
   const eth = choice ? (ethOptions[choice - 1] ?? null) : null;
 
+  // Health is not asked (see afterPregnancy).
   return {
-    ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter),
-    stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH', ethnicity: eth }
+    ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter),
+    stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS', ethnicity: eth }
   };
 }
 
