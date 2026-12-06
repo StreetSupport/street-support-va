@@ -2,9 +2,9 @@
  "_source": {
   "file": "ssn-enrichment-pipeline: governance/assurance/source_first/v4_carry_over_working_records_2026-11-01/wmca_restriction_record_2026-11-25.jsonl",
   "branch": "align/pts-restrictions-2026-12-01 (#267), onto build/wmca-packs-2026-11-25 (#255)",
-  "sha256": "2e937f0f8561385152f7be1cb0ffde4773813baa734fc2e0a5fd53ff9ee8e1ec",
+  "sha256": "1c7efa0e11de69361dcabc638e280b2de651f7d5de048515fe4dc874c4730b32",
   "entries": 854,
-  "status": "in the build: reviewed 23 November 2026, rebuilt 25 November 2026 (842 entries); 12 place to start entries added 1 December 2026 (#267, for review); not yet switched on in the virtual assistant"
+  "status": "in the build: reviewed 23 November 2026, rebuilt 25 November 2026 (842 entries); 12 place to start entries added 1 December 2026, and Walsall Connected Women designed for women, 6 December 2026 (#267, for review); not yet switched on in the virtual assistant"
  },
  "entries": [
   {
@@ -9332,12 +9332,12 @@
   },
   {
    "listing_id": "walsall-black-sisters-collective#PTS-LD-walsall-black-sisters-collective-04",
-   "kind": "only for",
+   "kind": "designed for",
    "group_or_condition": "Women",
    "min_age": null,
    "max_age": null,
    "either_or": [],
-   "exclusion_effect": "gender gate (B)",
+   "exclusion_effect": "recommended only to people who have said this group is relevant; still under See all",
    "age_branches": []
   },
   {
