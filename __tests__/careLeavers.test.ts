@@ -157,6 +157,23 @@ describe('who is asked', () => {
 });
 
 describe('16 and 17', () => {
+  test('16 or 17 in Birmingham with a social worker: the youth route\'s Housing Options shows the plain daytime line', () => {
+    const text = results(sixteen({ localAuthority: 'Birmingham', socialServices: 'Yes' }), ['3']);
+    const ho = text.slice(text.indexOf('HOUSING OPTIONS'));
+    expect(ho).toContain('0121 303 7410');
+    expect(ho.split('\n\n')[0]).not.toContain('0121 303 2296');
+  });
+
+  test('16 or 17 in Birmingham, not in care: Housing Options shows the plain daytime line, not the adults-only out-of-hours number', () => {
+    // Birmingham's out-of-hours line is "if you are aged 18 or over"; the line
+    // for 17 and under is on the Children's Services card (technical lead's
+    // review of #121, 6 December 2026).
+    const text = results(sixteen({ localAuthority: 'Birmingham', socialServices: 'Yes' }), ['4']);
+    const ho = text.slice(text.indexOf('HOUSING OPTIONS'));
+    expect(ho).toContain('0121 303 7410');
+    expect(ho.split('\n\n')[0]).not.toContain('0121 303 2296');
+  });
+
   test('in care now, looked after by Birmingham, living in Wolverhampton: their worker, Birmingham Children\'s Services with out of hours, then Wolverhampton Housing Options, the youth navigator and Shelter', () => {
     const text = results(sixteen(), ['1', BIRMINGHAM]);
     inOrder(text, E1, "CHILDREN'S SERVICES", "Birmingham Children's Trust", BIRMINGHAM_CS, WOLVERHAMPTON_HO, NAVIGATOR, SHELTER);

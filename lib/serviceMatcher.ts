@@ -176,11 +176,12 @@ const defaultOrgsByLA: Record<string, DefaultOrg[]> = Object.fromEntries(
   Object.entries(endpointsData)
     .filter(([key]) => key !== '_metadata')
     .map(([la, data]) => {
-      const entry = data as { housingOptions: { name: string; phone: string; website: string } };
+      const entry = data as { housingOptions: { name: string; phone: string; phoneOOH?: string; website: string } };
       const orgs: DefaultOrg[] = [
         {
           name: entry.housingOptions.name,
           phone: entry.housingOptions.phone,
+          phoneOOH: entry.housingOptions.phoneOOH || null,
           website: entry.housingOptions.website,
           description: "Council housing team, if homeless or at risk",
           isCouncil: true
