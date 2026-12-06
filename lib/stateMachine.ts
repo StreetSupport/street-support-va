@@ -2194,8 +2194,10 @@ export function processInput(session: SessionState, input: string): RoutingResul
       return routeToNextProfileQuestion(sessionWithGender, 'gender');
     
     case 'B5_PROFILE_LGBTQ': {
-      // 1 = Yes, 2 = No, 3 = Prefer not to say
-      const lgbtqValue = choice === 1 ? true : (choice === 2 ? false : null);
+      // 1 = Yes (a statement of consent), 2 = No, 3 = Prefer not to say.
+      // Recorded as yes or nothing, never no (Data Minimisation Note, section 6,
+      // the offer form; Managing Director, 6 December 2026, option A).
+      const lgbtqValue = choice === 1 ? true : null;
       if (lgbtqValue === true) {
         return {
           ...phrase('LGBTQ_SPECIALIST_ASK', session.isSupporter),
