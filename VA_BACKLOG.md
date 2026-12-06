@@ -630,6 +630,16 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Scope:** The website has advice for 22 more areas, Edinburgh and Glasgow with the Scotland text. The assistant's `AREA_SLUGS` (`lib/data/websiteAdvice.ts`) maps only the seven West Midlands councils, so anyone elsewhere gets the website's advice home page. When the assistant goes live in another area, map that area's council names in `AREA_SLUGS` so people get the same answers as on the website.
 **Related:** VA #114; item 104; item 36 step 6 (each area's endpoints checked before the assistant goes live there).
 
+### 109. Population questions on the other pathways: the Note's table built
+**Status:** To build before the switch where possible (Managing Director, 6 December 2026). Found by release condition 6: the Data Minimisation Note's question table (#86) describes questions the build does not yet ask. The table stays as the target; it is not edited down.
+**Work:**
+1. **Armed forces on Finance and Employment.** Add `armedForces` to `v4ParentRequirements` for `finance` and `employment` (`lib/stateMachine.ts`), with a B5 profile gate in the existing pattern (`B5_PROFILE_*`): the housing wording ("Have you ever served in the armed forces?", Yes, No, Prefer not to say), not asked of 16 and 17 year olds. The lift is already in `serviceMatcher.ts` (`veterans` tag). Decide whether Op FORTITUDE shows on these needs: today it is a housing endpoint (Housing Pathway Endpoints Contract 1.4), so on Finance and Employment the answer would lift only.
+2. **Ethnicity on every pathway with population questions except Food.** Add `ethnicity` to each parent in `v4ParentRequirements` except `food`, with a B5 gate reusing the census-group question (#128). Behind the same switch (`VA_ETHNICITY`), so it stays off until counting is built (item 99). When it goes on, the reach line goes back in (item 99).
+3. **Tests** for each: asked on the right needs, not on Food or the quick route, the stored answer, the lift, Prefer not to say stores nothing.
+4. **Safety route: correct the Note, do not build.** The table lists age (modern slavery) and immigration status (safe accommodation, modern slavery) on the Safety route. No question goes in front of help there (Managing Director, 22 November 2026; item 88), so the rows are corrected to what is built rather than the questions added.
+**Depends on:** the consent decision for release condition 8 (option A would reword these questions), #127, #128.
+**Related:** items 88, 90, 99; the Note's question table and section 13 (conditions 6 and 8).
+
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
 
