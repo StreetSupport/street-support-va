@@ -375,14 +375,17 @@ export function handleDVChildrenAsk(session: SessionState, choice: number | null
 
 // The national line matched to the answer, with who it is for and when it is
 // open, as on the general exits (one order, Managing Director, 30 November 2026).
-// In England and Wales men also see the Men's Advice Line; in Scotland the
-// Scottish helpline replaces the National Domestic Abuse Helpline (Managing
-// Director, 1 December 2026).
+// Men see ManKind and the Men's Advice Line wherever they are; in Scotland
+// they also see Scotland's 24/7 helpline, first (Managing Director, 6 December
+// 2026, from the technical lead's review of #106). In Scotland the Scottish
+// helpline replaces the National Domestic Abuse Helpline (Managing Director,
+// 1 December 2026).
 function matchedNationalLine(gender: string, session: SessionState): string {
   const g = gender.toLowerCase();
   const nation = knownNation(session);
   if (g === 'female') return nation === 'SCOTLAND' ? SDAFMH : nation === 'ENGLAND' ? NDAH : `${NDAH_EW}\n\n${SDAFMH}`;
-  if (g === 'male') return nation === 'SCOTLAND' ? MANKIND : nation === 'ENGLAND' ? `${MANKIND}\n\n${MENS_ADVICE_LINE}` : `${MANKIND}\n\n${MENS_ADVICE_LINE_EW}`;
+  if (g === 'male') return nation === 'SCOTLAND' ? `${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}`
+    : nation === 'ENGLAND' ? `${MANKIND}\n\n${MENS_ADVICE_LINE}` : `${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${SDAFMH}`;
   return GALOP;
 }
 
@@ -552,9 +555,12 @@ For men, boys, trans and non-binary people
 Webchat every day, 12pm to 8pm: https://survivorsuk.org
 Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252`;
 
-// Men's Advice Line, for men in England and Wales, alongside ManKind
-// (Managing Director, 1 December 2026). Number and hours from
-// mensadviceline.org.uk, read 1 December 2026.
+// Men's Advice Line, alongside ManKind (Managing Director, 1 December 2026).
+// Number and hours from mensadviceline.org.uk, read 1 and 6 December 2026.
+// For men anywhere in the UK, not England and Wales only: its own booklet on
+// mensadviceline.org.uk says it is funded by the Home Office and the Scottish
+// Government and welcomes calls from everywhere in the UK (Managing Director,
+// 6 December 2026, from the technical lead's review of #106).
 export const MENS_ADVICE_LINE = `Men's Advice Line
 For men
 0808 801 0327 (free, Monday to Friday, 10am to 5pm)
@@ -590,14 +596,13 @@ export function knownNation(session: SessionState): 'ENGLAND' | 'SCOTLAND' | nul
 }
 
 const NDAH_EW = NDAH.replace('\nFor women\n', '\nFor women in England and Wales\n');
-const MENS_ADVICE_LINE_EW = MENS_ADVICE_LINE.replace('\nFor men\n', '\nFor men in England and Wales\n');
 
 // The national lines by nation, as getShelterInfo does (serviceMatcher.ts).
 export function nationalDVLines(session: SessionState): string {
   const nation = knownNation(session);
-  if (nation === 'SCOTLAND') return `${SDAFMH}\n\n${MANKIND}\n\n${GALOP}`;
+  if (nation === 'SCOTLAND') return `${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
   if (nation === 'ENGLAND') return `${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
-  return `${NDAH_EW}\n\n${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE_EW}\n\n${GALOP}`;
+  return `${NDAH_EW}\n\n${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
 }
 
 export function nationalSVLines(session: SessionState): string {
