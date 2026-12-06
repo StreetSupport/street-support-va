@@ -14,6 +14,8 @@ import {
   clearHeldAdvice,
   loadAdvice,
   parseAdviceFeed,
+  adviceHomeUrl,
+  adviceSourceUrl,
   questionUrl,
   runWithAdvice,
   type AdviceRead,
@@ -399,5 +401,28 @@ describe('the advice boundary line', () => {
     const t = getPhrase('ADVICE_BOUNDARY', supporter)?.text ?? '';
     expect(t).toContain("I can't tell you what a council or service will decide.");
     expect(t).toContain('how things usually work');
+  });
+});
+
+// Staging reads the website's v4-copy preview before the switch, and its links
+// follow it; unset, as on the live assistant, both are streetsupport.net
+// (Managing Director, 6 December 2026, from the technical lead's review of #109).
+describe('which website the assistant reads and links to', () => {
+  const before = process.env.VA_WEBSITE_URL;
+  afterEach(() => {
+    if (before === undefined) delete process.env.VA_WEBSITE_URL; else process.env.VA_WEBSITE_URL = before;
+  });
+
+  test('unset: streetsupport.net for the read and the links', () => {
+    delete process.env.VA_WEBSITE_URL;
+    expect(adviceSourceUrl()).toBe('https://streetsupport.net');
+    expect(adviceHomeUrl('birmingham')).toBe('https://streetsupport.net/birmingham/advice');
+  });
+
+  test('set on staging: the read and the links both use it', () => {
+    process.env.VA_WEBSITE_URL = 'https://preview.example/';
+    expect(adviceSourceUrl()).toBe('https://preview.example');
+    expect(adviceHomeUrl('birmingham')).toBe('https://preview.example/birmingham/advice');
+    expect(questionUrl('birmingham', 'housing.q1')).toBe('https://preview.example/birmingham/advice/housing#housing.q1');
   });
 });

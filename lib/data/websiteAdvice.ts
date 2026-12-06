@@ -27,9 +27,20 @@ export const ADVICE_HELD_MS = 24 * 60 * 60_000;
 /** The public website, for links shown to the person. */
 export const WEBSITE_URL = 'https://streetsupport.net';
 
-/** Where the assistant reads the advice from. Set VA_WEBSITE_URL to read a test copy. */
-export function adviceSourceUrl(): string {
+/**
+ * The website the assistant reads advice from and links to. VA_WEBSITE_URL is
+ * set on staging only, to the website's v4-copy preview, so that before the
+ * switch staging reads the new advice and its links open pages that exist
+ * there. Unset, as on the live assistant, it is streetsupport.net (Managing
+ * Director, 6 December 2026, from the technical lead's review of #109).
+ */
+export function websiteUrl(): string {
   return (process.env.VA_WEBSITE_URL || WEBSITE_URL).replace(/\/+$/, '');
+}
+
+/** Where the assistant reads the advice from. */
+export function adviceSourceUrl(): string {
+  return websiteUrl();
 }
 
 /** The fields of a website advice question the assistant uses. */
@@ -71,14 +82,14 @@ export function areaSlug(localAuthority: string | null | undefined): string | nu
 
 /** The link to one question on the area's advice pages. */
 export function questionUrl(slug: string, questionId: string): string {
-  if (questionId.startsWith('local.')) return `${WEBSITE_URL}/${slug}/advice#${questionId}`;
+  if (questionId.startsWith('local.')) return `${websiteUrl()}/${slug}/advice#${questionId}`;
   const topic = questionId.split('.')[0];
-  return `${WEBSITE_URL}/${slug}/advice/${topic}#${questionId}`;
+  return `${websiteUrl()}/${slug}/advice/${topic}#${questionId}`;
 }
 
 /** The link to the area's advice pages. */
 export function adviceHomeUrl(slug: string): string {
-  return `${WEBSITE_URL}/${slug}/advice`;
+  return `${websiteUrl()}/${slug}/advice`;
 }
 
 function pick(raw: unknown): WebsiteAdviceQuestion | null {

@@ -21,7 +21,7 @@ import { getPhrase } from '../phrasebank';
 import type { SessionState, RoutingResult } from '../types';
 import { visibleFirstOptions, type FirstOptionId } from '../data/v4Categories';
 import {
-  WEBSITE_URL,
+  websiteUrl,
   adviceHomeUrl,
   adviceQuestion,
   areaSlug,
@@ -180,7 +180,7 @@ function questionsOrAnswer(session: SessionState, ids: string[], websiteTopic: s
   if (titled.length !== ids.length || !slug) {
     // Without the website's titles there is no list to show: the topic's page instead.
     const lead = getPhrase('ADVICE_LIST_UNAVAILABLE', session.isSupporter)?.text ?? '';
-    const link = slug ? `${adviceHomeUrl(slug)}/${websiteTopic}` : WEBSITE_URL;
+    const link = slug ? `${adviceHomeUrl(slug)}/${websiteTopic}` : websiteUrl();
     return withBridge(session, `${lead}\n${link}`, { ...base, adviceList: null });
   }
   const lead = getPhrase('ADVICE_QUESTION_LIST', session.isSupporter)?.text ?? 'Which of these is closest to your question?';
@@ -280,7 +280,7 @@ export function findHelpUrl(slug: string, cat: string, subcat: string | null): s
   params.set('locationSlug', slug);
   params.set('cat', cat);
   if (subcat) params.set('subcat', subcat);
-  return `${WEBSITE_URL}/find-help?${params.toString()}`;
+  return `${websiteUrl()}/find-help?${params.toString()}`;
 }
 
 function withBridge(session: SessionState, body: string, updates: Partial<SessionState>): RoutingResult {
@@ -313,7 +313,7 @@ export function adviceAnswer(session: SessionState, questionId: string): Routing
   if (!slug) {
     // Outside the seven councils the website's area pages don't apply: its home page instead.
     const lead = getPhrase('ADVICE_OUTSIDE_AREA', session.isSupporter)?.text ?? '';
-    return withBridge(session, `${lead}\n${WEBSITE_URL}`, updates);
+    return withBridge(session, `${lead}\n${websiteUrl()}`, updates);
   }
   const full = questionUrl(slug, questionId);
 
