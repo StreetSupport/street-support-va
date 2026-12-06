@@ -623,6 +623,11 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **Not reported:** LGBTQ+ is asked as whether specialist services are relevant, not identity, and its question says the answer is used only to find services.
 **Related:** the WMCA progress report of 2 December 2026 (Connecting Local Support: West Midlands project); WMCA Reporting and Review Workflow, items 23, 28 and 40.
 
+### 108. Website advice for areas outside the West Midlands, when the assistant goes national
+**Status:** Later, after the switch (technical lead's comment on #114, 6 December 2026).
+**Scope:** The website has advice for 22 more areas, Edinburgh and Glasgow with the Scotland text. The assistant's `AREA_SLUGS` (`lib/data/websiteAdvice.ts`) maps only the seven West Midlands councils, so anyone elsewhere gets the website's advice home page. When the assistant goes live in another area, map that area's council names in `AREA_SLUGS` so people get the same answers as on the website.
+**Related:** VA #114; item 104; item 36 step 6 (each area's endpoints checked before the assistant goes live there).
+
 ### 16. ~~Robustness: Data Protection Policy platform update~~ RESOLVED
 **Resolved:** Data Protection Policy v3 (March 2026) no longer references WatsonX.
 
