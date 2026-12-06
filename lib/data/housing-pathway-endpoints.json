@@ -73,7 +73,7 @@
         "name": "Birmingham and Solihull Women's Aid",
         "phone": "0808 800 0028",
         "hours": "Monday to Friday, 9:30am to 5pm, excluding some bank holidays",
-        "oohNote": "National DV Helpline (0808 2000 247) covers out of hours",
+        "oohNote": "National DV Helpline (0808 2000 247) covers out of hours.",
         "website": "https://bswaid.org",
         "verified": "2026-12-02",
         "verifiedSource": "birmingham.gov.uk benefits and support contacts"
@@ -193,7 +193,7 @@
       "name": "Dudley Council Housing Options",
       "phone": "0300 555 2345",
       "phoneHours": "Mon-Fri 8:30am-5pm",
-      "phoneNote": "The same number reaches the emergency housing team out of hours",
+      "phoneNote": "The same number reaches the emergency housing team out of hours.",
       "website": "https://www.dudley.gov.uk/resident/housing",
       "verified": "2026-12-02",
       "verifiedSource": "dudley.gov.uk homelessness page",
@@ -301,7 +301,7 @@
     "housingOptions": {
       "name": "Solihull Community Housing",
       "phone": "0121 717 1515",
-      "phoneNote": "Automatically transfers to out-of-hours service",
+      "phoneNote": "Automatically transfers to out-of-hours service.",
       "website": "https://www.solihullcommunityhousing.org.uk",
       "verified": "2026-12-02",
       "verifiedSource": "solihull.gov.uk contact us",
@@ -347,7 +347,7 @@
         "name": "Birmingham and Solihull Women's Aid",
         "phone": "0808 800 0028",
         "hours": "Monday to Friday, 9:30am to 5pm, excluding some bank holidays",
-        "oohNote": "National DV Helpline (0808 2000 247) covers out of hours",
+        "oohNote": "National DV Helpline (0808 2000 247) covers out of hours.",
         "website": "https://bswaid.org",
         "verified": "2026-12-02",
         "verifiedSource": "birmingham.gov.uk benefits and support contacts"
@@ -432,7 +432,7 @@
       "_canonicalNote": "Confirmed by the Managing Director from the council's or trust's own page, 20 November 2026",
       "deliveredBy": "City of Wolverhampton Council",
       "phone": "01902 551155",
-      "phoneNote": "Ask to speak to a Duty Worker",
+      "phoneNote": "Ask to speak to a Duty Worker.",
       "website": "https://www.wolveschildrenincare.com/",
       "source": "https://www.wolveschildrenincare.com/",
       "verified": "2026-11-20"
