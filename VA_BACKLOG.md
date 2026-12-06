@@ -619,7 +619,7 @@ ChatWidget calls `/api/location`, so this file is unreachable dead code. Confirm
 **For the trustee papers, 8 December (principles 23 and 29):**
 - Add counts of immigration status, recourse to public funds and gender to the Note's section 9.
 - Change the opening sentence ("Anything you tell me is used only to find help for you…") to tell people answers are counted anonymously to help improve local services. Counting starts only once the wording is live, never for earlier answers.
-**Align staging with the design (James signs off, principle 30):** remove the old extra-questions consent screen (C2_CONSENT_GATE, "Your answers are only used to match you…"), which the Note says was removed; the ethnicity question states both purposes, as the Note's appendix does.
+**Align staging with the design (James signs off, principle 31):** remove the old extra-questions consent screen (C2_CONSENT_GATE, "Your answers are only used to match you…"), which the Note says was removed; the ethnicity question states both purposes, as the Note's appendix does.
 **Not reported:** LGBTQ+ is asked as whether specialist services are relevant, not identity, and its question says the answer is used only to find services.
 **Related:** the WMCA progress report of 2 December 2026 (Connecting Local Support: West Midlands project); WMCA Reporting and Review Workflow, items 23, 28 and 40.
 
