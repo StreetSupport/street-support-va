@@ -263,6 +263,10 @@ export interface SessionState {
   // Terminal outcome
   terminalOutcome: string | null;
 
+  // The opening line said answers are counted anonymously
+  // (lib/analytics/notice.ts). Only marked conversations are counted.
+  countingNotice?: boolean;
+
   // Timestamps
   timestampStart: string;
   timestampEnd: string | null;

@@ -6,6 +6,7 @@
 // - Restructured terminal output with clear hierarchy
 // - Trauma-informed language, Shelter as safety net
 
+import { OPENING_LINE_COUNTS_ANSWERS } from './analytics/notice';
 import { getPhrase } from './phrasebank';
 import { getPronouns } from './utils/pronouns';
 import { cleanPreferredName, withNameBeforeFullStop } from './utils/preferredName';
@@ -1433,7 +1434,8 @@ export function getFirstMessage(_session: SessionState): RoutingResult {
   return {
     text,
     options: crisis?.options,
-    stateUpdates: { currentGate: 'GATE0_CRISIS_DANGER' },
+    // Marks whether this conversation was told its answers are counted.
+    stateUpdates: { currentGate: 'GATE0_CRISIS_DANGER', countingNotice: OPENING_LINE_COUNTS_ANSWERS },
     sessionEnded: false,
   };
 }

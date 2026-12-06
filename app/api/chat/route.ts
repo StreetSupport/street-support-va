@@ -20,6 +20,7 @@ import {
   secondScreenPhraseKey
 } from '@/lib/stateMachine';
 import { getPhrase } from '@/lib/phrasebank';
+import { recordSessionEnd } from '@/lib/analytics/sessionEnd';
 import { generalSafetyExit, isSafetyGate, parseSafetyChoice } from '@/lib/handlers/safety';
 import { isLiveReadEnabled, runWithServicePool, type ServicePool } from '@/lib/data/servicePool';
 import { loadServicesNear } from '@/lib/data/platformServices';
@@ -54,6 +55,9 @@ export async function POST(request: NextRequest) {
     
     // Decode or create session
     let session: SessionState = decodeState(encodedState) || createSession(crypto.randomUUID());
+    // A request that arrives with the conversation already ended is never
+    // counted again (lib/analytics/sessionEnd.ts).
+    const arrivedEnded = session.currentGate === 'SESSION_END';
     
     console.log(`[VA] Gate: ${session.currentGate}`);
     
@@ -121,18 +125,7 @@ export async function POST(request: NextRequest) {
       // Safety exit, the session end is recorded as at every other Safety exit
       // (Managing Director, 29 November 2026).
       if (safetyCheck.sessionEnded) {
-        console.log('[VA] SESSION END:', JSON.stringify({
-          id: session.sessionId,
-          la: session.localAuthority,
-          userType: session.safetyCheckCameAs ?? session.userType,
-          age: session.ageCategory,
-          need: session.supportNeed,
-          homeless: session.homeless,
-          safeguarding: session.safeguardingType,
-          escalation: session.escalationLevel,
-          duration: session.duration,
-          routeType: session.routeType
-        }));
+        recordSessionEnd(session, arrivedEnded);
       }
       return NextResponse.json({
         s: encodeState(session),
@@ -264,18 +257,7 @@ export async function POST(request: NextRequest) {
         if (session.unclearCount >= 2) {
           const help = generalSafetyExit(session);
           session = { ...session, ...help.stateUpdates, unclearCount: 0 };
-          console.log('[VA] SESSION END:', JSON.stringify({
-            id: session.sessionId,
-            la: session.localAuthority,
-            userType: session.safetyCheckCameAs ?? session.userType,
-            age: session.ageCategory,
-            need: session.supportNeed,
-            homeless: session.homeless,
-            safeguarding: session.safeguardingType,
-            escalation: session.escalationLevel,
-            duration: session.duration,
-            routeType: session.routeType
-          }));
+          recordSessionEnd(session, arrivedEnded);
           return NextResponse.json({
             s: encodeState(session),
             m: help.text,
@@ -362,18 +344,7 @@ function respond(before: SessionState, result: RoutingResult) {
     
     // Log session end for analytics
     if (result.sessionEnded) {
-      console.log('[VA] SESSION END:', JSON.stringify({
-        id: session.sessionId,
-        la: session.localAuthority,
-        userType: session.safetyCheckCameAs ?? session.userType,
-        age: session.ageCategory,
-        need: session.supportNeed,
-        homeless: session.homeless,
-        safeguarding: session.safeguardingType,
-        escalation: session.escalationLevel,
-        duration: session.duration,
-        routeType: session.routeType
-      }));
+      recordSessionEnd(session, before.currentGate === 'SESSION_END');
     }
     
     return NextResponse.json({
