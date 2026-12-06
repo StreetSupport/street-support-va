@@ -1225,6 +1225,32 @@ We fully respect and support all gender identities. We know this question might 
     options: ["Yes", "No"]
   },
 
+  // Dogs (design note 3.3; Managing Director, 8 and 23 November and 6 December
+  // 2026): housing route, nowhere tonight or staying somewhere, after household
+  // and gender. A yes lifts services that
+  // take dogs and shows Dogs Trust's Together Through Homelessness scheme.
+  C3_DOG: {
+    text: `Do you have a dog with you?
+
+Some places to stay can take dogs and some can't, so this helps me show you the right ones.
+
+1. Yes
+2. No
+3. Prefer not to say`,
+    options: ["Yes", "No", "Prefer not to say"]
+  },
+
+  C3_DOG__SUPPORTER: {
+    text: `Do they have a dog with them?
+
+Some places to stay can take dogs and some can't, so this helps me show them the right ones.
+
+1. Yes
+2. No
+3. Prefer not to say`,
+    options: ["Yes", "No", "Prefer not to say"]
+  },
+
   C3Q6_ETHNICITY: {
     text: `What is your ethnicity?
 

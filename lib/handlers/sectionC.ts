@@ -25,7 +25,7 @@
  */
 
 import { getPhrase } from '../phrasebank';
-import type { SessionState, RoutingResult, TerminalResult, CareExperience } from '../types';
+import type { SessionState, HousingSituation, RoutingResult, TerminalResult, CareExperience } from '../types';
 import { phrase, buildUnder16Exit } from './shared';
 import { isEthnicityEnabled } from '../ethnicitySwitch';
 
@@ -274,6 +274,27 @@ export function handleC3Q5Pregnancy(session: SessionState, choice: number | null
 // Data Minimisation and Lawful Basis Note v2.2, section 6). The two health
 // questions are no longer reached (Managing Director, 6 December 2026).
 function afterPregnancy(session: SessionState): RoutingResult {
+  // Dogs: asked after household and gender, only where the person has nowhere
+  // to stay tonight or is staying somewhere temporarily. Not asked of someone
+  // leaving prison or hospital: they rarely have a dog with them at that point
+  // (Managing Director, 8 and 23 November and 6 December 2026; design note
+  // 3.3; backlog item 89).
+  if (session.housingSituation && HOME_LOST.includes(session.housingSituation)) {
+    return { ...phrase('C3_DOG', session.isSupporter), stateUpdates: { currentGate: 'C3_DOG' } };
+  }
+  return afterDog(session);
+}
+
+const HOME_LOST: HousingSituation[] = ['NOWHERE_TONIGHT', 'STAYING_SOMEWHERE'];
+
+export function handleC3Dog(session: SessionState, choice: number | null): RoutingResult {
+  // Option 3, prefer not to say, stores null.
+  const hasDog = choice === 1 ? true : choice === 2 ? false : null;
+  const next = afterDog(session);
+  return { ...next, stateUpdates: { ...next.stateUpdates, hasDog } };
+}
+
+function afterDog(session: SessionState): RoutingResult {
   if (isEthnicityEnabled()) {
     return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
   }
