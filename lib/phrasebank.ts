@@ -470,25 +470,25 @@ Support with Benefits and Grants | Turn2us - https://www.turn2us.org.uk/`
 
   // LGBTQ - Asked for: Health (inclusive services, sexual health, gender identity)
   B5_PROFILE_LGBTQ: {
-    text: `Do you identify as LGBTQ+?
+    text: `Some health services specialise in supporting LGBTQ+ people. Would services like these be relevant to you?
 
-Some health services specialise in supporting LGBTQ+ people, so this helps us show you the most relevant options.
+It's up to you, and you'll still get help either way.
 
-1. Yes
+1. Yes, and I agree to you using this to find services
 2. No
 3. Prefer not to say`,
-    options: ["Yes", "No", "Prefer not to say"]
+    options: ["Yes, and I agree to you using this to find services", "No", "Prefer not to say"]
   },
 
   B5_PROFILE_LGBTQ__SUPPORTER: {
-    text: `Do they identify as LGBTQ+?
+    text: `Some health services specialise in supporting LGBTQ+ people. Would services like these be relevant to them?
 
-Some health services specialise in supporting LGBTQ+ people, so this helps us show the most relevant options.
+It's up to them, and they'll still get help either way. Please check with them before you answer.
 
-1. Yes
+1. Yes, and they agree to you using this to find services
 2. No
 3. Prefer not to say`,
-    options: ["Yes", "No", "Prefer not to say"]
+    options: ["Yes, and they agree to you using this to find services", "No", "Prefer not to say"]
   },
 
   // LGBTQ SPECIALIST - Follow-up when user identifies as LGBTQ+
@@ -1212,17 +1212,23 @@ We fully respect and support all gender identities. We know this question might 
   C3Q5_PREGNANCY: {
     text: `Are you pregnant, or living with someone who is pregnant?
 
-1. Yes
-2. No`,
-    options: ["Yes", "No"]
+Some services are for people expecting a baby, so this helps me show you the right ones. It's up to you.
+
+1. Yes, and I agree to you using this to find services
+2. No
+3. Prefer not to say`,
+    options: ["Yes, and I agree to you using this to find services", "No", "Prefer not to say"]
   },
 
   C3Q5_PREGNANCY__SUPPORTER: {
     text: `Are they pregnant, or living with someone who is pregnant?
 
-1. Yes
-2. No`,
-    options: ["Yes", "No"]
+Some services are for people expecting a baby, so this helps me show them the right ones. It's up to them. Please check with them before you answer.
+
+1. Yes, and they agree to you using this to find services
+2. No
+3. Prefer not to say`,
+    options: ["Yes, and they agree to you using this to find services", "No", "Prefer not to say"]
   },
 
   C3Q6_ETHNICITY: {
@@ -1350,19 +1356,25 @@ For any concerns about disclosing convictions when looking for housing, they can
   },
 
   C3Q10_LGBTQ: {
-    text: `Do you identify with the LGBTQ+ community?
+    text: `Some services specialise in supporting LGBTQ+ people. Would services like these be relevant to you?
 
-1. Yes
-2. No`,
-    options: ["Yes", "No"]
+It's up to you, and you'll still get help either way.
+
+1. Yes, and I agree to you using this to find services
+2. No
+3. Prefer not to say`,
+    options: ["Yes, and I agree to you using this to find services", "No", "Prefer not to say"]
   },
 
   C3Q10_LGBTQ__SUPPORTER: {
-    text: `Do they identify with the LGBTQ+ community?
+    text: `Some services specialise in supporting LGBTQ+ people. Would services like these be relevant to them?
 
-1. Yes
-2. No`,
-    options: ["Yes", "No"]
+It's up to them, and they'll still get help either way. Please check with them before you answer.
+
+1. Yes, and they agree to you using this to find services
+2. No
+3. Prefer not to say`,
+    options: ["Yes, and they agree to you using this to find services", "No", "Prefer not to say"]
   },
 
   C3Q10A_LGBTQ_SERVICE_PREFERENCE: {
