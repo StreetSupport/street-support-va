@@ -120,8 +120,8 @@ export function talliesFor(s: CountableSession): Tally[] {
     { tally: 'accessLocation', values: { accessLocation: pick('accessLocation', s.accessLocation) } },
   ];
   // Outcomes by need and route (Note, section 9). Not for a safety or crisis
-  // exit: that would put the need beside the fact of the exit, two sensitive
-  // answers in one total. Exits are counted on their own, below.
+  // exit: the kind of exit is sensitive and is counted on its own, below, so
+  // this total never shows which conversations ended at one.
   if (!s.safeguardingType) {
     t.push({ tally: 'outcome', values: { need: pick('need', s.supportNeed), route: pick('route', s.routeType), outcome: outcomeOf(s) } });
   }
