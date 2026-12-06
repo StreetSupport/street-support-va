@@ -518,8 +518,7 @@ describe('the ethnicity question uses the census groups (backlog item 90)', () =
     expect(q.options![6]).toBe('Prefer not to say');
   });
 
-  test.each([['1', 'White British'], ['2', 'White Other'], ['3', 'Asian'], ['4', 'Black'], ['5', 'Mixed'], ['6', 'Other'], ['7', null]])
-  ('answer %s is kept as %s', (answer, value) => {
+  test.each([['1', 'White British'], ['2', 'White Other'], ['3', 'Asian'], ['4', 'Black'], ['5', 'Mixed'], ['6', 'Other'], ['7', null]])('answer %s is kept as %s', (answer, value) => {
     expect(answered('C3Q6_ETHNICITY', answer, false).ethnicity).toBe(value);
   });
 });
