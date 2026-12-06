@@ -25,7 +25,7 @@ Three things leave the conversation, and a fourth if the person chooses:
 - **Typed text** goes to its AI provider, Anthropic, to be understood: at the opening question and the advice topic screens, what the person types in their own words; after that, only what the assistant cannot match (section 8). Button choices are never sent.
 - **A postcode or the device's location**, if the person gives one, goes to a postcode lookup service (postcodes.io) to find the council area and the services near the person: the coordinates it returns also give the distances to places to start and, once the live read is on, the nearest services (section 7; technical lead's review of #253, 6 December 2026).
 - **A session record** is kept (section 9), and the counts reported are drawn from it.
-- **A problem report**, only if the person sends one, through the website's issue reporter (as designed in VA backlog 82; to be built before launch): what went wrong, an optional description with personal details removed, an optional email for a reply, and the answers they gave only if they tick to attach them (VA backlog 82). The reporter holds reports on GitHub (technical lead, 8 November 2026; where reports are held is still to confirm). A report flagged unsafe or upsetting, or carrying personal details, goes to the Managing Director instead and is not held there (technical lead, 8 November 2026). The basis for the reply email is consent: the person chooses to add it, for a reply only (Managing Director, 23 November 2026).
+- **A problem report**, only if the person sends one, through the Virtual Assistant's own reporter (VA backlog 82; VA #132): what went wrong, chosen from a fixed list, and a fixed set of their answers only if they tick to attach them. No free text, no email address and no AI. Nothing is attached if the conversation touched the safety questions, and no session ID is sent. A report that something in the Virtual Assistant felt unsafe or upsetting goes by email to the Managing Director only; other reports are held as issues in a private GitHub repository and emailed to the Managing Director. Kept six months. The reporter is for problems with the assistant, not anyone's own situation (Managing Director, 6 December 2026, replacing the reply email decided on 23 November 2026).
 - **A preferred name**, if the person gives one, is used only to address them during the conversation. It is never sent to the AI provider, never counted and never kept.
 
 ## 3. Minimisation by design
@@ -46,7 +46,7 @@ The extra-questions screen that replaced it is a choice about the conversation. 
 
 ## 5. Legal basis for all processing: Article 6
 
-The basis is legitimate interests (Article 6(1)(f)), for every field on every pathway. The one exception is the email address a person can add to a problem report, which rests on consent (Article 6(1)(a); Managing Director, 23 November 2026).
+The basis is legitimate interests (Article 6(1)(f)), for every field on every pathway, and for a problem report, which holds no free text or contact details (Managing Director, 6 December 2026).
 
 - **Legitimate interest:** connecting people to support that fits them, and understanding whether the service reaches the people who need it. This is SSN's charitable purpose.
 - **Necessity:** only answers that change the help shown are asked (section 3). A session record without identifiers is the least that shows whether the service is reaching people.
@@ -71,7 +71,7 @@ The question takes one of two forms:
 
 ## 7. Field and pathway table
 
-Article 6 basis is legitimate interests throughout, except a problem report's reply email (consent; section 5). "Consent" means explicit consent given at a question that states its purpose (section 6).
+Article 6 basis is legitimate interests throughout. "Consent" means explicit consent given at a question that states its purpose (section 6).
 
 | Field | Pathways asked | Purpose | Category | Article 9 or 10 condition | Declined or skipped |
 |---|---|---|---|---|---|
@@ -185,7 +185,7 @@ For the technical lead's review with the build.
 | 1.1 | March 2026 | Operational intelligence fields added |
 | 2.0 | November 2026 | 11 November alignments: declined or skipped answers treated as not stated, so dependent services are not selected (Service Matching Contract v3.0); the general domestic abuse and sexual assault exit (Safeguarding Contract v3.3); the quick route asks no population questions; the restriction record adds no field; hosting location noted; the AI provider account and hosting checks set as release conditions. Earlier in this version: brought into line with the Service Matching and Questions Design Note. Sensitive questions state their purpose and rest on explicit consent; substantial public interest no longer relied on, and the paragraph 12 citation corrected. Criminal offence data, pregnancy, ethnicity and information given by choosing help added. The AI provider recorded as a processor. Only aggregate counts kept. Field and pathway table rebuilt for the V4 question map |
 | 2.1 | 13 November 2026 | "Not sure" who the help is for no longer leads straight to a place to start (Managing Director, 13 November 2026; Service Matching and Questions Design Note v1.1) |
-| 2.2 | 19 November to 4 December 2026 | Alignment: decision 5 (19 November); the Ethnicity row to the 9 November rule and the care fields stored by VA #82 (20 November); retention and location as they are; the Ethnicity row confirmed; a problem report's reply email on consent; release conditions 2 and 5 updated from Anthropic's Commercial Terms (Managing Director, 23 November 2026). 4 December 2026: what is sent to Anthropic at the opening question and the advice topic screens, and why; every AI reading confirmed (backlog item 98); the postcode lookup service (Managing Director, on the technical lead's review) |
+| 2.2 | 19 November to 4 December 2026 | Alignment: decision 5 (19 November); the Ethnicity row to the 9 November rule and the care fields stored by VA #82 (20 November); retention and location as they are; the Ethnicity row confirmed; a problem report's reply email on consent; release conditions 2 and 5 updated from Anthropic's Commercial Terms (Managing Director, 23 November 2026). 4 December 2026: what is sent to Anthropic at the opening question and the advice topic screens, and why; every AI reading confirmed (backlog item 98); the postcode lookup service (Managing Director, on the technical lead's review). 6 December 2026: the problem reporter as built, with fixed choices only; the reply email removed (Managing Director) |
 
 ## Sources
 
@@ -198,4 +198,5 @@ For the technical lead's review with the build.
 - Managing Director decision on retention and location, 23 November 2026.
 - Technical lead, email of 23 November 2026: hosting region, log retention and what the logs hold.
 - Anthropic, "Data residency" (platform.claude.com), "Data Processing Addendum" and "Commercial Terms" (anthropic.com/legal), checked 23 November 2026.
-- Managing Director decisions, 23 November 2026: the Ethnicity row confirmed; a problem report's reply email on consent.
+- Managing Director decisions, 23 November 2026: the Ethnicity row confirmed; a problem report's reply email on consent (replaced, 6 December 2026).
+- Managing Director decision, 6 December 2026: the problem reporter takes fixed choices only, with no free text, email address or AI.
