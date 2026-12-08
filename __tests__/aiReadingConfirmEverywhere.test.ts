@@ -65,6 +65,20 @@ describe('the age question: a typed age is read by code, an AI reading confirmed
     expect(decode(b.s).ageCategory).toBe(band);
   });
 
+  // Technical lead's review of #124, 8 December 2026: a bare "16" was found
+  // inside "Under 16" before the typed age was read.
+  test.each([['16', '16-17'], ['16.', '16-17'], ['18', '18-24'], ['25', '25+'], ['sixteen', '16-17']])('a bare "%s" is read as the age %s, not matched inside an option', async (typed, band) => {
+    const b = await send(typed, atAge());
+    expect(create).not.toHaveBeenCalled();
+    expect(b.m).not.toMatch(/Childline/);
+    expect(decode(b.s).ageCategory).toBe(band);
+  });
+
+  test.each([['2', '16-17'], ['3', '18-24'], ['4', '25+']])('the button number "%s" is still the button %s', async (typed, band) => {
+    const b = await send(typed, atAge());
+    expect(decode(b.s).ageCategory).toBe(band);
+  });
+
   test('an AI reading of Under 16 goes straight to the exit, unconfirmed', async () => {
     reply('1');
     const b = await send('still at school', atAge());
