@@ -39,7 +39,7 @@
 
 import type { SessionState, RoutingResult } from '../types';
 import { housingOptionsBlock, phrase } from './shared';
-import { RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, buildSARCInfo, dvContacts, knownNation, nationalDVLines, nationalSVLines } from './crisis';
+import { buildSARCInfo, dvContacts, nationalDVLines, nationalSVLines } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -164,12 +164,20 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
     // so no one is shown only a line for someone else (Managing Director,
     // 30 November 2026), by jurisdiction (1 December 2026).
     `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
-    `SEXUAL VIOLENCE\n${knownNation(session) === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : knownNation(session) === 'ENGLAND' ? RAPE_CRISIS : `${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`}`,
+    // Every sexual violence line, as on the sexual violence screens, so a man
+    // or an LGBTQ+ person who chooses help now after a sexual assault still
+    // sees the line for them (Managing Director, 8 December 2026).
+    `SEXUAL VIOLENCE\n${nationalSVLines(session)}`,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
     `FORCED MARRIAGE\n${line(national.forced_marriage_unit)}`,
     `FEMALE GENITAL MUTILATION (FGM)\n${line(national.nspcc_fgm_helpline)}`,
-  ].join('\n\n') + safetyLocalSections(session) + '\n\n' + wayBack(supporter);
+  ].join('\n\n') +
+    // The sexual assault centres, as on the sexual violence screens, so someone
+    // who chooses help now after a sexual assault still sees them without what
+    // they chose being used (Managing Director, 8 December 2026).
+    buildSARCInfo(session) +
+    safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SAFETY_GENERAL');
 }
 
@@ -222,6 +230,17 @@ function sexualViolenceHelpNow(session: SessionState): RoutingResult {
 export function handleSafetyOkToContinue(session: SessionState, choice: number | null): RoutingResult {
   if (choice !== 1 && choice !== 2) return phrase('SAFETY_OK_TO_CONTINUE', session.isSupporter);
   const helpNow = choice === 2;
+
+  // FGM or sexual assault, without the agreement in the Yes answer: the general
+  // safety help, with every national line, so what they chose is not used
+  // (Managing Director, 8 December 2026).
+  // What they chose is set aside, so the local listings and the advice link are
+  // those of "Something else", and it is not kept.
+  if (helpNow && (session.safetyHarm === 'SEXUAL_VIOLENCE' || session.safetyFgm === true)) {
+    const setAside = { safetyHarm: 'OTHER' as const, safetyHarmDetail: null, safetyFgm: false };
+    const r = generalSafetyExit({ ...session, ...setAside });
+    return { ...r, stateUpdates: { ...r.stateUpdates, ...setAside } };
+  }
 
   // Yes: the crisis gate's tailored flows, as written. No: help at once.
   switch (session.safetyHarm) {

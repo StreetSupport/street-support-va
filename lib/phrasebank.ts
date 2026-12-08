@@ -1708,12 +1708,17 @@ Which of these is closest to what is happening to them?
     ]
   },
 
+  // The Yes answer is explicit consent to use what was chosen to find services
+  // (Article 9(2)(a)), as the other special category questions: FGM and sexual
+  // assault are special category information. After either, "No" shows the
+  // general safety help with every national line, without using it (Managing
+  // Director, 8 December 2026, on the technical lead's review of pipeline #253).
   SAFETY_OK_TO_CONTINUE: {
     text: `Thank you for telling me. Are you OK to carry on?
 
-1. Yes, I'm OK to carry on
+1. Yes, I'm OK to carry on, and I agree to you using this to find services
 2. No, show me help now`,
-    options: ["Yes, I'm OK to carry on", "No, show me help now"]
+    options: ["Yes, I'm OK to carry on, and I agree to you using this to find services", "No, show me help now"]
   },
 
   // Safety disclosure check (Safety Disclosure Check Design Note v1.0,
@@ -1756,11 +1761,11 @@ ${QUICK_EXIT_NOTE}`,
   },
 
   SAFETY_OK_TO_CONTINUE__SUPPORTER: {
-    text: `Thank you for telling me. Are they OK to carry on?
+    text: `Thank you for telling me. Are they OK to carry on? Please check with them before you answer.
 
-1. Yes, they're OK to carry on
+1. Yes, they're OK to carry on, and they agree to you using this to find services
 2. No, show help now`,
-    options: ["Yes, they're OK to carry on", "No, show help now"]
+    options: ["Yes, they're OK to carry on, and they agree to you using this to find services", "No, show help now"]
   },
 
   CRISIS_UNDER16_LOCATION: {

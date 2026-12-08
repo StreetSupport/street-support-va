@@ -66,7 +66,9 @@ function walk(inputs: string[], pool: ServicePool | null, p: Partial<SessionStat
 
 // Harm options: 1 to 3 domestic abuse, 4 sexual violence, 5 and 6 modern
 // slavery, 7 something else. Then 1 OK to carry on, 2 show me help now.
-const DA_NOW = ['1', '2'], SV_NOW = ['4', '2'], MS = ['5', '1'], OTHER = ['7', '2'];
+// Sexual violence reaches its own results only with the agreement in "Yes"
+// (Managing Director, 8 December 2026), then gender: 4, prefer not to say.
+const DA_NOW = ['1', '2'], SV_NOW = ['4', '1', '4'], MS = ['5', '1'], OTHER = ['7', '2'];
 
 const NATIONAL_DA = 'National Domestic Abuse Helpline';
 const LOCAL_DA = 'LOCAL DOMESTIC ABUSE SUPPORT';
@@ -87,7 +89,7 @@ describe('local listings on the Safety results screen', () => {
     expect(text).not.toContain('Listing house');
   });
 
-  test('sexual violence, help now: the sexual violence listings, after the SARC', () => {
+  test('sexual violence, with agreement: the sexual violence listings, after the SARC', () => {
     const text = walk(SV_NOW, LIVE()).text;
     expect(text.indexOf('LOCAL SEXUAL ASSAULT REFERRAL CENTRE')).toBeLessThan(text.indexOf('Listing sv'));
     expect(text).not.toContain('Listing da');
@@ -96,7 +98,7 @@ describe('local listings on the Safety results screen', () => {
   // VA backlog item 92: sex work services, under Safety from harm with no
   // subcategory and tagged for sex workers, are candidates on the sexual
   // violence route (design note, Safety pathway; Managing Director, 8 November 2026).
-  test('sexual violence, help now: sex work listings are included; untagged ones with no subcategory are not', () => {
+  test('sexual violence, with agreement: sex work listings are included; untagged ones with no subcategory are not', () => {
     const tagged = { ...row('swt', ''), ClientGroupKeys: ['sex-workers'] };
     const pool = poolOf([row('sv', 'sexual-violence'), tagged, row('sw', ''), row('da', 'domestic-abuse')]);
     const text = walk(SV_NOW, pool).text;
