@@ -50,6 +50,17 @@ describe('the postcode lookup', () => {
     expect(calls).toHaveLength(1);
   });
 
+  test.each(['Jane Smith', 'my partner hit me', 'WV1', '12345'])('"%s" is not shaped like a postcode, so it never leaves us', async (typed) => {
+    const out = await ask({ postcode: typed });
+    expect(out).toMatchObject({ success: false, error: 'Invalid postcode' });
+    expect(calls).toHaveLength(0);
+  });
+
+  test('the reply carries no postcode', async () => {
+    replies.push({ status: 200, result: [{ query: 'WV11AA', result: RESULT }] });
+    expect((await ask({ postcode: 'WV1 1AA' })).postcode).toBeUndefined();
+  });
+
   test('the device location goes in the body too, and the address never holds coordinates', async () => {
     replies.push({ status: 200, result: [{ query: {}, result: [RESULT] }] });
     const out = await ask({ latitude: 52.5812, longitude: -2.1234 });
