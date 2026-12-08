@@ -281,12 +281,16 @@ describe("16 and 17: Children's Services on the Safety route", () => {
   // Age not known: domestic abuse and sexual violence results show Children's
   // Services "if you're under 18" (Managing Director, 22 November 2026; VA
   // backlog item 88). Modern slavery and the general screen do not.
-  test('age not known: Children\'s Services "if you\'re under 18" on domestic abuse and sexual violence only', () => {
-    for (const inputs of [DA_NOW, SV_NOW]) {
+  // The general safety help ("Something else", and choosing help now after
+  // FGM or sexual assault) carries it too, so declining the agreement loses
+  // nothing (technical lead's review of #126, 8 December 2026).
+  test('age not known: Children\'s Services "if you\'re under 18" on domestic abuse, sexual violence and the general help, not modern slavery', () => {
+    for (const inputs of [DA_NOW, SV_NOW, OTHER]) {
       const t = walk(inputs, null).text;
       expect(t).toContain("CHILDREN'S SERVICES\nCoventry Children's Services\nIf you're under 18, Children's Services can help with staying safe.");
+      expect(t.split("CHILDREN'S SERVICES").length - 1).toBe(1);
     }
-    for (const inputs of [MS, OTHER]) expect(walk(inputs, null).text).not.toContain("CHILDREN'S SERVICES");
+    expect(walk(MS, null).text).not.toContain("CHILDREN'S SERVICES");
   });
 
   test('age not known, a supporter: "if they\'re under 18"', () => {
