@@ -55,6 +55,9 @@ interface Message {
 interface ChatWidgetProps {
   isOpen: boolean;
   onClose: () => void;
+  // On /embed the page is itself the website's frame, sized by the website, so
+  // the widget fills it instead of placing itself as a fixed panel.
+  embedded?: boolean;
 }
 
 // ============================================================
@@ -635,7 +638,7 @@ const conversationStarters = [
 // CHAT WIDGET
 // ============================================================
 
-export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
+export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWidgetProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -1231,7 +1234,9 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
       aria-modal="true"
       aria-label="Street Support assistant"
       tabIndex={-1}
-      className="fixed inset-0 bg-white shadow-2xl flex flex-col overflow-hidden z-50 sm:inset-auto sm:bottom-4 sm:right-4 sm:w-full sm:max-w-[480px] sm:h-[640px] sm:max-h-[90vh] sm:rounded-xl"
+      className={embedded
+        ? 'relative w-full h-full bg-white flex flex-col overflow-hidden'
+        : 'fixed inset-0 bg-white shadow-2xl flex flex-col overflow-hidden z-50 sm:inset-auto sm:bottom-4 sm:right-4 sm:w-full sm:max-w-[480px] sm:h-[640px] sm:max-h-[90vh] sm:rounded-xl'}
       style={{ border: `1px solid ${SSN_COLORS.grayBorder}` }}
     >
       {/* Exit this page: a hidden link first in the tab order, for screen reader and
