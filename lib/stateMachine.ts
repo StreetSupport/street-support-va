@@ -6,6 +6,7 @@
 // - Restructured terminal output with clear hierarchy
 // - Trauma-informed language, Shelter as safety net
 
+import { parseStrictChoice } from './handlers/crisis';
 import { getPhrase } from './phrasebank';
 import { getPronouns } from './utils/pronouns';
 import { cleanPreferredName, withNameBeforeFullStop } from './utils/preferredName';
@@ -90,7 +91,7 @@ import {
 } from './handlers/sectionC';
 import { careSections } from './handlers/careLeavers';
 import {
-  handleTerminalAdditionalNeeds,
+  handleTerminalAdditionalNeeds, handleFeedbackHelpful, handleFeedbackContact,
   handleEscalationLevel1,
   handleEscalationLevel2,
 } from './handlers/terminal';
@@ -109,6 +110,8 @@ export function createSession(sessionId: string): SessionState {
     accessLocation: null,
     returnUser: null,
     returnOutcome: null,
+    helpful: null,
+    contactIntent: null,
     housingOptionsInvolvement: null,
     housingSituation: null,
     localAuthority: null,
@@ -1710,6 +1713,17 @@ export function interceptUnder16Age(session: SessionState, input: string): Routi
 // MAIN ROUTING
 // ============================================================
 
+const FEEDBACK_GATES = new Set(['FEEDBACK_HELPFUL', 'FEEDBACK_CONTACT']);
+// "Was this helpful?" has full-sentence options, so a single typed "yes",
+// "partly" or "no" counts too. Only the whole answer is read: no loose match,
+// so "not sure" is still not read as No (technical lead's review of #127,
+// 8 December 2026).
+function feedbackWord(gate: string, input: string): number | null {
+  if (gate !== 'FEEDBACK_HELPFUL') return null;
+  const w = input.toLowerCase().replace(/[^a-z ]/g, '').trim();
+  return w === 'yes' ? 1 : w === 'partly' ? 2 : w === 'no' ? 3 : null;
+}
+
 export function processInput(session: SessionState, input: string): RoutingResult {
   const gate = session.currentGate;
   const p = getPhrase(gate, session.isSupporter);
@@ -1717,6 +1731,9 @@ export function processInput(session: SessionState, input: string): RoutingResul
   const choice = isSafetyGate(gate) ? parseSafetyChoice(input, p?.options)
     : gate === 'B6_HOMELESSNESS_STATUS' ? parseHousingSituationInput(input, p?.options)
     : GENDER_GATES.has(gate) ? parseGenderInput(input, p?.options, gate)
+    // The feedback questions read a number or an option's own words only, no
+    // loose match: "not sure" is not read as No (technical lead's review of #127).
+    : FEEDBACK_GATES.has(gate) ? (parseStrictChoice(input, p?.options) ?? feedbackWord(gate, input))
     : parseUserInput(input, p?.options);
   
   switch (gate) {
@@ -2192,8 +2209,10 @@ export function processInput(session: SessionState, input: string): RoutingResul
       return routeToNextProfileQuestion(sessionWithGender, 'gender');
     
     case 'B5_PROFILE_LGBTQ': {
-      // 1 = Yes, 2 = No, 3 = Prefer not to say
-      const lgbtqValue = choice === 1 ? true : (choice === 2 ? false : null);
+      // 1 = Yes (a statement of consent), 2 = No, 3 = Prefer not to say.
+      // Recorded as yes or nothing, never no (Data Minimisation Note, section 6,
+      // the offer form; Managing Director, 6 December 2026, option A).
+      const lgbtqValue = choice === 1 ? true : null;
       if (lgbtqValue === true) {
         return {
           ...phrase('LGBTQ_SPECIALIST_ASK', session.isSupporter),
@@ -2471,6 +2490,12 @@ export function processInput(session: SessionState, input: string): RoutingResul
     // ========================================
     case 'TERMINAL_ADDITIONAL_NEEDS':
       return handleTerminalAdditionalNeeds(session, choice);
+
+    case 'FEEDBACK_HELPFUL':
+      return handleFeedbackHelpful(session, choice);
+
+    case 'FEEDBACK_CONTACT':
+      return handleFeedbackContact(session, choice);
     
     // ========================================
     // ESCALATION
