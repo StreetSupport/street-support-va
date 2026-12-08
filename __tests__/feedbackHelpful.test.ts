@@ -26,6 +26,15 @@ describe('was this helpful?', () => {
     expect(r.sessionEnded).toBeFalsy();
   });
 
+  // Technical lead's review of #127, 8 December 2026.
+  test.each([['yes', 'Yes'], ['Partly', 'Partly'], ['no.', 'No']])('a typed "%s" counts as %s', (input, value) => {
+    expect(processInput(at('FEEDBACK_HELPFUL'), input).stateUpdates.helpful).toBe(value);
+  });
+
+  test('"not sure" is still not read as an answer', () => {
+    expect(processInput(at('FEEDBACK_HELPFUL'), 'not sure').stateUpdates.helpful).toBeUndefined();
+  });
+
   test('answer 3 is kept as No, then straight to the goodbye', () => {
     const r = processInput(at('FEEDBACK_HELPFUL'), '3');
     expect(r.stateUpdates.helpful).toBe('No');

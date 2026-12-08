@@ -1773,6 +1773,15 @@ function councilPhoneLine(org: { phone: string | null; phoneOOH?: string | null 
 }
 
 const FEEDBACK_GATES = new Set(['FEEDBACK_HELPFUL', 'FEEDBACK_CONTACT']);
+// "Was this helpful?" has full-sentence options, so a single typed "yes",
+// "partly" or "no" counts too. Only the whole answer is read: no loose match,
+// so "not sure" is still not read as No (technical lead's review of #127,
+// 8 December 2026).
+function feedbackWord(gate: string, input: string): number | null {
+  if (gate !== 'FEEDBACK_HELPFUL') return null;
+  const w = input.toLowerCase().replace(/[^a-z ]/g, '').trim();
+  return w === 'yes' ? 1 : w === 'partly' ? 2 : w === 'no' ? 3 : null;
+}
 
 export function processInput(session: SessionState, input: string): RoutingResult {
   const result = processInputAtGate(session, input);
@@ -1797,7 +1806,7 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
     : GENDER_GATES.has(gate) ? parseGenderInput(input, p?.options, gate)
     // The feedback questions read a number or an option's own words only, no
     // loose match: "not sure" is not read as No (technical lead's review of #127).
-    : FEEDBACK_GATES.has(gate) ? parseStrictChoice(input, p?.options)
+    : FEEDBACK_GATES.has(gate) ? (parseStrictChoice(input, p?.options) ?? feedbackWord(gate, input))
     : parseUserInput(input, p?.options);
   
   switch (gate) {
