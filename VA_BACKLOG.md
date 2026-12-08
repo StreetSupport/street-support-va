@@ -1440,6 +1440,19 @@ When enriched eligibility data is in use, confidence levels must influence langu
 4. The reporter (#132): James's review and the token permissions; the reports repository, set up by a GitHub organisation owner (`ops/va-reports/README.md`); the six-month inbox delete rule; the wording against the original phrasebank; spam controls; the panel checked by hand.
 5. At the switch: `VA_ETHNICITY=on` with counting.
 
+## Session 8 December 2026 (evening)
+
+**What changed.** James's evening reviews answered. #124: a bare "16" reads as 16 to 17 (typed age before options; a button number stays a button). Safety agreement: the set-aside moves into `generalSafetyExit`, and the general help carries Housing Options for everyone and Children's Services where age isn't known, including after "Something else" (Managing Director, widening the 22 November rule). Eliz's confirmations: Birmingham's source names her confirmation; the Walsall card says 16 and 17. #127 and #134 applied on top of #126 (not by reverting `62f6c3b`). Non-blocking points: #134 sends only a postcode-shaped value and returns no postcode; #127 counts a typed yes, partly or no; #123 resets the count on Skip and Start again, and level 2 falls back to the first question. The assistant's key is now a workspace key in the Street Support Network organisation (James), so release condition 1 is met. The problem reporter (item 81) and counting (item 107) stay off at the switch and come in January: they need a store, a reports repository, an account and a SendGrid sender that can't be set up this week (James). The policies say "isn't yet".
+
+**Committed and where.** VA: #124 `ae4a703`; safety agreement `d7945bb` (PR #137); Eliz's confirmations `208ce0b` (PR #138); #134 `79e80b7`; #127 `f3840cd`; #123 `dee071f`; #88 `5bc57dd`; #126 `6d476ce` (1,833 tests pass, description updated). Pipeline and trustee papers are in the pipeline backlog's entry for this evening. Nothing uncommitted.
+
+**On a branch, not on staging.** All of the above.
+
+**Next session picks up first**
+1. James's last check of #126, and his approvals on #124, #137 and #138; #126 merges on Sunday.
+2. Eliz: whether Walsall's Young Person's Team goes past 17 (the council's page says 16 to 29).
+3. January: the reporter (item 81) and counting (item 107), then the papers' "isn't yet" lines come out.
+
 ## Document History
 
 | Date | Change |
