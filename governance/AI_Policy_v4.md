@@ -6,7 +6,7 @@
 
 # Introduction
 
-This policy sets out how Street Support Network uses artificial intelligence tools responsibly and effectively. It's designed for our team, trustees, partners, and anyone who wants to understand our approach to AI.
+This policy sets out how Street Support Network uses artificial intelligence tools responsibly and effectively. It's designed for our team, trustees, partners and anyone who wants to understand our approach to AI.
 
 We've been using AI across our organisation for over two years, from meeting transcription to our virtual assistant that connects people to local support. This policy captures what we've learned about where AI helps and where human expertise is absolutely essential.
 
@@ -37,7 +37,7 @@ The goal is simple: give our team confidence to use AI safely and effectively, w
 - External-facing content
 - Aggregated or anonymised data
 - New AI tools or features
-- Operating system or browser features that can capture or interpret on-screen content (for example Windows Copilot Vision, Windows Recall, or similar "screen understanding" tools). These must stay disabled unless the Managing Director confirms that no personal or sensitive data could be visible.
+- Operating system or browser features that can capture or interpret on-screen content (for example Windows Copilot Vision, Windows Recall or similar "screen understanding" tools). These must stay disabled unless the Managing Director confirms that no personal or sensitive data could be visible.
 - Anything that feels even slightly grey
 
 **Red Light: don't do it** (off-limits under this policy)
@@ -66,7 +66,7 @@ Work contact details are different. These are the name, role, work email and wor
 
 - Built on Claude (Anthropic). It replaced IBM WatsonX at the platform switch in December 2026.
 - Gives real-time recommendations about local homelessness services
-- Pulls only from verified, regularly updated services
+- Pulls from the services listed on Street Support, which we keep as accurate as we can
 - Always recommends local organisations that provide broader human advice beyond Housing Options
 
 ## Not Sure? Ask.
@@ -96,7 +96,7 @@ We use AI to support our people, not replace them. This policy sets out how we u
 
 We're Street Support Network. We connect people seeking support to help, and help organisations work better together.
 
-AI helps us do that more effectively, but only when it reflects our values, centres human connection, and protects people's dignity. This policy exists so our small team can use AI confidently, knowing what's okay, what's not, and why.
+AI helps us do that more effectively, but only when it reflects our values, centres human connection and protects people's dignity. This policy exists so our small team can use AI confidently, knowing what's okay, what's not and why.
 
 # Our Core Principles
 
@@ -138,7 +138,7 @@ Clear boundaries protect everyone:
 - **Assessing, triaging or responding to safeguarding concerns.** Any concern about someone's safety must always go directly to a human.
 - **Negotiating partnerships** or service agreements
 - **Managing emergencies** or crisis situations
-- **Anything involving vulnerable groups** without proper human review
+- **Anything involving people in vulnerable situations** without proper human review
 
 These boundaries are about concerns for a person. They don't cover our virtual assistant's built-in safety routing, which directs people to human help, or reports about faults in the assistant. Both follow the virtual assistant's own safeguarding governance.
 
@@ -205,7 +205,7 @@ It's designed so that:
 - Safety routing is fixed, not left to AI judgement. If someone says they're in danger, the assistant directs them to human help in the same way every time.
 - Its safety behaviour is checked by automated tests every time the code changes.
 
-Its governance documents sit alongside its code. Its data protection impact assessment (v1.1) assesses the risk as low, and our Data Protection Policy and Privacy Policy set out how it handles information.
+Its governance documents sit alongside its code. Its draft data protection impact assessment (v1.1) assesses the risk as low, and our Data Protection Policy and Privacy Policy set out how it handles information.
 
 # Data, Email and Cloud Safeguards
 
@@ -249,7 +249,7 @@ All AI use must comply with UK GDPR, particularly given our work with people in 
 ## Human Review Process
 
 - Everything AI produces gets reviewed before external use and follows our [**Information, Communication and Social Media Policy**](https://docs.google.com/document/d/1uvcMNlG3o_SxDeU8CltH_MqYK95338sA/edit?usp=drive_link&ouid=102936981088040016538&rtpof=true&sd=true) approval processes
-- We fact-check claims, align with our tone of voice, and check for bias
+- We fact-check claims, align with our tone of voice and check for bias
 - We review AI-generated content for warmth, clarity and sensitivity, because the way we speak can make a real difference to how safe and supported someone feels
 - Content must sound authentically like Street Support Network
 - All outputs must reflect our values and brand guidelines
@@ -273,7 +273,7 @@ We're open about our AI principles and safeguards when building partnerships, de
 
 ## Per Output (specific documents)
 
-We disclose AI use only when legally required, relevant for verification, or directly asked.
+We disclose AI use only when legally required, relevant for verification or directly asked.
 
 # Accessibility and Inclusion
 
@@ -311,4 +311,4 @@ This policy is a living document that grows with our experience. It's here to pr
 
 *This policy reflects our values of compassion, collaboration and practical solutions. It aligns with our mission to connect people to help and help organisations work better together.*
 
-*Version 4, November 2026*
+*Version 4, December 2026*
