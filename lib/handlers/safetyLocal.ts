@@ -48,6 +48,24 @@ function childrensServices16To17(session: SessionState): string {
   return text;
 }
 
+// On the general safety help, Children's Services with "if you're under 18"
+// wherever the person's age is not known, as the domestic abuse and sexual
+// violence results show it, so choosing help now loses nothing (technical
+// lead's review of #126, 8 December 2026). 16 and 17 year olds already get it
+// from safetyLocalSections.
+export function childrensServicesIfAgeUnknown(session: SessionState): string {
+  if (session.detailedAge || session.ageCategory) return '';
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  const cs = childrenServicesData[la];
+  const supporter = isSupporterAudience(session);
+  const lead = getPhrase('SAFETY_CHILDRENS_SERVICES_IF_UNDER_18', supporter)?.text ?? '';
+  if (!cs) return `CHILDREN'S SERVICES\n${supporter ? 'Their' : 'Your'} local council's Children's Services\n${lead}\nhttps://www.gov.uk/find-local-council`;
+  let text = `CHILDREN'S SERVICES\n${cs.name}\n${lead}\n${cs.phone}`;
+  if (cs.phoneOOH) text += ` (out of hours: ${cs.phoneOOH})`;
+  text += `\n${cs.website}`;
+  return text;
+}
+
 function localListings(session: SessionState, gender: string | null): string {
   const profile = { ...toUserProfile(session), gender };
   const services = getSafetyFromHarmServices(session.safetyHarm, profile);
