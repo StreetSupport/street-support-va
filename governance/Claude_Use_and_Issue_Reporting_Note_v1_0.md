@@ -45,7 +45,7 @@ If personal details reach Claude by mistake, delete the chat and tell the Managi
 
 ## 4. Virtual assistant issue reporting by partners and staff
 
-This is the website's issue form, used by partners and staff. It is separate from the problem reporter inside the assistant, which people using it can choose to send: fixed choices only, nothing typed, no contact details and no AI (Data Protection Policy v4, section 3.6).
+This is the website's issue form, used by partners and staff. It is separate from the problem reporter inside the assistant, which isn't live yet; once it is, people using it can choose to send a report: fixed choices only, nothing typed, no contact details and no AI (Data Protection Policy v4, section 3.6).
 
 ### 4.1 Principles
 
