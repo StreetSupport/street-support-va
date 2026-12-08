@@ -79,13 +79,14 @@ describe('The advice link and the crisis question', () => {
 });
 
 describe('FGM on the Safety route', () => {
-  test('someone choosing FGM sees the domestic abuse help with no advice link, as the website has no FGM page', () => {
+  test('someone choosing FGM, then help now, sees the general safety help, not advice on what they chose', () => {
     const chosen = processInput(sessionAt('SAFETY_TYPE_OF_HARM'), '3');
     expect(chosen.stateUpdates?.safetyFgm).toBe(true);
     const s = sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'DOMESTIC_ABUSE', safetyFgm: true });
     const r = processInput(s, '2');
     expect(r.text).toContain('0808 2000 247');
-    expect(r.text).not.toContain('/advice');
+    expect(r.text).toContain('FEMALE GENITAL MUTILATION (FGM)');
+    expect(r.text).not.toContain('domestic_abuse');
   });
 
   test('someone choosing forced marriage is still linked to the domestic abuse advice', () => {

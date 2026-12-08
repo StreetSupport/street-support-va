@@ -55,7 +55,7 @@ describe('Safety from harm route', () => {
     expect(walk(opt, 1).result.stateUpdates?.currentGate).toBe('DV_GENDER_ASK');
   });
 
-  test.each([1, 2, 3])('domestic abuse option %i: show me help now shows help at once, with no questions', (opt) => {
+  test.each([1, 2])('domestic abuse option %i: show me help now shows help at once, with no questions', (opt) => {
     const { result, session } = walk(opt, 2);
     expect(result.sessionEnded).toBe(true);
     expect(result.options).toBeUndefined();
@@ -63,6 +63,25 @@ describe('Safety from harm route', () => {
     expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Abuse Helpline'));
     for (const l of ['National Domestic Abuse Helpline', 'ManKind Initiative', 'Galop']) expect(result.text).toContain(l);
     expect(result.text.indexOf('Galop')).toBeLessThan(result.text.indexOf('Shelter - Domestic Violence Advice'));
+  });
+
+  // FGM and sexual assault are special category information: the Yes answer is
+  // the agreement to use them, so "No" shows the general safety help, every
+  // national line, without using what was chosen (Managing Director, 8 December 2026).
+  test('the Yes answer states agreement to use what was chosen', () => {
+    expect(getPhrase('SAFETY_OK_TO_CONTINUE', false)?.options?.[0]).toBe("Yes, I'm OK to carry on, and I agree to you using this to find services");
+    expect(getPhrase('SAFETY_OK_TO_CONTINUE', true)?.options?.[0]).toBe("Yes, they're OK to carry on, and they agree to you using this to find services");
+  });
+
+  test('FGM: show me help now shows the general safety help at once, with every line', () => {
+    const { result, session } = walk(3, 2);
+    expect(result.sessionEnded).toBe(true);
+    expect(result.options).toBeUndefined();
+    expect(session.safeguardingType).toBe('SAFETY_GENERAL');
+    expect(session.safetyHarm).toBe('OTHER');
+    expect(session.safetyFgm).toBe(false);
+    for (const l of ['FEMALE GENITAL MUTILATION (FGM)', 'National Domestic Abuse Helpline', 'Rape Crisis', 'SurvivorsUK', 'FORCED MARRIAGE']) expect(result.text).toContain(l);
+    expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Abuse Helpline'));
   });
 
   test('domestic abuse help now includes the local domestic abuse organisation where the area is known', () => {
@@ -82,10 +101,12 @@ describe('Safety from harm route', () => {
     expect(walk(4, 1).result.stateUpdates?.currentGate).toBe('SA_GENDER_ASK');
   });
 
-  test('sexual violence: show me help now shows every line and the local SARC, with no questions', () => {
+  test('sexual violence: show me help now shows the general safety help, with every line and the local SARC, with no questions', () => {
     const { result, session } = walk(4, 2);
     expect(result.sessionEnded).toBe(true);
-    expect(session.safeguardingType).toBe('SEXUAL_VIOLENCE');
+    expect(session.safeguardingType).toBe('SAFETY_GENERAL');
+    expect(session.safetyHarm).toBe('OTHER');
+    expect(walk(4, 2, { localAuthority: 'Birmingham' }).result.text).not.toContain('/safety.sexual_violence');
     for (const l of ['Rape Crisis', 'SurvivorsUK', 'Galop', 'SEXUAL ASSAULT REFERRAL CENTRE']) expect(result.text).toContain(l);
     expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('Rape Crisis'));
   });
@@ -251,7 +272,7 @@ describe('The shared national lines on the Safety route', () => {
 
   test('sexual violence, help now: the three lines exactly as on the general exit', () => {
     const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
-    expect(r.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
+    expect(r.text).toContain(`SEXUAL VIOLENCE\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
     expect(r.text).toContain('Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252');
   });
 
@@ -324,7 +345,7 @@ describe('Scotland: the national lines by jurisdiction', () => {
     expect(dv.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${SCOTLAND_DV}`);
     expect(dv.text).not.toContain('National Domestic Abuse Helpline');
     const sv = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
-    expect(sv.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS_SCOTLAND}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
+    expect(sv.text).toContain(`SEXUAL VIOLENCE\n${RAPE_CRISIS_SCOTLAND}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
     expect(sv.text).not.toContain('Rape Crisis England');
   });
 
