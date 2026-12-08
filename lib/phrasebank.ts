@@ -25,8 +25,13 @@ export const phrasebank: Record<string, PhraseEntry> = {
   // OPENING & LANGUAGE
   // ============================================================
 
+  // The assistant says plainly that it uses AI (Managing Director,
+  // 4 December 2026; Data Minimisation and Lawful Basis Note, section 8), and
+  // that answers are counted anonymously, as the Note's section 9 counts. Counting
+  // starts only once this wording is live, never for earlier answers (Managing
+  // Director, 2 and 6 December 2026; VA backlog item 107).
   OPENING_LINE: {
-    text: `Hello. I'm here to help you find support in your area.`
+    text: `Hello. I'm here to help you find support in your area. I use AI to help understand what you type. Nothing that could identify you is kept, and we count answers anonymously to help improve local services. Privacy info: https://streetsupport.net/about/privacy-and-data/`
   },
 
   LANG_HINT_LINE: {
@@ -215,10 +220,10 @@ This is entirely up to you - which would you prefer?
   // answer is shown only on the person's yes (the commitment on AI reading typed
   // text; the v7 phrasebank's ADVICE_TANGENT_CONFIRMATION pattern). {question} is
   // the website's question title, or the topic where the title can't be read.
-  // Typed text on an advice screen that AI read as one of its options: the
-  // reading is reflected back, and acted on only on the person's yes
-  // (Managing Director, 27 November 2026; backlog item 98). Same pattern as
-  // ADVICE_TYPED_CONFIRM. {option} is the option's own words.
+  // Typed text that AI read as one of the question's options: the reading is
+  // reflected back, and acted on only on the person's yes (Managing Director,
+  // 27 November 2026; backlog item 98). Same pattern as ADVICE_TYPED_CONFIRM.
+  // {option} is the option's own words.
   AI_READING_CONFIRM: {
     text: `It sounds like you mean this:
 {option}
@@ -228,6 +233,18 @@ Is that right?
 1. Yes
 2. Not quite, show me the options again`,
     options: ["Yes", "Not quite, show me the options again"]
+  },
+
+  // Typed text that AI read as not about housing or support: the reading is
+  // reflected back, and OUT_OF_SCOPE_GENERAL is given only on the person's
+  // yes (Managing Director, 4 December 2026; backlog item 98). Voice of the
+  // "It sounds like you're asking about... is that right?" phrases.
+  AI_SCOPE_CONFIRM: {
+    text: `It sounds like you're asking about something other than housing or support. Is that right?
+
+1. Yes
+2. No, show me the options again`,
+    options: ["Yes", "No, show me the options again"]
   },
 
   ADVICE_TYPED_CONFIRM: {
