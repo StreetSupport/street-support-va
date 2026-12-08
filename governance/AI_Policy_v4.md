@@ -1,4 +1,4 @@
-> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_v4.docx` is derived from it. Replaces AI Policy v2.1a (October 2025). Draft for trustee approval.
+> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_v4.docx` is derived from it. Replaces AI Policy v3 (last updated June 2026). Draft for trustee approval.
 
 **Street Support Network**
 
@@ -19,7 +19,7 @@ The goal is simple: give our team confidence to use AI safely and effectively, w
 1. **Human-led, AI-supported.** We use AI to save time on routine tasks, never to replace human insight or relationships.
 2. **Fix before you speed.** We audit the process first. No point making a broken system faster.
 3. **Be strategic, not just curious.** We ask "Should we?" before "Can we?"
-4. **Personal data is off-limits.** No identifiable information about people seeking support goes into any AI tool, including Claude Team. Ever.
+4. **Personal data is off-limits.** No identifiable information about people seeking support goes into any AI tool, including Claude Team, apart from what someone types into our virtual assistant (see below).
 5. **Humans sign off.** Everything gets a human check before use, except our virtual assistant, which follows its own safeguards.
 
 ## Traffic Light System
@@ -49,7 +49,7 @@ The goal is simple: give our team confidence to use AI safely and effectively, w
 
 ### What we mean by personal information
 
-In this policy, personal information means details about someone's private life: their home address, personal email or phone, health, money or family, and anything at all about people seeking support. These stay on the Red Light list.
+In this policy, personal information means details about someone's private life: their home address, personal email or phone, health, money or family, and anything at all about people seeking support. These stay on the Red Light list, apart from what someone types into our virtual assistant (see below).
 
 Work contact details are different. These are the name, role, work email and work phone of people at organisations we list, as published or given to us for their listing. They're still personal data in law, so we handle them with care. They may be used in Claude Team to keep listings accurate.
 
@@ -64,8 +64,7 @@ Work contact details are different. These are the name, role, work email and wor
 
 ## Our Virtual Assistant
 
-- **Live now:** IBM WatsonX
-- **In development:** a new assistant built on Claude (Anthropic). It will replace WatsonX once it's ready.
+- Built on Claude (Anthropic). It replaced IBM WatsonX at the platform switch in December 2026.
 - Gives real-time recommendations about local homelessness services
 - Pulls only from verified, regularly updated services
 - Always recommends local organisations that provide broader human advice beyond Housing Options
@@ -186,7 +185,7 @@ AI adds value in these areas, but always with a human in the loop.
 We use Claude Code to help write, test and change the code behind our platform and virtual assistant. The same principles apply: AI drafts, people decide.
 
 - Changes to our technology follow our Governance Decision Framework
-- Code, test data and our repositories never contain real personal data. We test with made-up examples.
+- Code and test data never contain information about people seeking support. We test with made-up examples.
 - Passwords, API keys and other credentials are kept out of anything AI tools can read
 - When something goes wrong with the virtual assistant, we describe the problem rather than copying conversations
 
@@ -194,29 +193,19 @@ We use Claude Code to help write, test and change the code behind our platform a
 
 Given the higher-stakes nature of real-time advice, our virtual assistant follows different protocols from the rest of this policy.
 
-## Live Now: IBM WatsonX
+## How Our Assistant Works
 
-- **Purpose:** real-time, localised service recommendations for people seeking support
-- Pulls from verified, regularly updated service databases
-- Doesn't collect or store personal information about users
-- Always includes recommendations to local organisations that provide broader human advice beyond Housing Options
-- Where such organisations don't exist locally, we work to establish them or temper AI expectations accordingly
-- Concerning responses are reported straight away to the Managing Director
-
-Detailed governance for the WatsonX assistant is in our [**AI Governance Plan**](https://docs.google.com/document/d/1DGrcPunbIFuzXyHX_8Iu55MKK9s6_ID_/edit?usp=drive_link&ouid=102936981088040016538&rtpof=true&sd=true), which follows IBM's five pillars of responsible AI.
-
-## In Development: Our New Assistant
-
-We're building a replacement assistant on Claude, through Anthropic's API. It isn't live yet. While it's in development, it's tested with made-up examples only.
+Our assistant is built on Claude, through Anthropic's API. It replaced IBM WatsonX at the platform switch in December 2026. We test changes to it with made-up examples, never with real conversations.
 
 It's designed so that:
 
 - It only asks the questions needed for the help someone is looking for. Sensitive questions, such as about sexual orientation or convictions, are only asked where the answer changes what we can show them, and people can always choose not to answer.
-- Answers are used during the conversation to find the right services. We don't store conversations, and our analytics record categories, not what people typed. At the opening question and the advice topic screens, what someone types in their own words goes to Anthropic, to check whether it's about housing or support, or is an advice question. After that, only a message the assistant can't match to an option goes. Either way it's one message, and the assistant shows what it understood and acts on it only once the person confirms. Anthropic keeps it for up to 30 days (up to two years if its safety checks flag it), and its terms say it may not train its models on it.
+- Answers are used during the conversation to find the right services. We don't store conversations, and our analytics record categories, not what people typed. At the opening question and the advice topic screens, what someone types in their own words goes to Anthropic, to check whether it's about housing or support, or is an advice question. After that, only a message the assistant can't match to an option goes, and anything they type when it asks if there's anything else it can help with. Either way it's one message, and the assistant shows what it understood and acts on it only once the person confirms, except a reading that someone is under 16, which goes straight to help for under-16s. Anthropic keeps it for up to 30 days (up to two years if its safety checks flag it), and its terms say it may not train its models on it.
+- It never writes advice. Advice comes from the reviewed answers on our website. AI only helps work out which question someone is asking.
 - Safety routing is fixed, not left to AI judgement. If someone says they're in danger, the assistant directs them to human help in the same way every time.
 - Its safety behaviour is checked by automated tests every time the code changes.
 
-Its governance documents sit alongside its code. Its data protection impact assessment is in draft (v1.1, which assesses the risk as low). Before it goes live, we'll complete that assessment, update this policy, and publish our updated Data Protection Policy and Privacy Policy.
+Its governance documents sit alongside its code. Its data protection impact assessment (v1.1) assesses the risk as low, and our Data Protection Policy and Privacy Policy set out how it handles information.
 
 # Data, Email and Cloud Safeguards
 
