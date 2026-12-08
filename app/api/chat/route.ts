@@ -87,6 +87,11 @@ function readTypedAge(message: string): number | null {
   }
   return null;
 }
+/** True if the message is just one of the question's button numbers. */
+function isButtonNumber(message: string, options?: string[]): boolean {
+  const m = message.trim().match(/^(\d{1,2})\.?$/);
+  return !!m && !!options && Number(m[1]) >= 1 && Number(m[1]) <= options.length;
+}
 /** The age band's option number: Under 16, 16-17, 18-24, 25 or over. */
 function ageBandChoice(age: number): number {
   return age < 16 ? 1 : age < 18 ? 2 : age < 25 ? 3 : 4;
@@ -360,6 +365,14 @@ export async function POST(request: NextRequest) {
             : GENDER_GATES.has(session.currentGate)
               ? parseGenderInput(message, currentPhrase?.options, session.currentGate)
               : parseUserInput(message, currentPhrase?.options);
+    // At the age questions a typed age is read before the options are matched,
+    // so a bare "16" reads as 16-17 rather than finding "16" inside "Under 16".
+    // A button number stays a button (technical lead's review of #124,
+    // 8 December 2026).
+    if (confirmedReading === null && AGE_GATES.has(session.currentGate) && !isButtonNumber(message, currentPhrase?.options)) {
+      const age = readTypedAge(message);
+      if (age !== null) parsed = ageBandChoice(age);
+    }
     
     // If parsing failed and we have options, try Claude interpretation, except
     // on the Safety route, at the crisis question and the questions it leads
