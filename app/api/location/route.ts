@@ -39,8 +39,11 @@ function isScotlandCountry(country: unknown): boolean {
 // outcode lookups take the value in the address only, so they are not used. A
 // postcode that has gone is "not found", and the person can choose their area.
 const POSTCODES_URL = 'https://api.postcodes.io/postcodes';
+// The shape of a full UK postcode, spaces removed. Nothing reads the postcode
+// back from this reply, so it isn't returned (technical lead's review of #134).
+const POSTCODE_SHAPE = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/;
 
-interface PostcodeResult { postcode?: string; latitude: number; longitude: number; admin_district: string; country?: string }
+interface PostcodeResult { latitude: number; longitude: number; admin_district: string; country?: string }
 
 async function lookUp(body: unknown): Promise<unknown[] | null> {
   const response = await fetch(POSTCODES_URL, {
@@ -60,7 +63,6 @@ function found(result: PostcodeResult, extra: Record<string, unknown> = {}) {
     latitude: result.latitude,
     longitude: result.longitude,
     localAuthority: normalizeLocalAuthority(result.admin_district),
-    postcode: result.postcode,
     isWMCA: isInWMCA(result.admin_district),
     // Scotland gets its own lines after a postcode (technical lead's review of
     // #106); the bulk result carries the country too (review of #134).
@@ -77,6 +79,11 @@ export async function POST(request: NextRequest) {
     // Route 1: Postcode lookup
     if (postcode) {
       const cleanPostcode = String(postcode).replace(/\s+/g, '').toUpperCase();
+      // Only something shaped like a UK postcode leaves us. If someone types
+      // their name or what is happening to them into the postcode box, it stays
+      // here and they get the same "not valid" reply (technical lead's review of
+      // #134, 8 December 2026).
+      if (!POSTCODE_SHAPE.test(cleanPostcode)) return NextResponse.json({ success: false, error: 'Invalid postcode' });
       const results = await lookUp({ postcodes: [cleanPostcode] });
       const result = results?.[0] as PostcodeResult | null | undefined;
       if (result) return found(result);
@@ -94,7 +101,7 @@ export async function POST(request: NextRequest) {
 
       const wide = await lookUp({ geolocations: [{ longitude, latitude, limit: 1, radius: 2000, wideSearch: true }] });
       const widest = (wide?.[0] as PostcodeResult[] | null | undefined)?.[0];
-      if (widest) return found(widest, { postcode: undefined, approximate: true });
+      if (widest) return found(widest, { approximate: true });
 
       return NextResponse.json({
         success: false,
