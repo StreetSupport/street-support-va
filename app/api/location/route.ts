@@ -26,6 +26,42 @@ function isInWMCA(adminDistrict: string): boolean {
   return WMCA_NAMES.some(name => normalized.includes(name));
 }
 
+// The postcode and the device's location go in the body of a POST, never in
+// the address, and nothing is cached: an address ends up in the hosting's
+// request logs for a day and in its data cache (technical lead, 6 December
+// 2026). postcodes.io's bulk lookups take a body; its terminated-postcode and
+// outcode lookups take the value in the address only, so they are not used. A
+// postcode that has gone is "not found", and the person can choose their area.
+const POSTCODES_URL = 'https://api.postcodes.io/postcodes';
+// The shape of a full UK postcode, spaces removed. Nothing reads the postcode
+// back from this reply, so it isn't returned (technical lead's review of #134).
+const POSTCODE_SHAPE = /^[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2}$/;
+
+interface PostcodeResult { latitude: number; longitude: number; admin_district: string }
+
+async function lookUp(body: unknown): Promise<unknown[] | null> {
+  const response = await fetch(POSTCODES_URL, {
+    method: 'POST',
+    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+  if (!response.ok) return null;
+  const data = await response.json() as { result?: { result: unknown }[] };
+  return Array.isArray(data.result) ? data.result.map(r => r.result) : null;
+}
+
+function found(result: PostcodeResult, extra: Record<string, unknown> = {}) {
+  return NextResponse.json({
+    success: true,
+    latitude: result.latitude,
+    longitude: result.longitude,
+    localAuthority: normalizeLocalAuthority(result.admin_district),
+    isWMCA: isInWMCA(result.admin_district),
+    ...extra,
+  });
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -33,119 +69,30 @@ export async function POST(request: NextRequest) {
 
     // Route 1: Postcode lookup
     if (postcode) {
-      const cleanPostcode = postcode.replace(/\s+/g, '').toUpperCase();
-      
-      const response = await fetch(
-        `https://api.postcodes.io/postcodes/${encodeURIComponent(cleanPostcode)}`,
-        { 
-          headers: { 'Accept': 'application/json' },
-          next: { revalidate: 86400 } // Cache for 24 hours
-        }
-      );
-
-      if (!response.ok) {
-        // Try terminated postcodes (historical)
-        const terminatedResponse = await fetch(
-          `https://api.postcodes.io/terminated_postcodes/${encodeURIComponent(cleanPostcode)}`,
-          { headers: { 'Accept': 'application/json' } }
-        );
-        
-        if (terminatedResponse.ok) {
-          const data = await terminatedResponse.json();
-          if (data.result) {
-            return NextResponse.json({
-              success: true,
-              latitude: data.result.latitude,
-              longitude: data.result.longitude,
-              localAuthority: normalizeLocalAuthority(data.result.admin_district),
-              postcode: data.result.postcode,
-              isWMCA: isInWMCA(data.result.admin_district),
-              isTerminated: true
-            });
-          }
-        }
-        
-        return NextResponse.json({
-          success: false,
-          error: 'Invalid postcode'
-        });
-      }
-
-      const data = await response.json();
-      
-      if (data.result) {
-        return NextResponse.json({
-          success: true,
-          latitude: data.result.latitude,
-          longitude: data.result.longitude,
-          localAuthority: normalizeLocalAuthority(data.result.admin_district),
-          postcode: data.result.postcode,
-          isWMCA: isInWMCA(data.result.admin_district)
-        });
-      }
-
-      return NextResponse.json({
-        success: false,
-        error: 'Postcode not found'
-      });
+      const cleanPostcode = String(postcode).replace(/\s+/g, '').toUpperCase();
+      // Only something shaped like a UK postcode leaves us. If someone types
+      // their name or what is happening to them into the postcode box, it stays
+      // here and they get the same "not valid" reply (technical lead's review of
+      // #134, 8 December 2026).
+      if (!POSTCODE_SHAPE.test(cleanPostcode)) return NextResponse.json({ success: false, error: 'Invalid postcode' });
+      const results = await lookUp({ postcodes: [cleanPostcode] });
+      const result = results?.[0] as PostcodeResult | null | undefined;
+      if (result) return found(result);
+      return NextResponse.json({ success: false, error: results ? 'Postcode not found' : 'Invalid postcode' });
     }
 
-    // Route 2: Reverse geocoding from coordinates
+    // Route 2: Reverse geocoding from coordinates. The nearest postcode within
+    // 100 metres; if none, a wider search (up to 2,000 metres, then postcodes.io's
+    // wide search), marked approximate.
     if (latitude !== undefined && longitude !== undefined) {
-      const response = await fetch(
-        `https://api.postcodes.io/postcodes?lon=${longitude}&lat=${latitude}&limit=1`,
-        { 
-          headers: { 'Accept': 'application/json' },
-          next: { revalidate: 3600 } // Cache for 1 hour
-        }
-      );
+      const near = await lookUp({ geolocations: [{ longitude, latitude, limit: 1 }] });
+      const nearest = (near?.[0] as PostcodeResult[] | null | undefined)?.[0];
+      if (nearest) return found(nearest);
+      if (near === null) return NextResponse.json({ success: false, error: 'Could not determine location' });
 
-      if (!response.ok) {
-        return NextResponse.json({
-          success: false,
-          error: 'Could not determine location'
-        });
-      }
-
-      const data = await response.json();
-      
-      if (data.result && data.result.length > 0) {
-        const result = data.result[0];
-        return NextResponse.json({
-          success: true,
-          latitude: result.latitude,
-          longitude: result.longitude,
-          localAuthority: normalizeLocalAuthority(result.admin_district),
-          postcode: result.postcode,
-          isWMCA: isInWMCA(result.admin_district)
-        });
-      }
-
-      // If no postcode found, try outcode (partial postcode) lookup
-      const outcodeResponse = await fetch(
-        `https://api.postcodes.io/outcodes?lon=${longitude}&lat=${latitude}&limit=1`,
-        { headers: { 'Accept': 'application/json' } }
-      );
-
-      if (outcodeResponse.ok) {
-        const outcodeData = await outcodeResponse.json();
-        if (outcodeData.result && outcodeData.result.length > 0) {
-          const result = outcodeData.result[0];
-          // Outcodes return admin_district as an array
-          const adminDistrict = Array.isArray(result.admin_district) 
-            ? result.admin_district[0] 
-            : result.admin_district;
-          
-          return NextResponse.json({
-            success: true,
-            latitude: result.latitude,
-            longitude: result.longitude,
-            localAuthority: normalizeLocalAuthority(adminDistrict),
-            isWMCA: isInWMCA(adminDistrict),
-            approximate: true
-          });
-        }
-      }
+      const wide = await lookUp({ geolocations: [{ longitude, latitude, limit: 1, radius: 2000, wideSearch: true }] });
+      const widest = (wide?.[0] as PostcodeResult[] | null | undefined)?.[0];
+      if (widest) return found(widest, { approximate: true });
 
       return NextResponse.json({
         success: false,
@@ -159,7 +106,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Postcode API error:', error);
+    console.error('Postcode API error:', error instanceof Error ? error.name : 'unknown');
     return NextResponse.json({
       success: false,
       error: 'Service temporarily unavailable'
