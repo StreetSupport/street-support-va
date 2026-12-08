@@ -11,7 +11,7 @@
 | **Version**           | 1.0                                                                                                                               |
 | **Author**            | Matt Lambert                                                                                                                      |
 | **For**               | James Cross                                                                                                                       |
-| **Related documents** | VA Analytics Contract v2.1, Safeguarding Contract v3.3 (Claude Usage Rules), Data Minimisation and Lawful Basis Note v2.0, Data Protection Impact Assessment v1.1 (draft) |
+| **Related documents** | VA Analytics Contract v2.1, Safeguarding Contract v3.4 (Claude Usage Rules), Data Minimisation and Lawful Basis Note v2.2, Data Protection Impact Assessment v1.1 (draft) |
 
 ## 1. Purpose
 
@@ -21,13 +21,13 @@ This note records how Street Support Network uses Claude, the data protection po
 
 | **Use**              | **What it does**                                                         | **Data involved**                                                                                   |
 |----------------------|--------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| Anthropic API        | Interprets typed text in the new virtual assistant: at the opening question and the advice topic screens, whether a message in the person's own words is about housing and whether it is an advice question; after that, which option was meant where the assistant cannot match it. The assistant acts on its reading only once the person confirms. The responses themselves are approved content. In development, not live. The live assistant runs on IBM WatsonX. | During development, synthetic test input only. Once live, one typed message at a time is sent (at the opening question and the advice topic screens, what the person types in their own words; after that, only what the assistant cannot match), with no history or identifier. Street Support Network does not store it (VA Analytics Contract); Anthropic keeps it for up to 30 days (Data Minimisation and Lawful Basis Note v2.0, section 8). |
+| Anthropic API        | Interprets typed text in the new virtual assistant: at the opening question and the advice topic screens, whether a message in the person's own words is about housing and whether it is an advice question; after that, which option was meant where the assistant cannot match it. The assistant acts on its reading only once the person confirms, except a reading that someone is under 16, which goes straight to help for under-16s. The responses themselves are approved content. Live from the platform switch on 14 December 2026, replacing IBM WatsonX. | Testing uses synthetic input only. One typed message at a time is sent (at the opening question and the advice topic screens, what the person types in their own words; after that, only what the assistant cannot match, and what the person types when asked if there is anything else it can help with), with no history or identifier. Street Support Network does not store it (VA Analytics Contract); Anthropic keeps it for up to 30 days (Data Minimisation and Lawful Basis Note v2.2, section 8). |
 | Claude Team workspace | Staff drafting, analysis and research.                                  | Staff names and email addresses. Work contact details of people at organisations we list, used to keep listings accurate (AI Policy v4). Public service and organisation information. No service user data. |
 | Claude Code          | Development, testing and analysis of issue reports in this repository.  | Code, governance documents, issue descriptions and synthetic test input. No service user data.      |
 
 All three run under Anthropic's Commercial Terms. Anthropic is a processor and Street Support Network is the controller. Anthropic's Data Processing Addendum is incorporated into the Commercial Terms, and includes the UK International Data Transfer Addendum for processing in the United States. Customer data is not used to train Anthropic's models.
 
-Anthropic's own retention of API inputs and outputs is set by its terms: up to 30 days, or up to two years for anything flagged under its usage policy. The Managing Director accepted this for the virtual assistant on 23 November 2026, within its low-risk impact assessment (Data Minimisation and Lawful Basis Note v2.0, sections 8 and 12). Confirm the current period against Anthropic's terms when the Data Protection Policy is next reviewed.
+Anthropic's own retention of API inputs and outputs is set by its terms: up to 30 days, or up to two years for anything flagged under its usage policy. The Managing Director accepted this for the virtual assistant on 23 November 2026, within its low-risk impact assessment (Data Minimisation and Lawful Basis Note v2.2, sections 8 and 12). Confirm the current period against Anthropic's terms when the Data Protection Policy is next reviewed.
 
 ## 3. What never goes into Claude
 
@@ -39,11 +39,13 @@ The following must not be entered into Claude in any form, including chat, uploa
 - virtual assistant conversations or extracts from them
 - partner data that a data sharing agreement restricts.
 
-The new virtual assistant is designed not to store transcripts, so once live there are none to share. This rule covers anything seen on screen during testing, or passed on by partners or frontline staff.
+The virtual assistant doesn't store transcripts, so there are none to share. This rule covers anything seen on screen during testing, or passed on by partners or frontline staff.
 
 If personal details reach Claude by mistake, delete the chat and tell the Managing Director.
 
-## 4. Virtual assistant issue reporting
+## 4. Virtual assistant issue reporting by partners and staff
+
+This is the website's issue form, used by partners and staff. It is separate from the problem reporter inside the assistant, which people using it can choose to send: fixed choices only, nothing typed, no contact details and no AI (Data Protection Policy v4, section 3.6).
 
 ### 4.1 Principles
 
@@ -67,7 +69,7 @@ Deliberately excluded: screenshots, conversation references, date and time, and 
 ### 4.3 Handling
 
 1. The report is submitted and a ticket is created.
-2. Claude Code reads the report and decides whether it is safety-related. Safety-related reports are labelled URGENT.
+2. A person reads each report first. Anything about someone's safety goes straight to the Safeguarding Lead (Safeguarding Policy, section 5): AI is never used to assess, triage or respond to a safeguarding concern. Reports about a fault in the assistant's safety behaviour are marked URGENT by that person.
 3. Claude Code recreates the issue with synthetic input.
 4. Claude Code proposes a fix and a test.
 5. The fix follows the Governance Decision Framework. Changes to the crisis gate or safety wording also follow the Safeguarding Contract change control: pull request, review by James Cross, and a backlog entry.
@@ -84,7 +86,7 @@ Virtual assistant issue reports contain no information about the person using th
 | **Item**                     | **Action**                                                                                                                                        |
 |------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | Data Protection Policy and DPIA | Confirm Anthropic is named as processor for the new virtual assistant before it goes live. Staff use of Claude is a separate piece of work (Managing Director, 23 November 2026). Neither document is held in this repository. For the assistant, drafts name it: the DPIA v1.1 (pipeline PR #251) and the Data Protection Policy and Privacy Policy v4 drafts (pipeline PR #253). |
-| AI Policy                    | AI Policy v4 covers the live WatsonX assistant and the new assistant in development. Update it when the new assistant goes live. |
+| AI Policy                    | Done: AI Policy v4 describes the assistant as it is from the switch, replacing WatsonX (8 December 2026). |
 | Hosting provider             | Confirm the production host is named as a processor. The README describes deployment to Vercel. The drafts above describe "our hosting provider" without naming it; its safeguard for processing outside the UK and whether its logs hold IP addresses are with the technical lead. |
 | Repository visibility        | This repository is public. Virtual assistant issue reports must not be filed as GitHub issues here. Confirm where tickets from the website form are stored. |
 | Urgent notification          | Agree how URGENT reports are surfaced so they are not left in the queue.                                                                          |

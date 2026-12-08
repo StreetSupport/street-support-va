@@ -124,7 +124,7 @@ Everything AI generates is reviewed by a human before it's shared externally, ex
 
 We don't brag about using AI. We say: "Our people make this work. AI just helps us do more of what matters."
 
-## Grounded in IBM's Ethical AI Framework
+## Grounded in Principles of Ethical AI
 
 Our approach draws on proven principles: explainability, fairness, robustness, transparency and privacy. This isn't just good practice. It's how we build trust.
 
@@ -191,7 +191,7 @@ We use Claude Code to help write, test and change the code behind our platform a
 
 # Our Virtual Assistant
 
-Given the higher-stakes nature of real-time advice, our virtual assistant follows different protocols from the rest of this policy.
+Because people use it in real time, and some are in difficult situations, our virtual assistant follows different protocols from the rest of this policy.
 
 ## How Our Assistant Works
 
