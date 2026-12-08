@@ -365,7 +365,9 @@ export async function POST(request: NextRequest) {
     // asks the AI: it rests only on what the person states (design note 3.5).
     // A trans answer typed at B4 or B5 gender is passed as typed and never sent
     // to the AI, so it is never read as Male or Female (stateMachine.ts).
-    const isRawGate = isNameGate || session.currentGate === 'B5_NOTICING' || session.currentGate === 'B5_NOT_SURE' || session.currentGate === 'B5_HOUSING_OFFER'
+    // "Was this helpful?" is read by option only, never by the AI: anything
+    // else ends the conversation with nothing recorded.
+    const isRawGate = isNameGate || session.currentGate === 'FEEDBACK_HELPFUL' || session.currentGate === 'FEEDBACK_CONTACT' || session.currentGate === 'B5_NOTICING' || session.currentGate === 'B5_NOT_SURE' || session.currentGate === 'B5_HOUSING_OFFER'
       || heldTransAnswer(session.currentGate, message);
 
     // The Safety from harm route bypasses the AI (Safeguarding Contract 3.3).
@@ -601,8 +603,16 @@ function respond(before: SessionState, result: RoutingResult) {
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
     
-    // Log session end for analytics
-    if (result.sessionEnded) {
+    // Log session end for analytics. The record is written when the
+    // conversation reaches "Was this helpful?", so someone who closes the chat
+    // there still leaves one; the two feedback answers follow on their own
+    // line under the same id (technical lead's review of #127, 6 December 2026).
+    const feedbackEnded = result.sessionEnded && (before.currentGate === 'FEEDBACK_HELPFUL' || before.currentGate === 'FEEDBACK_CONTACT');
+    if (feedbackEnded) {
+      console.log('[VA] FEEDBACK:', JSON.stringify({ id: session.sessionId, helpful: session.helpful ?? null, contactIntent: session.contactIntent ?? null }));
+    }
+    const reachedFeedback = session.currentGate === 'FEEDBACK_HELPFUL' && before.currentGate !== 'FEEDBACK_HELPFUL';
+    if ((result.sessionEnded && !feedbackEnded) || reachedFeedback) {
       console.log('[VA] SESSION END:', JSON.stringify({
         id: session.sessionId,
         la: session.localAuthority,
