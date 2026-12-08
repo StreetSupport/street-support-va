@@ -59,11 +59,14 @@ export function handleEscalationLevel1(
       return {
         text: result.text + '\n' + additionalNeeds?.text,
         options: additionalNeeds?.options,
-        stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', skipCount: session.skipCount + 1, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
+        stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', skipCount: session.skipCount + 1, unclearCount: 0, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
         sessionEnded: false
       };
-    case 3: // Restart
-      return restartSession();
+    case 3: { // Restart, with the unclear count back to 0, as Skip (technical
+      // lead's review of #123, 8 December 2026).
+      const r = restartSession();
+      return { ...r, stateUpdates: { ...r.stateUpdates, unclearCount: 0 } };
+    }
     default: {
       // The three choices again, still on this step.
       const again = phrase('ESCALATION_LEVEL_1_BRIDGE', session.isSupporter);
@@ -97,8 +100,9 @@ export function handleEscalationLevel2(
     case 3: { // Continue: back to the question they were on, with a fresh count
       // (technical lead, 6 December 2026: this showed the missing
       // ESCALATION_LEVEL_2 phrase and the conversation could not move on).
-      const back = session.escalationReturnGate;
-      if (!back) return phrase('ESCALATION_LEVEL_2_INTERVENTION', session.isSupporter);
+      // With no return step saved, back to the first question, as level 1 does
+      // (technical lead's review of #123, 8 December 2026).
+      const back = session.escalationReturnGate ?? 'GATE0_CRISIS_DANGER';
       const again = questionAgain(session, back);
       return { ...again, stateUpdates: { ...again.stateUpdates, currentGate: back, unclearCount: 0, escalationReturnGate: null } };
     }

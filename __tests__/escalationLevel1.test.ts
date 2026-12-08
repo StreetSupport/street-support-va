@@ -165,3 +165,17 @@ describe('the under-16 and fire or flood area questions stay out of the escalati
     else expect(twice.m).toMatch(/Shelter/);
   });
 });
+
+// Technical lead's review of #123, 8 December 2026 (not blocking).
+describe('level 1 and 2: the count after Skip and Start again, and level 2 with no return step', () => {
+  test.each([['2', 'Skip'], ['3', 'Start again']])('"%s" (%s) sets the unclear count back to 0', async (choice) => {
+    const s = await toLevel1();
+    expect(decode((await send(choice, s)).s).unclearCount).toBe(0);
+  });
+
+  test('"Continue" at level 2 with no return step saved goes back to the first question, a real step', async () => {
+    const s: SessionState = { ...createSession('test'), currentGate: 'ESCALATION_LEVEL_2', escalationReturnGate: null, localAuthority: 'Wolverhampton' };
+    const b = await send('3', s);
+    expect(decode(b.s).currentGate).toBe('GATE0_CRISIS_DANGER');
+  });
+});
