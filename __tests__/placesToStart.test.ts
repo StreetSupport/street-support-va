@@ -220,12 +220,19 @@ describe('16 and 17: youth provision in their borough first', () => {
     expect(hub.email).toBe('solihull.youthhub@stbasils.org.uk');
   });
 
-  test('Sandwell and Walsall have none, so a place to start is offered', () => {
+  test('Sandwell has none, so a place to start is offered', () => {
     expect(youthProvisionFor('Sandwell')).toEqual([]);
-    expect(youthProvisionFor('Walsall')).toEqual([]);
     const { r } = step(toAge("I'm not sure", { localAuthority: 'Sandwell' }), AGE.youth, ready([place(1)]));
     expect(r.text.startsWith(placeToStartLead('not-sure', false))).toBe(true);
     expect(r.text).toContain('Test Drop-in 1');
+  });
+});
+
+describe('Walsall: the Young Person\'s Team for 16 and 17 year olds', () => {
+  test('offered in place of a place to start, with option 1', () => {
+    const y = youthProvisionFor('Walsall');
+    expect(y.map(e => e.name)).toEqual(["Young Person's Team (Walsall Council)"]);
+    expect(y[0].phone).toBe('01922 652250, option 1');
   });
 });
 

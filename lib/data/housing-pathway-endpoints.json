@@ -17,11 +17,13 @@
     "housingOptions": {
       "name": "Birmingham City Council Housing Options",
       "phone": "0121 303 7410",
+      "phoneOption": "option 2",
       "phoneOOH": "0121 303 2296",
       "phoneOOHNote": "18+ only. Under 18: 0121 675 4806",
       "website": "https://www.birmingham.gov.uk/info/20169/homelessness",
       "verified": "2026-12-02",
-      "verifiedSource": "birmingham.gov.uk/accommodationnow"
+      "verifiedSource": "birmingham.gov.uk/accommodationnow",
+      "verifiedNote": "Option 2 is for anyone homeless or about to be homeless (option 1 housing applications, option 3 temporary accommodation): West Midlands Coordinator, 8 December 2026."
     },
     "childrenServices": {
       "name": "Birmingham Children's Trust",
@@ -385,7 +387,20 @@
       "source": "https://go.walsall.gov.uk/children-and-young-people/children-care-and-care-leavers/local-offer-care-leavers/transition-and",
       "verified": "2026-11-20"
     },
-    "navigatorOrgs": [],
+    "navigatorOrgs": [
+      {
+        "name": "Young Person's Team (Walsall Council)",
+        "description": "Housing help for young people who are homeless or at risk of losing their home. Call Housing and Welfare and choose option 1. The team is also at the library hub and family hubs on a rota.",
+        "ageMin": 16,
+        "ageMax": 17,
+        "phone": "01922 652250, option 1",
+        "website": "https://go.walsall.gov.uk/housing/homelessness/support-if-you-are-risk-homelessness",
+        "isDropIn": false,
+        "verified": "2026-12-08",
+        "verifiedSource": "West Midlands Coordinator, 8 December 2026 (team, option 1, library and family hub rota); go.walsall.gov.uk/node/1375 (Housing and welfare support, Money Home Job: 01922 652250)",
+        "_canonicalNote": "Added 8 December 2026 for 16 and 17 year olds, from the West Midlands Coordinator. Ages beyond 17 not confirmed, so ageMax is 17. As a youth navigator (ageMin 16, ageMax 17) it is offered to 16 and 17 year olds in Walsall in place of a place to start (Managing Director, 30 November 2026)."
+      }
+    ],
     "dvOrgs": {
       "womensAid": {
         "name": "Black Country Women's Aid",
