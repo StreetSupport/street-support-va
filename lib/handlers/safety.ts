@@ -163,6 +163,7 @@ export function generalSafetyExit(given: SessionState): RoutingResult {
     : null;
   const session = setAside ? { ...given, ...setAside } : given;
   const supporter = isSupporterAudience(session);
+  const local = safetyLocalSections(session);
   const lead = supporter
     ? `Here is who can help. They can choose who to contact.`
     : `Here is who can help. You can choose who to contact.`;
@@ -191,8 +192,11 @@ export function generalSafetyExit(given: SessionState): RoutingResult {
     // the agreement loses neither (technical lead's review of #126,
     // 8 December 2026).
     `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` +
-    (childrensServicesIfAgeUnknown(session) ? '\n\n' + childrensServicesIfAgeUnknown(session) : '') +
-    safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
+    // Only where the local sections don't already carry it: after domestic
+    // abuse or sexual violence they do, and the council's card would show
+    // twice (technical lead's review of #137, 9 December 2026).
+    (childrensServicesIfAgeUnknown(session) && !local.includes("CHILDREN'S SERVICES") ? '\n\n' + childrensServicesIfAgeUnknown(session) : '') +
+    local + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   const r = endSafety(text, 'SAFETY_GENERAL');
   return setAside ? { ...r, stateUpdates: { ...r.stateUpdates, ...setAside } } : r;
 }

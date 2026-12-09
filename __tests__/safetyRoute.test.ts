@@ -97,6 +97,14 @@ describe('Safety from harm route', () => {
     expect(walk(4, 2, { localAuthority: 'Wolverhampton', ageCategory: '25+' }).result.text).not.toContain("CHILDREN'S SERVICES");
   });
 
+  // Technical lead's review of #137, 9 December 2026.
+  test('the general help after domestic abuse shows Children\'s Services once, not twice', () => {
+    for (const la of ['Coventry', 'Wolverhampton']) {
+      const t = generalSafetyExit(sessionAt('SAFETY_OK_TO_CONTINUE', { localAuthority: la, safetyHarm: 'DOMESTIC_ABUSE' })).text;
+      expect(t.split("CHILDREN'S SERVICES").length - 1).toBe(1);
+    }
+  });
+
   test('the general help sets aside a sexual assault however it is reached, so nothing uses what was chosen', () => {
     const at = sessionAt('SAFETY_OK_TO_CONTINUE', { localAuthority: 'Birmingham', safetyHarm: 'SEXUAL_VIOLENCE' });
     const r = generalSafetyExit(at);
