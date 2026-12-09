@@ -17,10 +17,16 @@ export interface HostSignal {
   open: boolean;
 }
 
+export const HOST_CLOSE_TYPE = 'ssn-va-close';
+
+export interface HostCloseSignal {
+  type: typeof HOST_CLOSE_TYPE;
+}
+
 interface FrameWindow {
   self: unknown;
   top: unknown;
-  parent: { postMessage: (message: HostSignal, targetOrigin: string) => void };
+  parent: { postMessage: (message: HostSignal | HostCloseSignal, targetOrigin: string) => void };
 }
 
 function framed(win: FrameWindow): boolean {
@@ -53,6 +59,20 @@ export function closeOnPageHide(open: boolean, win: PageWindow, targetOrigin?: s
   const onHide = () => notifyHost(false, win, targetOrigin);
   win.addEventListener('pagehide', onHide);
   return () => win.removeEventListener('pagehide', onHide);
+}
+
+/**
+ * On /embed, ask the page holding the VA to close its frame, after the person
+ * has closed the chat. The message is a fixed value: nothing the person has
+ * said or chosen. Does nothing outside a frame; never throws.
+ */
+export function notifyHostClose(win: FrameWindow, targetOrigin: string = process.env.NEXT_PUBLIC_VA_HOST_ORIGIN || '*'): void {
+  if (!framed(win)) return;
+  try {
+    win.parent.postMessage({ type: HOST_CLOSE_TYPE }, targetOrigin);
+  } catch {
+    // The page holding the VA is not told; the chat is already closed.
+  }
 }
 
 interface LoadingWindow extends FrameWindow {
