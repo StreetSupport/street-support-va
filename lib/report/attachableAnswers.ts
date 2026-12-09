@@ -17,8 +17,15 @@
 // name would show that. Nothing is attached to a report the person marked
 // "Something felt unsafe or upsetting" either (route.ts).
 //
-// The server applies this again when a report arrives (app/api/report), so the
-// tick box is never the only control.
+// The Safety check works in the browser: the panel sends only the allowed
+// answers (sessionForReport), so by the time a report reaches the server there
+// is nothing left for the Safety check to find. The server applies the value
+// checks again when a report arrives (app/api/report), so only these options
+// can get in, whatever is sent.
+//
+// jurisdiction is not attached: SCOTLAND only comes from a Scottish postcode
+// or location, so it says roughly where someone is (technical lead's review,
+// 9 December 2026).
 //
 // The technical lead checks these fields' actual values against the approved
 // data handling before release (release checks, PR description).
@@ -38,7 +45,6 @@ const OPTIONS: Record<string, readonly string[]> = {
   v4Option: ['housing', 'everyday', 'money-work', 'activities', 'not-sure'],
   adviceSubcategory: ['Advice:Benefits', 'Advice:Debt', 'Advice:Employment', 'Advice:Legal', 'Advice:General'],
   terminalOutcome: ['NO_SUITABLE_PATHWAY', 'LOCAL_RESULTS_UNAVAILABLE'],
-  jurisdiction: ['ENGLAND', 'SCOTLAND'],
 };
 
 export const ATTACHABLE_FIELDS = Object.keys(OPTIONS);

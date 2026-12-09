@@ -24,6 +24,10 @@ on:
         description: 'List what would be deleted, without deleting'
         type: boolean
         default: true
+      days:
+        description: 'Delete issues opened more than this many days ago (0 for the release check)'
+        type: number
+        default: 183
 
 permissions:
   contents: read
@@ -36,11 +40,14 @@ jobs:
       - uses: actions/github-script@v7
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          DAYS: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.days) || '183' }}
         with:
           github-token: ${{ secrets.REPORTS_ADMIN_TOKEN }}
           script: |
             const dryRun = process.env.DRY_RUN === 'true';
-            const cutoff = new Date(Date.now() - 183 * 24 * 60 * 60 * 1000);
+            const days = Number(process.env.DAYS);
+            if (!Number.isFinite(days) || days < 0) { core.setFailed(`days must be 0 or more, not ${process.env.DAYS}`); return; }
+            const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
             const issues = await github.paginate(github.rest.issues.listForRepo, {
               owner: context.repo.owner,
               repo: context.repo.repo,

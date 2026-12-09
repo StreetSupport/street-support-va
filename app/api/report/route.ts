@@ -4,10 +4,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { handleReport, parseReport } from '@/lib/report/handleReport';
 
+// A real report is a few hundred bytes: anything bigger is turned away before
+// it is parsed. The rate limit is a Vercel Firewall rule (ops/va-reports/README.md).
+export const MAX_REPORT_BYTES = 4096;
+
 export async function POST(request: NextRequest) {
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > MAX_REPORT_BYTES) {
+    return NextResponse.json({ ok: false, error: 'too_large' }, { status: 413 });
+  }
   let body: unknown;
   try {
-    body = await request.json();
+    const text = await request.text();
+    if (new TextEncoder().encode(text).length > MAX_REPORT_BYTES) {
+      return NextResponse.json({ ok: false, error: 'too_large' }, { status: 413 });
+    }
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json({ ok: false, error: 'bad_request' }, { status: 400 });
   }

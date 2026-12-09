@@ -149,7 +149,7 @@ describe('other types', () => {
 describe('what the browser sends', () => {
   test('only the allowed answers: no session ID, name, location or other answers', () => {
     const sent = decodeSessionBlob(sessionForReport(blob(ordinarySession)))!;
-    expect(sent).toEqual({ routeType: 'FULL', intentType: 'SERVICES', v4Option: 'housing', jurisdiction: 'ENGLAND' });
+    expect(sent).toEqual({ routeType: 'FULL', intentType: 'SERVICES', v4Option: 'housing' });
   });
 
   test('nothing at all if the session touched Safety', () => {
@@ -161,7 +161,8 @@ describe('what the browser sends', () => {
     await handleReport(parsed({ type: 'BROKEN', attach: true, s: blob(ordinarySession) }), deps);
     expect(issues[0].body).not.toContain('session-abc-123');
     expect(issues[0].body).not.toContain('Sam');
-    expect(issues[0].body).toContain('| jurisdiction | ENGLAND |');
+    expect(issues[0].body).toContain('| routeType | FULL |');
+    expect(issues[0].body).not.toContain('jurisdiction');
   });
 });
 
@@ -205,6 +206,10 @@ describe('attached answers', () => {
     }
   });
 
+  test('never attaches the jurisdiction, as Scotland says roughly where someone is', () => {
+    expect(attachableAnswers({ ...ordinarySession, jurisdiction: 'SCOTLAND' } as never)!.jurisdiction).toBeUndefined();
+  });
+
   test('never attaches the council area, so no free text can ride in it', () => {
     expect(attachableAnswers({ ...ordinarySession, localAuthority: 'Made-up free text in the council field' } as never)!.localAuthority).toBeUndefined();
   });
@@ -213,12 +218,12 @@ describe('attached answers', () => {
     const tampered = {
       routeType: 'FULL\n## injected',
       intentType: 'see https://example.org',
-      jurisdiction: 'ENGLAND',
+      adviceSubcategory: 'Advice:Debt',
       localAuthority: 'My made-up words about someone',
       v4Option: 'housing <b>',
       terminalOutcome: 'anything at all',
     };
-    expect(attachableAnswers(tampered as never)).toEqual({ jurisdiction: 'ENGLAND' });
+    expect(attachableAnswers(tampered as never)).toEqual({ adviceSubcategory: 'Advice:Debt' });
   });
 
   test('a broken blob attaches nothing', () => {
@@ -254,7 +259,7 @@ describe('GitHub and SendGrid calls', () => {
   test('createIssue sends only the issue content, to the reports repo', async () => {
     process.env.REPORT_GITHUB_TOKEN = 'test-token';
     const fetchMock = jest.fn((_url: string, _init: RequestInit) => Promise.resolve(new Response(JSON.stringify({ html_url: 'https://github.com/org/va-reports/issues/9' }), { status: 201 })));
-    const content = buildIssue({ type: 'FIT', answers: { jurisdiction: 'ENGLAND' }, meta: { version: 'v', date: 'd' } });
+    const content = buildIssue({ type: 'FIT', answers: { routeType: 'FULL' }, meta: { version: 'v', date: 'd' } });
     expect(await createIssue(content, fetchMock as unknown as typeof fetch)).toBe('https://github.com/org/va-reports/issues/9');
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.github.com/repos/org/va-reports/issues');
     expect(JSON.parse(fetchMock.mock.calls[0][1].body as string)).toEqual(content);
@@ -294,6 +299,12 @@ describe('the endpoint', () => {
   test('a bot filling the hidden field gets ok and nothing is sent', async () => {
     const fetchSpy = jest.spyOn(global, 'fetch');
     expect((await POST(req({ type: 'UNSAFE', website: 'spam' }))).status).toBe(200);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  test('turns away a report over 4 KB before reading it, and sends nothing', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    expect((await POST(req({ type: 'BROKEN', s: 'x'.repeat(5000) }))).status).toBe(413);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 

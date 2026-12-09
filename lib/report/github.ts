@@ -2,7 +2,9 @@
 //
 // Issues go to a private repository that holds nothing but VA reports
 // (REPORT_GITHUB_REPO), never to this repository, which is public. The token
-// (REPORT_GITHUB_TOKEN) should only be able to create issues there. No coding
+// (REPORT_GITHUB_TOKEN) is a fine-grained token for that repository only, made
+// from an account used only for reports. Issues: read and write also lets it
+// read, edit and close every issue there, so keep the account to this one job. No coding
 // agent or other workflow should run on that repository apart from the
 // six-month delete (ops/va-reports), which deletes every issue older than six
 // months, labelled or not.

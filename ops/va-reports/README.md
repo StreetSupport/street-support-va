@@ -14,18 +14,30 @@ reports never go here.
 3. Add no workflows apart from `delete-old-reports.yml` from this folder, copied
    to `.github/workflows/`. In particular, no coding agent or "investigate bug"
    workflow: reports come from the public.
-4. Create a token that can only create issues in this repository (fine-grained,
-   Issues: read and write, this repository only). Set it on the VA's Vercel
+4. Create a GitHub account used only for reports, with access to this
+   repository only. From it, create a fine-grained token for this repository
+   only, with Issues: read and write. A token acts as whoever made it, so the
+   issues show this account as author, and reports keep going in when staff
+   change. Issues: read and write also lets it read, edit and close every issue
+   here, so the account does nothing else. Set the token on the VA's Vercel
    project as `REPORT_GITHUB_TOKEN`, with `REPORT_GITHUB_REPO` set to
-   `owner/name`.
+   `owner/name`. Note when the token expires, and renew it before then.
+   (A GitHub App would avoid a person's account, but needs a code change.)
 5. Create a token with the admin rights the delete job needs, and add it to this
    repository's Actions secrets as `REPORTS_ADMIN_TOKEN`.
 6. Limit access to the people who review reports.
+7. On the VA's Vercel project, add a Firewall rate-limit rule for
+   `/api/report` (for example, a few requests a minute from one IP address).
+   Anyone can post to it, and each report is an email and an issue. The route
+   itself turns away anything over 4 KB before reading it.
 
 ## Checks before release
 
-- Run the delete workflow by hand with `dry_run` on, then off against a test
-  issue whose date has been checked, and confirm the issue is gone, not closed.
+- Run the delete workflow by hand with `dry_run` on, then with `days` set to 0
+  and `dry_run` off against a test issue, and confirm the issue is gone, not
+  closed. (A test issue can't be six months old, so the default of 183 days
+  would delete nothing.)
+- Confirm the Vercel rate limit on `/api/report` is on.
 - Confirm which permission the delete token needs, and that it has no more.
 - Confirm nobody watching the repository gets issue emails they don't need:
   GitHub emails issue bodies to watchers, and deleting an issue does not recall
