@@ -1,4 +1,4 @@
-> **Version 1.1, 27 November 2026 (version 1.0, for trustee ratification, 11 November 2026).** Version 1.1 changes one boundary: the assistant acts on AI's reading of typed text only once the person confirms it (Managing Director, 27 November 2026). This is the full text the trustees are asked to ratify. Built from the February 2026 text, a Markdown copy of `governance/AI_Usage_Boundaries_Contract.pdf` in the pipeline repository (sha256 `33f7da254abad282…`). The pull request shows each change against that text, and they are listed under "Version history" at the end. Version 1.0 changed no boundaries.
+> **Version 1.1, 27 November 2026 (version 1.0, for trustee ratification, 11 November 2026).** Version 1.1 changes one boundary: the assistant acts on AI's reading of typed text only once the person confirms it, except a reading that someone is under 16, which goes straight to help for under-16s (Managing Director, 27 November 2026; principles 7, 9 and 10). This is the full text the trustees are asked to ratify. Built from the February 2026 text, a Markdown copy of `governance/AI_Usage_Boundaries_Contract.pdf` in the pipeline repository (sha256 `33f7da254abad282…`). The pull request shows each change against that text, and they are listed under "Version history" at the end. Version 1.0 changed no boundaries.
 
 # AI Usage Boundaries: Contract
 
@@ -51,7 +51,7 @@ This contract does not cover:
 
 - Service matching logic (governed by Service Matching Contract)
 - Analytics and logging (governed by Analytics Contract)
-- Safeguarding exits (hard-coded; bypass AI entirely; governed by the Safeguarding Contract)
+- Safeguarding exits (hard-coded; bypass AI entirely, except a reading that someone is under 16, which goes straight to help for under-16s; governed by the Safeguarding Contract)
 - The data enrichment pipeline outside the VA (governed by the Data Enrichment Contract)
 
 ## Where AI Is Used
@@ -82,13 +82,13 @@ Comprehension support explains presented content; it does not introduce new info
 
 ### Free-Text Handling
 
-Boundary: AI may interpret user inputs, but the assistant acts on an interpretation only once the person confirms it, and AI must not infer sensitive circumstances.
+Boundary: AI may interpret user inputs, but the assistant acts on an interpretation only once the person confirms it, except a reading that someone is under 16, which goes straight to help for under-16s. AI must not infer sensitive circumstances.
 
 Rules:
 
 - Free text may signal risk but does not constitute disclosure
 - AI may reflect emotion but must not assign cause or diagnosis
-- High-risk routing (DV, self-harm, crisis) only occurs after user confirmation
+- High-risk routing (DV, self-harm, crisis) only occurs after user confirmation. The one exception is at the age questions: an AI reading that someone is under 16 goes straight to help for under-16s (principle 7)
 - For routine inputs (location, need type), AI may suggest what the person meant; the assistant reflects it back and acts only once the person confirms it (Managing Director, 27 November 2026)
 - For safeguarding-adjacent language, clarification is mandatory
 
@@ -243,7 +243,7 @@ The system is designed so that AI helps users navigate, but humans (through appr
 |---|---|---|
 | Draft (PDF) | February 2026 | Initial contract |
 | 1.0 | November 2026 | Markdown copy. Scope now names the Safeguarding and Data Enrichment Contracts as governing their own areas. Fallback brought up to date: Shelter's published hours (weekdays only); the council's out-of-hours line as the best route outside office hours; StreetLink and 999 added; hours shown on every contact (checked at source, 11 November 2026). No change to any boundary |
-| 1.1 | 27 November 2026 | Free-text handling: AI may suggest what a typed input means, and the assistant reflects it back and acts only once the person confirms it. Replaces "gentle mapping" for routine inputs (Managing Director, 27 November 2026) |
+| 1.1 | 27 November 2026 | Free-text handling: AI may suggest what a typed input means, and the assistant reflects it back and acts only once the person confirms it, except a reading that someone is under 16, which goes straight to help for under-16s. Replaces "gentle mapping" for routine inputs (Managing Director, 27 November 2026). The under-16 exception written into scope, free-text handling and this history to match principles 7, 9 and 10 (technical lead's review, 9 December 2026) |
 
 ## Status
 
