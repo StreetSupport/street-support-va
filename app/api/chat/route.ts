@@ -152,6 +152,25 @@ export async function POST(request: NextRequest) {
     
     // Handle location result from widget
     if (message === '__LOCATION_RESULT__' && locationData) {
+      // Text typed in the postcode box that isn't shaped like a postcode never
+      // goes to the postcode lookup, so it is read here as it would be anywhere
+      // else: the under-16 check and the safety check first, then "not valid"
+      // if neither applies. It is not logged (technical lead's review of #134,
+      // 9 December 2026).
+      const typed = typeof body.typed === 'string' ? body.typed.trim().slice(0, 500) : '';
+      if (typed && !locationData.success) {
+        const under16 = interceptUnder16Age(session, typed);
+        if (under16) {
+          session = { ...session, ...under16.stateUpdates };
+          return reply({ s: encodeState(session), m: under16.text, o: under16.options, e: under16.sessionEnded });
+        }
+        const check = interceptSafetyDisclosure(session, typed);
+        if (check) {
+          session = { ...session, ...check.stateUpdates, aiReading: null, aiScopeReading: null };
+          return reply({ s: encodeState(session), m: check.text, o: check.options, e: check.sessionEnded ?? false, responseType: check.responseType, ms: check.multiSelect });
+        }
+      }
+
       // Log the local authority only. Coordinates are never logged: the
       // Analytics Contract limits geographic analysis to local authority level.
       console.log('[VA] Location result:', JSON.stringify({

@@ -818,7 +818,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     isWMCA?: boolean;
     isScotland?: boolean;
     error?: string;
-  }) => {
+  }, typed?: string) => {
     const epoch = epochRef.current;
     setIsLoading(true);
     try {
@@ -829,7 +829,10 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
         body: JSON.stringify({ 
           s: sessionState, 
           message: '__LOCATION_RESULT__',
-          locationData 
+          locationData,
+          // Text that isn't a postcode goes to our own chat only, for the
+          // under-16 and safety checks (technical lead's review of #134).
+          ...(typed ? { typed } : {}),
         }),
       });
       if (!response.ok) throw new Error('Failed');
@@ -921,7 +924,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     const epoch = epochRef.current;
     const locationData = await callLocationApi({ postcode });
     if (epoch !== epochRef.current) return;
-    await sendLocationResult(locationData);
+    await sendLocationResult(locationData, locationData.error === 'Invalid postcode' ? postcode : undefined);
   };
 
   // ============================================================
