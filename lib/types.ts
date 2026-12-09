@@ -90,6 +90,7 @@ export type GateType =
   | 'C3Q3_AGE'
   | 'C3Q4_GENDER'
   | 'C3Q5_PREGNANCY'
+  | 'C3_DOG'
   | 'C3Q6_ETHNICITY'
   | 'C3Q7_PHYSICAL_HEALTH'
   | 'C3Q8_MENTAL_HEALTH'
@@ -230,6 +231,11 @@ export interface SessionState {
   // of 16 and 17 year olds (Managing Director, 2 and 20 November 2026).
   // Yes true, No false, Prefer not to say or not asked null.
   servedInArmedForces: boolean | null;
+  // "Do you have a dog with you?" Housing route, nowhere tonight or staying
+  // somewhere, after household and gender (Managing Director, 8 and 23 November
+  // and 6 December 2026; design note 3.3).
+  // Yes true, No false, Prefer not to say or not asked null.
+  hasDog: boolean | null;
 
   // Flags
   isSupporter: boolean;
@@ -348,6 +354,8 @@ export interface UserProfile {
   v4Option?: string | null;
   v4Choice?: string | null;
   servedInArmedForces?: boolean | null;
+  // Yes to the dogs question: lifts services tagged people-with-dogs.
+  hasDog?: boolean | null;
   ethnicity?: string | null;
   // Yes, in care now or left care: lifts services tagged care-leavers.
   careExperienced?: boolean;
@@ -392,6 +400,7 @@ export function toUserProfile(session: SessionState): UserProfile {
     v4Option: session.v4Option ?? null,
     v4Choice: session.v4Choice ?? null,
     servedInArmedForces: session.servedInArmedForces ?? null,
+    hasDog: session.hasDog ?? null,
     ethnicity: session.ethnicity ?? null,
     careExperienced: ['YES', 'IN_CARE_NOW', 'LEFT_CARE'].includes(session.careExperience ?? ''),
   };

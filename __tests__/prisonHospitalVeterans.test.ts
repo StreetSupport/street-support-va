@@ -73,9 +73,9 @@ const toAlreadySupported = (situation: SessionState['housingSituation'], profile
   sessionAt('B12_ALREADY_SUPPORTED', adult({ routeType: 'FULL', housingSituation: situation, homeless: true, ...profile }));
 
 // Full route answers after the extra-questions screen: British, no children,
-// male, no convictions, not LGBTQ+. Health is not asked (Managing Director,
+// male, no dog, no convictions, not LGBTQ+. Health is not asked (Managing Director,
 // 2 November 2026). Ends at the results for someone aged 25 or over.
-const AFTER_ARMED_FORCES = ['1', '2', '1', '1', '1', '2'];
+const AFTER_ARMED_FORCES = ['1', '2', '1', '2', '1', '2'];
 
 const PROMISES = [/\bduty\b/i, / must /i, / will (refer|help|house|find|give|get|provide|offer)/i, /\bentitled\b/i, /\bguarantee/i];
 
