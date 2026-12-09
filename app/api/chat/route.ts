@@ -87,6 +87,11 @@ function readTypedAge(message: string): number | null {
   }
   return null;
 }
+/** True if the message is just one of the question's button numbers. */
+function isButtonNumber(message: string, options?: string[]): boolean {
+  const m = message.trim().match(/^(\d{1,2})\.?$/);
+  return !!m && !!options && Number(m[1]) >= 1 && Number(m[1]) <= options.length;
+}
 /** The age band's option number: Under 16, 16-17, 18-24, 25 or over. */
 function ageBandChoice(age: number): number {
   return age < 16 ? 1 : age < 18 ? 2 : age < 25 ? 3 : 4;
@@ -360,7 +365,9 @@ export async function POST(request: NextRequest) {
     // asks the AI: it rests only on what the person states (design note 3.5).
     // A trans answer typed at B4 or B5 gender is passed as typed and never sent
     // to the AI, so it is never read as Male or Female (stateMachine.ts).
-    const isRawGate = isNameGate || session.currentGate === 'B5_NOTICING' || session.currentGate === 'B5_NOT_SURE' || session.currentGate === 'B5_HOUSING_OFFER'
+    // "Was this helpful?" is read by option only, never by the AI: anything
+    // else ends the conversation with nothing recorded.
+    const isRawGate = isNameGate || session.currentGate === 'FEEDBACK_HELPFUL' || session.currentGate === 'FEEDBACK_CONTACT' || session.currentGate === 'B5_NOTICING' || session.currentGate === 'B5_NOT_SURE' || session.currentGate === 'B5_HOUSING_OFFER'
       || heldTransAnswer(session.currentGate, message);
 
     // The Safety from harm route bypasses the AI (Safeguarding Contract 3.3).
@@ -404,6 +411,14 @@ export async function POST(request: NextRequest) {
             : GENDER_GATES.has(session.currentGate)
               ? parseGenderInput(message, currentPhrase?.options, session.currentGate)
               : parseUserInput(message, currentPhrase?.options);
+    // At the age questions a typed age is read before the options are matched,
+    // so a bare "16" reads as 16-17 rather than finding "16" inside "Under 16".
+    // A button number stays a button (technical lead's review of #124,
+    // 8 December 2026).
+    if (confirmedReading === null && AGE_GATES.has(session.currentGate) && !isButtonNumber(message, currentPhrase?.options)) {
+      const age = readTypedAge(message);
+      if (age !== null) parsed = ageBandChoice(age);
+    }
     
     // If parsing failed and we have options, try Claude interpretation, except
     // on the Safety route, at the crisis question and the questions it leads
@@ -588,8 +603,16 @@ function respond(before: SessionState, result: RoutingResult) {
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
     
-    // Log session end for analytics
-    if (result.sessionEnded) {
+    // Log session end for analytics. The record is written when the
+    // conversation reaches "Was this helpful?", so someone who closes the chat
+    // there still leaves one; the two feedback answers follow on their own
+    // line under the same id (technical lead's review of #127, 6 December 2026).
+    const feedbackEnded = result.sessionEnded && (before.currentGate === 'FEEDBACK_HELPFUL' || before.currentGate === 'FEEDBACK_CONTACT');
+    if (feedbackEnded) {
+      console.log('[VA] FEEDBACK:', JSON.stringify({ id: session.sessionId, helpful: session.helpful ?? null, contactIntent: session.contactIntent ?? null }));
+    }
+    const reachedFeedback = session.currentGate === 'FEEDBACK_HELPFUL' && before.currentGate !== 'FEEDBACK_HELPFUL';
+    if ((result.sessionEnded && !feedbackEnded) || reachedFeedback) {
       console.log('[VA] SESSION END:', JSON.stringify({
         id: session.sessionId,
         la: session.localAuthority,

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { EXIT_TAB_TITLE, EXIT_URL, NO_REFERRER_META, SHIFT_WINDOW_MS, TRANSPARENT_ICON, createShiftCounter, performExit, shiftPrompt, shouldReloadOnPageShow } from '@/lib/quickExit';
 import type { ServiceCard } from '@/lib/types';
-import { closeOnPageHide, notifyHost } from '@/lib/hostSignal';
+import { closeOnPageHide, notifyHost, sayOpenAgainOnLoad } from '@/lib/hostSignal';
 
 // True when the VA is shown inside another page's iframe.
 function inFrame(): boolean {
@@ -724,7 +724,10 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
     // Also closed when the page goes away while open: a page that unloads, or
     // reloads and fails, never runs this cleanup.
     const stopWatching = closeOnPageHide(isOpen, window);
-    return () => { stopWatching(); if (isOpen) notifyHost(false, window); };
+    // And open again once the page has loaded, so the website's frame load,
+    // if it comes after, doesn't bring its button back over the VA's exit bar.
+    const stopLoad = sayOpenAgainOnLoad(isOpen, window);
+    return () => { stopWatching(); stopLoad(); if (isOpen) notifyHost(false, window); };
   }, [isOpen]);
 
   // Attach focus trap while open

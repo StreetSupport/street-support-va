@@ -42,7 +42,7 @@ import { housingOptionsBlock, phrase } from './shared';
 import { buildSARCInfo, dvContacts, nationalDVLines, nationalSVLines } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
-import { safetyLocalSections } from './safetyLocal';
+import { childrensServicesIfAgeUnknown, safetyLocalSections } from './safetyLocal';
 
 type Harm = 'DOMESTIC_ABUSE' | 'SEXUAL_VIOLENCE' | 'MODERN_SLAVERY' | 'OTHER';
 
@@ -152,7 +152,16 @@ function modernSlaveryExit(session: SessionState): RoutingResult {
 // Contract 3.3, general exit where gender is not given, applied by analogy). Every national line on the route, 999 first; the person chooses.
 // The domestic abuse and sexual violence lines are the ones the crisis exits
 // already show.
-export function generalSafetyExit(session: SessionState): RoutingResult {
+export function generalSafetyExit(given: SessionState): RoutingResult {
+  // FGM or sexual assault chosen without the agreement in the Yes answer: what
+  // was chosen is set aside here, wherever the general help is reached, so the
+  // local listings and the advice link are those of "Something else" and it is
+  // not kept (Managing Director, 8 December 2026; technical lead's review of
+  // #126, 8 December 2026).
+  const setAside = given.safetyHarm === 'SEXUAL_VIOLENCE' || given.safetyFgm === true
+    ? { safetyHarm: 'OTHER' as const, safetyHarmDetail: null, safetyFgm: false }
+    : null;
+  const session = setAside ? { ...given, ...setAside } : given;
   const supporter = isSupporterAudience(session);
   const lead = supporter
     ? `Here is who can help. They can choose who to contact.`
@@ -177,8 +186,15 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
     // who chooses help now after a sexual assault still sees them without what
     // they chose being used (Managing Director, 8 December 2026).
     buildSARCInfo(session) +
+    // The council's Housing Options for everyone, and Children's Services where
+    // age isn't known, none of which depend on what was chosen, so declining
+    // the agreement loses neither (technical lead's review of #126,
+    // 8 December 2026).
+    `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` +
+    (childrensServicesIfAgeUnknown(session) ? '\n\n' + childrensServicesIfAgeUnknown(session) : '') +
     safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
-  return endSafety(text, 'SAFETY_GENERAL');
+  const r = endSafety(text, 'SAFETY_GENERAL');
+  return setAside ? { ...r, stateUpdates: { ...r.stateUpdates, ...setAside } } : r;
 }
 
 // Entry from the main menu (and, later, the housing safety question).
@@ -237,9 +253,7 @@ export function handleSafetyOkToContinue(session: SessionState, choice: number |
   // What they chose is set aside, so the local listings and the advice link are
   // those of "Something else", and it is not kept.
   if (helpNow && (session.safetyHarm === 'SEXUAL_VIOLENCE' || session.safetyFgm === true)) {
-    const setAside = { safetyHarm: 'OTHER' as const, safetyHarmDetail: null, safetyFgm: false };
-    const r = generalSafetyExit({ ...session, ...setAside });
-    return { ...r, stateUpdates: { ...r.stateUpdates, ...setAside } };
+    return generalSafetyExit(session);
   }
 
   // Yes: the crisis gate's tailored flows, as written. No: help at once.

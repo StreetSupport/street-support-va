@@ -5,7 +5,7 @@
 import type { GateType, SessionState } from '../lib/types';
 import { createSession, processInput, interceptUnder16Age } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
-import { startSafetyRoute, parseSafetyChoice, isSafetyGate } from '../lib/handlers/safety';
+import { startSafetyRoute, parseSafetyChoice, isSafetyGate, generalSafetyExit } from '../lib/handlers/safety';
 import { dvExitFirstShown } from '../test-utils/dvExit';
 import { GALOP, MANKIND, MENS_ADVICE_LINE, NDAH, RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, SDAFMH, SURVIVORS_UK, crisisQuestionFallback } from '../lib/handlers/crisis';
 
@@ -82,6 +82,29 @@ describe('Safety from harm route', () => {
     expect(session.safetyFgm).toBe(false);
     for (const l of ['FEMALE GENITAL MUTILATION (FGM)', 'National Domestic Abuse Helpline', 'Rape Crisis', 'SurvivorsUK', 'FORCED MARRIAGE']) expect(result.text).toContain(l);
     expect(result.text.indexOf('999')).toBeLessThan(result.text.indexOf('National Domestic Abuse Helpline'));
+  });
+
+  // Technical lead's review of #126, 8 December 2026: declining the agreement
+  // loses nothing that doesn't depend on what was chosen.
+  test('FGM or sexual assault, show me help now: Housing Options and Children\'s Services where age isn\'t known', () => {
+    for (const opt of [3, 4]) {
+      const { result } = walk(opt, 2, { localAuthority: 'Wolverhampton' });
+      expect(result.text).toContain('HOUSING OPTIONS');
+      expect(result.text).toContain("CHILDREN'S SERVICES");
+      expect(result.text).toContain("If you're under 18");
+    }
+    // A known adult isn't told "if you're under 18".
+    expect(walk(4, 2, { localAuthority: 'Wolverhampton', ageCategory: '25+' }).result.text).not.toContain("CHILDREN'S SERVICES");
+  });
+
+  test('the general help sets aside a sexual assault however it is reached, so nothing uses what was chosen', () => {
+    const at = sessionAt('SAFETY_OK_TO_CONTINUE', { localAuthority: 'Birmingham', safetyHarm: 'SEXUAL_VIOLENCE' });
+    const r = generalSafetyExit(at);
+    expect(r.stateUpdates?.safetyHarm).toBe('OTHER');
+    expect(r.text).not.toContain('/safety.sexual_violence');
+    const fgm = generalSafetyExit(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'DOMESTIC_ABUSE', safetyFgm: true, safetyHarmDetail: 'FGM' }));
+    expect(fgm.stateUpdates?.safetyFgm).toBe(false);
+    expect(fgm.stateUpdates?.safetyHarmDetail).toBeNull();
   });
 
   test('domestic abuse help now includes the local domestic abuse organisation where the area is known', () => {

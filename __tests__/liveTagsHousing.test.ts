@@ -505,7 +505,7 @@ describe('an ethnicity answer lifts services for ethnic minority communities', (
     test(`${who}: the answer is kept in the conversation and moves on to the next question`, () => {
       const s = answered('C3Q6_ETHNICITY', '5', isSupporter);
       expect(s.ethnicity).toBe('Asian');
-      expect(s.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+      expect(s.currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
     });
   }
 });
@@ -519,8 +519,8 @@ describe('the ethnicity switch (29 November 2026)', () => {
 
     test(`${who}, switch off: the ethnicity question is not asked after gender or pregnancy`, () => {
       delete process.env.VA_ETHNICITY;
-      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
-      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+      expect(answered('C3Q4_GENDER', '1', isSupporter).currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
+      expect(answered('C3Q5_PREGNANCY', '2', isSupporter).currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
     });
 
     test(`${who}, switch off: a stored ethnicity answer lifts nothing`, () => {
@@ -777,7 +777,7 @@ describe('every trans phrase is read as trans before anything else', () => {
         try {
           const s = answered('C3Q4_GENDER', typed, isSupporter);
           expect(s.detailedGender).toBe('Trans Male');
-          expect(s.currentGate).toBe('C3Q7_PHYSICAL_HEALTH');
+          expect(s.currentGate).toBe('C3Q9_CRIMINAL_CONVICTIONS');
         } finally {
           if (saved !== undefined) process.env.VA_ETHNICITY = saved;
         }
