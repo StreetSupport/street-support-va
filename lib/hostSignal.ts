@@ -54,3 +54,24 @@ export function closeOnPageHide(open: boolean, win: PageWindow, targetOrigin?: s
   win.addEventListener('pagehide', onHide);
   return () => win.removeEventListener('pagehide', onHide);
 }
+
+interface LoadingWindow extends FrameWindow {
+  document: { readyState: string };
+  addEventListener: (type: 'load', listener: () => void, options?: { once: boolean }) => void;
+  removeEventListener: (type: 'load', listener: () => void) => void;
+}
+
+/**
+ * While the VA is open, say so again once its page has finished loading. The
+ * website watches the frame's load to bring its button back after a reload, so
+ * if the VA says open before the frame's load (a slow image on the page), the
+ * button would come back over the VA's exit bar while it is still open
+ * (technical lead's review of website #452, 9 December 2026). Returns the
+ * function that stops listening.
+ */
+export function sayOpenAgainOnLoad(open: boolean, win: LoadingWindow, targetOrigin?: string): () => void {
+  if (!open || win.document.readyState === 'complete') return () => {};
+  const onLoad = () => notifyHost(true, win, targetOrigin);
+  win.addEventListener('load', onLoad, { once: true });
+  return () => win.removeEventListener('load', onLoad);
+}

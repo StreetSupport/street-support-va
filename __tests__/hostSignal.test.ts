@@ -1,6 +1,6 @@
 // Telling the website the VA is open (lib/hostSignal.ts).
 
-import { HOST_SIGNAL_TYPE, closeOnPageHide, notifyHost } from '../lib/hostSignal';
+import { HOST_SIGNAL_TYPE, closeOnPageHide, notifyHost, sayOpenAgainOnLoad } from '../lib/hostSignal';
 
 function frameWindow() {
   const sent: { message: unknown; origin: string }[] = [];
@@ -80,6 +80,45 @@ describe('closed when the page goes away while open (technical lead, review of #
     const stop = closeOnPageHide(true, page, 'https://streetsupport.net');
     stop();
     hide();
+    expect(sent).toEqual([]);
+  });
+});
+
+// Technical lead's review of website #452, 9 December 2026: if the VA said open
+// before the frame's load, the website's button came back over the VA's exit bar.
+describe('open again once the page has loaded', () => {
+  function loadingWindow(readyState: string) {
+    const { win, sent } = frameWindow();
+    const listeners: (() => void)[] = [];
+    const page = {
+      ...win,
+      document: { readyState },
+      addEventListener: (_: 'load', l: () => void) => { listeners.push(l); },
+      removeEventListener: (_: 'load', l: () => void) => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); },
+    };
+    return { page, sent, load: () => [...listeners].forEach(l => l()), listeners };
+  }
+
+  test('open while the page is still loading: open is sent again on load', () => {
+    const { page, sent, load } = loadingWindow('interactive');
+    sayOpenAgainOnLoad(true, page, 'https://streetsupport.net');
+    load();
+    expect(sent).toEqual([{ message: { type: HOST_SIGNAL_TYPE, open: true }, origin: 'https://streetsupport.net' }]);
+  });
+
+  test('already loaded, or closed: nothing is watched', () => {
+    for (const [open, state] of [[true, 'complete'], [false, 'loading']] as const) {
+      const { page, listeners } = loadingWindow(state);
+      sayOpenAgainOnLoad(open, page, 'https://streetsupport.net');
+      expect(listeners).toHaveLength(0);
+    }
+  });
+
+  test('once stopped (closed before the page loaded), nothing is sent on load', () => {
+    const { page, sent, load } = loadingWindow('loading');
+    const stop = sayOpenAgainOnLoad(true, page, 'https://streetsupport.net');
+    stop();
+    load();
     expect(sent).toEqual([]);
   });
 });
