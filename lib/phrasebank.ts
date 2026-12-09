@@ -2908,6 +2908,79 @@ Local outreach teams will try to find the person and offer support with:
 The more details you can provide (location, description, best time to find them), the more likely they can help.`
   },
 
+  // ============================================================
+  // PROBLEM REPORTER (components/ReportProblem.tsx, lib/report)
+  // ============================================================
+  // Option A (Managing Director, 6 December 2026): fixed choices only, no free
+// text and no email address. Drafted from this phrasebank only. Pending comparison with the original
+  // phrasebank (CHAR_VA_Phrasebank_v7.md) before release. The type options are
+  // backlog item 82's five choices, in the order of lib/report/types.ts. The
+  // safety confirmation reuses the 999 line from SAFETY_TYPE_OF_HARM and gives
+  // no other guidance: the reporter does not judge anyone's circumstances.
+
+  REPORT_LINK: {
+    text: `Report a problem`
+  },
+
+  // The reporter is for problems with the assistant only. It does not invite
+  // anyone to describe their own situation (Managing Director, 6 December 2026).
+  REPORT_INTRO: {
+    text: `This is for problems with the assistant, like wrong details or something that didn't work. We can't help with your own situation here.
+
+To find support, start a new conversation. If you are in danger right now, call 999.`
+  },
+
+  REPORT_TYPE_QUESTION: {
+    text: `What went wrong?`,
+    options: [
+      "A service's details are wrong or out of date",
+      "The services shown didn't match my answers",
+      "Something didn't work",
+      "Something felt unsafe or upsetting",
+      "Something else"
+    ]
+  },
+
+  REPORT_ATTACH_LABEL: {
+    text: `Send the options I chose, to help find the problem`
+  },
+
+  REPORT_ATTACH_HINT: {
+    text: `This sends the options you picked. It doesn't send anything you typed, your name or where you are.`
+  },
+
+  REPORT_SEND: {
+    text: `Send report`
+  },
+
+  REPORT_CANCEL: {
+    text: `Cancel`
+  },
+
+  REPORT_SENT: {
+    text: `Thank you. Your report has been sent to Street Support. We use reports to fix the assistant, and we can't reply to them.`
+  },
+
+  // No promise of a reply or of anyone acting on it: the report tells us
+  // something in the assistant needs fixing (Managing Director, 6 December 2026).
+  REPORT_SENT_SAFETY: {
+    text: `Thank you. Your report has been sent to Street Support. We use reports to fix the assistant, and we can't reply to them.
+
+To find support, start a new conversation. If you are in danger right now, call 999.`
+  },
+
+  REPORT_FAILED: {
+    text: `Sorry, your report didn't send. Please try again in a moment.`
+  },
+
+  REPORT_CHOOSE_TYPE: {
+    text: `Please choose what went wrong.`
+  },
+
+  REPORT_BACK: {
+    text: `Back to the conversation`
+  },
+
 };
 
 // Helper function

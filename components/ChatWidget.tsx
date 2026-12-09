@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { EXIT_TAB_TITLE, EXIT_URL, NO_REFERRER_META, SHIFT_WINDOW_MS, TRANSPARENT_ICON, createShiftCounter, performExit, shiftPrompt, shouldReloadOnPageShow } from '@/lib/quickExit';
 import type { ServiceCard } from '@/lib/types';
+import ReportProblem from './ReportProblem';
+import { phrasebank } from '@/lib/phrasebank';
 
 // True when the VA is shown inside another page's iframe.
 function inFrame(): boolean {
@@ -506,6 +508,9 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
   const [awaitingPostcode, setAwaitingPostcode] = useState(false);
   // Options ticked so far at a question that takes several answers
   const [ticked, setTicked] = useState<number[]>([]);
+  // The "Report a problem" panel (components/ReportProblem.tsx)
+  const [reportOpen, setReportOpen] = useState(false);
+  const reportLinkRef = useRef<HTMLButtonElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -923,12 +928,16 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
     setLocationMode('none');
     setAwaitingPostcode(false);
     setTicked([]);
+    setReportOpen(false);
     setIsLoading(false);
   }, []);
 
   // Starting a new conversation clears everything too, so a late reply from the
   // old one cannot bring it back.
   const handleRestart = () => clearConversation();
+
+  // Results have been shown: the "Report a problem" link appears from then on.
+  const hasResults = messages.some(m => m.role === 'assistant' && parseServiceContent(m.content).services.length > 0);
 
   // Closing the chat clears the conversation; reopening starts at the crisis gate.
   const handleClose = useCallback(() => {
@@ -1114,8 +1123,18 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
         </div>
       </div>
 
+      {reportOpen && (
+        <div className="flex-1 overflow-y-auto">
+          <ReportProblem
+            sessionState={sessionState}
+            onClose={() => { setReportOpen(false); setTimeout(() => reportLinkRef.current?.focus(), 0); }}
+          />
+        </div>
+      )}
+
       {/* Main Content - light gray background for contrast */}
       <div
+        hidden={reportOpen}
         ref={messagesContainerRef}
         role="log"
         aria-live="polite"
@@ -1271,8 +1290,24 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
         )}
       </div>
 
+      {/* Report a problem: after results and at the end of a conversation
+          (backlog item 82). */}
+      {(hasResults || sessionEnded) && !reportOpen && (
+        <div className="px-4 py-2 bg-white border-t text-right flex-shrink-0" style={{ borderColor: SSN_COLORS.grayBorder }}>
+          <button
+            ref={reportLinkRef}
+            type="button"
+            onClick={() => setReportOpen(true)}
+            className={`text-sm font-semibold underline rounded-sm min-h-[44px] ${FOCUS_RING}`}
+            style={{ color: SSN_COLORS.primary }}
+          >
+            {phrasebank.REPORT_LINK?.text}
+          </button>
+        </div>
+      )}
+
       {/* Session Ended */}
-      {sessionEnded && (
+      {sessionEnded && !reportOpen && (
         <div role="status" className="px-4 py-3 bg-gray-100 border-t border-gray-200 text-center">
           <p className="text-sm font-medium" style={{ color: '#555555' }}>
             This conversation has ended.{' '}
@@ -1288,7 +1323,7 @@ export default function ChatWidget({ isOpen, onClose }: ChatWidgetProps) {
       )}
 
       {/* Input */}
-      {conversationStarted && (
+      {conversationStarted && !reportOpen && (
         <form onSubmit={handleSubmit} className="p-3 bg-white border-t flex-shrink-0" style={{ borderColor: SSN_COLORS.grayBorder }}>
           {awaitingPostcode && !sessionEnded && (
             <p id="ssn-va-postcode-hint" className="text-sm font-medium mb-2" style={{ color: '#555555' }}>

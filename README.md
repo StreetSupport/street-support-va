@@ -62,6 +62,7 @@ npm run dev
    - Add `ANTHROPIC_API_KEY` with your API key
    - Leave `VA_SAFETY_ROUTE` unset until the Safety from harm route's release conditions are met; set it to `on` to offer the route
    - Optional: add `CLAUDE_MODEL` to choose the Claude model (default `claude-sonnet-5-5`). The checks turn thinking off with `between_tools`, which other models may refuse, so change `NO_THINKING` in `lib/claudeClassifiers.ts` with the model
+   - For the problem reporter (`lib/report`): `REPORT_GITHUB_REPO` (the private reports repository, `owner/name`), `REPORT_GITHUB_TOKEN` (can only create issues there), `SENDGRID_API_KEY`, `REPORT_EMAIL_FROM` (a verified SendGrid sender) and `REPORT_EMAIL_TO` (the Managing Director, who reviews every report). Setting up the reports repository is in `ops/va-reports/README.md`
 
 4. Deploy!
 
