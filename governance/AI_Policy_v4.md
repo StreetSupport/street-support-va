@@ -1,4 +1,4 @@
-> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_Nov_2026_v3.0.docx` is derived from it. Replaces AI Policy v2.1a (October 2025). Draft for trustee approval.
+> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_v4.docx` is derived from it. Replaces AI Policy v3 (last updated June 2026). Draft for trustee approval.
 
 **Street Support Network**
 
@@ -6,7 +6,7 @@
 
 # Introduction
 
-This policy sets out how Street Support Network uses artificial intelligence tools responsibly and effectively. It's designed for our team, trustees, partners, and anyone who wants to understand our approach to AI.
+This policy sets out how Street Support Network uses artificial intelligence tools responsibly and effectively. It's designed for our team, trustees, partners and anyone who wants to understand our approach to AI.
 
 We've been using AI across our organisation for over two years, from meeting transcription to our virtual assistant that connects people to local support. This policy captures what we've learned about where AI helps and where human expertise is absolutely essential.
 
@@ -19,7 +19,7 @@ The goal is simple: give our team confidence to use AI safely and effectively, w
 1. **Human-led, AI-supported.** We use AI to save time on routine tasks, never to replace human insight or relationships.
 2. **Fix before you speed.** We audit the process first. No point making a broken system faster.
 3. **Be strategic, not just curious.** We ask "Should we?" before "Can we?"
-4. **Personal data is off-limits.** No identifiable information about people seeking support goes into any AI tool, including Claude Team. Ever.
+4. **Personal data is off-limits.** No identifiable information about people seeking support goes into any AI tool, including Claude Team, apart from what someone types into our virtual assistant (see below).
 5. **Humans sign off.** Everything gets a human check before use, except our virtual assistant, which follows its own safeguards.
 
 ## Traffic Light System
@@ -37,15 +37,21 @@ The goal is simple: give our team confidence to use AI safely and effectively, w
 - External-facing content
 - Aggregated or anonymised data
 - New AI tools or features
-- Operating system or browser features that can capture or interpret on-screen content (for example Windows Copilot Vision, Windows Recall, or similar "screen understanding" tools). These must stay disabled unless the Managing Director confirms that no personal or sensitive data could be visible.
+- Operating system or browser features that can capture or interpret on-screen content (for example Windows Copilot Vision, Windows Recall or similar "screen understanding" tools). These must stay disabled unless the Managing Director confirms that no personal or sensitive data could be visible.
 - Anything that feels even slightly grey
 
 **Red Light: don't do it** (off-limits under this policy)
 
-- Real people's personal information
+- Real people's personal information (see below)
 - Financial data, passwords or access credentials
 - Sensitive or confidential internal material
 - Anything that could harm trust or safety
+
+### What we mean by personal information
+
+In this policy, personal information means details about someone's private life: their home address, personal email or phone, health, money or family, and anything at all about people seeking support. These stay on the Red Light list, apart from what someone types into our virtual assistant (see below).
+
+Work contact details are different. These are the name, role, work email and work phone of people at organisations we list, as published or given to us for their listing. They're still personal data in law, so we handle them with care. They may be used in Claude Team to keep listings accurate.
 
 ## What We Never Do With AI
 
@@ -58,10 +64,9 @@ The goal is simple: give our team confidence to use AI safely and effectively, w
 
 ## Our Virtual Assistant
 
-- **Live now:** IBM WatsonX
-- **In development:** a new assistant built on Claude (Anthropic). It will replace WatsonX once it's ready.
+- Built on Claude (Anthropic). It replaced IBM WatsonX at the platform switch in December 2026.
 - Gives real-time recommendations about local homelessness services
-- Pulls only from verified, regularly updated services
+- Pulls from the services listed on Street Support, which we keep as accurate as we can
 - Always recommends local organisations that provide broader human advice beyond Housing Options
 
 ## Not Sure? Ask.
@@ -91,7 +96,7 @@ We use AI to support our people, not replace them. This policy sets out how we u
 
 We're Street Support Network. We connect people seeking support to help, and help organisations work better together.
 
-AI helps us do that more effectively, but only when it reflects our values, centres human connection, and protects people's dignity. This policy exists so our small team can use AI confidently, knowing what's okay, what's not, and why.
+AI helps us do that more effectively, but only when it reflects our values, centres human connection and protects people's dignity. This policy exists so our small team can use AI confidently, knowing what's okay, what's not and why.
 
 # Our Core Principles
 
@@ -119,7 +124,7 @@ Everything AI generates is reviewed by a human before it's shared externally, ex
 
 We don't brag about using AI. We say: "Our people make this work. AI just helps us do more of what matters."
 
-## Grounded in IBM's Ethical AI Framework
+## Grounded in Principles of Ethical AI
 
 Our approach draws on proven principles: explainability, fairness, robustness, transparency and privacy. This isn't just good practice. It's how we build trust.
 
@@ -133,7 +138,7 @@ Clear boundaries protect everyone:
 - **Assessing, triaging or responding to safeguarding concerns.** Any concern about someone's safety must always go directly to a human.
 - **Negotiating partnerships** or service agreements
 - **Managing emergencies** or crisis situations
-- **Anything involving vulnerable groups** without proper human review
+- **Anything involving people in vulnerable situations** without proper human review
 
 These boundaries are about concerns for a person. They don't cover our virtual assistant's built-in safety routing, which directs people to human help, or reports about faults in the assistant. Both follow the virtual assistant's own safeguarding governance.
 
@@ -158,6 +163,7 @@ AI adds value in these areas, but always with a human in the loop.
 - Calendar scheduling and meeting coordination
 - Meeting transcription and summaries
 - Data entry and basic reporting
+- Checking and organising information about services, with people setting the rules and deciding what goes live
 - Email and template drafts
 
 ## Content Creation
@@ -179,37 +185,27 @@ AI adds value in these areas, but always with a human in the loop.
 We use Claude Code to help write, test and change the code behind our platform and virtual assistant. The same principles apply: AI drafts, people decide.
 
 - Changes to our technology follow our Governance Decision Framework
-- Code, test data and our repositories never contain real personal data. We test with made-up examples.
+- Code and test data never contain information about people seeking support. We test with made-up examples.
 - Passwords, API keys and other credentials are kept out of anything AI tools can read
 - When something goes wrong with the virtual assistant, we describe the problem rather than copying conversations
 
 # Our Virtual Assistant
 
-Given the higher-stakes nature of real-time advice, our virtual assistant follows different protocols from the rest of this policy.
+Because people use it in real time, and some are in difficult situations, our virtual assistant follows different protocols from the rest of this policy.
 
-## Live Now: IBM WatsonX
+## How Our Assistant Works
 
-- **Purpose:** real-time, localised service recommendations for people seeking support
-- Pulls from verified, regularly updated service databases
-- Doesn't collect or store personal information about users
-- Always includes recommendations to local organisations that provide broader human advice beyond Housing Options
-- Where such organisations don't exist locally, we work to establish them or temper AI expectations accordingly
-- Concerning responses are reported straight away to the Managing Director
-
-Detailed governance for the WatsonX assistant is in our [**AI Governance Plan**](https://docs.google.com/document/d/1DGrcPunbIFuzXyHX_8Iu55MKK9s6_ID_/edit?usp=drive_link&ouid=102936981088040016538&rtpof=true&sd=true), which follows IBM's five pillars of responsible AI.
-
-## In Development: Our New Assistant
-
-We're building a replacement assistant on Claude, through Anthropic's API. It isn't live yet. While it's in development, it's tested with made-up examples only.
+Our assistant is built on Claude, through Anthropic's API. It replaced IBM WatsonX at the platform switch in December 2026. We test changes to it with made-up examples, never with real conversations.
 
 It's designed so that:
 
-- It only asks the questions needed for the help someone is looking for. Sensitive questions, such as about health or immigration status, are only asked where the answer changes what we can show them, and people can always choose not to answer.
-- Answers are used during the conversation to find the right services. Conversations aren't stored, and our analytics record categories, not what people typed.
+- It only asks the questions needed for the help someone is looking for. Sensitive questions, such as about sexual orientation or convictions, are only asked where the answer changes what we can show them, and people can always choose not to answer.
+- Answers are used during the conversation to find the right services. We don't store conversations, and our analytics record categories, not what people typed. At the opening question and the advice topic screens, what someone types in their own words goes to Anthropic, to check whether it's about housing or support, or is an advice question. After that, only a message the assistant can't match to an option goes, and anything they type when it asks if there's anything else it can help with. Either way it's one message, and the assistant shows what it understood and acts on it only once the person confirms, except a reading that someone is under 16, which goes straight to help for under-16s. Anthropic keeps it for up to 30 days (up to two years if its safety checks flag it), and its terms say it may not train its models on it.
+- It never writes advice. Advice comes from the reviewed answers on our website. AI only helps work out which question someone is asking.
 - Safety routing is fixed, not left to AI judgement. If someone says they're in danger, the assistant directs them to human help in the same way every time.
 - Its safety behaviour is checked by automated tests every time the code changes.
 
-Its governance documents sit alongside its code. Before it goes live, we'll update this policy and our Data Protection Policy, and complete a data protection impact assessment.
+Its governance documents sit alongside its code. Its draft data protection impact assessment (v1.1) assesses the risk as low, and our Data Protection Policy and Privacy Policy set out how it handles information.
 
 # Data, Email and Cloud Safeguards
 
@@ -236,13 +232,13 @@ We don't connect AI tools to our email or file storage.
 
 Claude Team is our approved AI workspace. It runs under Anthropic's commercial terms with a data processing agreement, and our data isn't used to train its models. Use your Street Support Network account in our Claude Team workspace for all Street Support Network work. Personal or free AI accounts must not be used.
 
-The Red Light list still applies in Claude Team. If personal information gets into it by mistake, delete the chat and follow our Incident Response steps below.
+The Red Light list still applies in Claude Team. If personal information gets into it by mistake, delete the chat and follow our Incident Response steps below. Work contact details may be used to keep listings accurate (see What we mean by personal information). Delete any chat that holds them within 30 days of finishing the piece of work, and check monthly for any you've missed.
 
 ## The Key Principle
 
 If someone has access to sensitive data they shouldn't, AI makes it searchable through natural conversation. We fix permissions first, then consider AI connections.
 
-Our no-personal-data approach keeps everyday AI use outside the scope of personal data processing (see our **Data Protection Policy** for full details). If personal information accidentally gets into an AI tool, report it immediately to the Managing Director and follow our existing data breach procedures.
+Apart from work contact details used to keep listings accurate, we keep personal information out of everyday AI use (see our **Data Protection Policy** for full details). If personal information accidentally gets into an AI tool, report it immediately to the Managing Director and follow our existing data breach procedures.
 
 ## GDPR Compliance
 
@@ -253,7 +249,7 @@ All AI use must comply with UK GDPR, particularly given our work with people in 
 ## Human Review Process
 
 - Everything AI produces gets reviewed before external use and follows our [**Information, Communication and Social Media Policy**](https://docs.google.com/document/d/1uvcMNlG3o_SxDeU8CltH_MqYK95338sA/edit?usp=drive_link&ouid=102936981088040016538&rtpof=true&sd=true) approval processes
-- We fact-check claims, align with our tone of voice, and check for bias
+- We fact-check claims, align with our tone of voice and check for bias
 - We review AI-generated content for warmth, clarity and sensitivity, because the way we speak can make a real difference to how safe and supported someone feels
 - Content must sound authentically like Street Support Network
 - All outputs must reflect our values and brand guidelines
@@ -277,7 +273,7 @@ We're open about our AI principles and safeguards when building partnerships, de
 
 ## Per Output (specific documents)
 
-We disclose AI use only when legally required, relevant for verification, or directly asked.
+We disclose AI use only when legally required, relevant for verification or directly asked.
 
 # Accessibility and Inclusion
 
@@ -311,8 +307,8 @@ We share what works, and what doesn't, as part of how we already work together.
 
 If you're unsure about anything, ask. We'd rather have too many questions than one preventable mistake.
 
-This policy is a living document that grows with our experience. It's here to protect people and enable innovation, not block it. We update it when something significant changes, such as adopting a new tool or our new virtual assistant going live.
+This policy is a living document that grows with our experience. It's here to protect people and enable innovation, not block it. We update it when something significant changes, such as adopting a new tool or a big change to our virtual assistant.
 
 *This policy reflects our values of compassion, collaboration and practical solutions. It aligns with our mission to connect people to help and help organisations work better together.*
 
-*Version 3.0, November 2026*
+*Version 4, December 2026*
