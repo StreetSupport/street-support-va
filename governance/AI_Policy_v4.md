@@ -232,7 +232,7 @@ We don't connect AI tools to our email or file storage.
 
 Claude Team is our approved AI workspace. It runs under Anthropic's commercial terms with a data processing agreement, and our data isn't used to train its models. Use your Street Support Network account in our Claude Team workspace for all Street Support Network work. Personal or free AI accounts must not be used.
 
-The Red Light list still applies in Claude Team. If personal information gets into it by mistake, delete the chat and follow our Incident Response steps below. Work contact details may be used to keep listings accurate (see What we mean by personal information).
+The Red Light list still applies in Claude Team. If personal information gets into it by mistake, delete the chat and follow our Incident Response steps below. Work contact details may be used to keep listings accurate (see What we mean by personal information). Delete any chat that holds them within 30 days of finishing the piece of work, and check monthly for any you've missed.
 
 ## The Key Principle
 
@@ -307,7 +307,7 @@ We share what works, and what doesn't, as part of how we already work together.
 
 If you're unsure about anything, ask. We'd rather have too many questions than one preventable mistake.
 
-This policy is a living document that grows with our experience. It's here to protect people and enable innovation, not block it. We update it when something significant changes, such as adopting a new tool or our new virtual assistant going live.
+This policy is a living document that grows with our experience. It's here to protect people and enable innovation, not block it. We update it when something significant changes, such as adopting a new tool or a big change to our virtual assistant.
 
 *This policy reflects our values of compassion, collaboration and practical solutions. It aligns with our mission to connect people to help and help organisations work better together.*
 

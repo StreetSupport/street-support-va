@@ -222,7 +222,7 @@ Operational refinement within existing boundaries does not require trustee re-ap
 
 Three items for the meeting on Tuesday 17 November 2026. None changes the virtual assistant's safeguarding behaviour.
 
-1. **AI Policy v4, for approval.** A full refresh of AI Policy v3 (June 2026). It covers both the live WatsonX assistant and the new assistant in development, adds how we use AI to build and change our technology, names Claude Team as our approved AI workspace, and removes review commitments that were not proportionate for a small team. The policy is now reviewed when something significant changes, such as the new assistant going live.
+1. **AI Policy v4, for approval.** A full refresh of AI Policy v3 (June 2026). It covers both the live WatsonX assistant and the new assistant in development, adds how we use AI to build and change our technology, names Claude Team as our approved AI workspace, and removes review commitments that were not proportionate for a small team. The policy is now reviewed when something significant changes, such as the new assistant going live. *Since then (December 2026): v4 describes the assistant as it is from the switch, replacing WatsonX, and is reviewed when something significant changes, such as a big change to our virtual assistant.*
 2. **Claude Team, for noting.** Street Support Network is moving its AI use to a Claude Team workspace under Anthropic's commercial terms and data processing agreement. No personal data about people seeking support goes into it.
 3. **Claude Use and Issue Reporting Note, for noting.** Records how Claude is used and how faults in the new assistant are reported and fixed without using conversation content. Proposed as a Tier 2 decision for the technical lead.
 

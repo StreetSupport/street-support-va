@@ -85,7 +85,7 @@ Virtual assistant issue reports contain no information about the person using th
 
 | **Item**                     | **Action**                                                                                                                                        |
 |------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| Data Protection Policy and DPIA | Confirm Anthropic is named as processor for the new virtual assistant before it goes live. Staff use of Claude is a separate piece of work (Managing Director, 23 November 2026). Neither document is held in this repository. For the assistant, drafts name it: the DPIA v1.1 (pipeline PR #251) and the Data Protection Policy and Privacy Policy v4 drafts (pipeline PR #253). |
+| Data Protection Policy and DPIA | Done: Anthropic is named as processor for the assistant (DPIA v1.1, pipeline PR #251) and for staff use of Claude (staff use DPIA, pipeline PR #257), and in the Data Protection Policy and Privacy Policy v4 drafts (pipeline PR #253) for both (9 December 2026). |
 | AI Policy                    | Done: AI Policy v4 describes the assistant as it is from the switch, replacing WatsonX (8 December 2026). |
 | Hosting provider             | Confirm the production host is named as a processor. The README describes deployment to Vercel. The drafts above describe "our hosting provider" without naming it; its safeguard for processing outside the UK and whether its logs hold IP addresses are with the technical lead. |
 | Repository visibility        | This repository is public. Virtual assistant issue reports must not be filed as GitHub issues here. Confirm where tickets from the website form are stored. |
@@ -95,7 +95,7 @@ Virtual assistant issue reports contain no information about the person using th
 
 ## 7. Failure modes
 
-- **Misclassified safety reports.** Descriptions will be loose, so Claude Code treats unclear reports as safety-related.
+- **Misclassified safety reports.** Descriptions will be loose. A person reads each report first and decides whether it concerns safety (section 4.3), so Claude Code doesn't make that call.
 - **Issues that won't reproduce.** Some intermittent issues may not reproduce from a description. These are investigated as a documented exception, with a named person and a recorded reason, and never by pasting conversation content into Claude.
 - **Personal details slip through.** A reporter may still include them. Claude Code does not repeat them in analysis, commits or test files, and flags the report for redaction.
 - **Crisis gate regressions.** A plausible fix can weaken the gate elsewhere. Human review under the Safeguarding Contract is the control.
