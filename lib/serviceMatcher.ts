@@ -74,7 +74,6 @@ interface DVOrg {
   hours?: string;
   oohNote?: string;
   website?: string;
-  text_whatsapp?: string;
 }
 
 interface ImmigrationOrg {
@@ -176,11 +175,12 @@ const defaultOrgsByLA: Record<string, DefaultOrg[]> = Object.fromEntries(
   Object.entries(endpointsData)
     .filter(([key]) => key !== '_metadata')
     .map(([la, data]) => {
-      const entry = data as { housingOptions: { name: string; phone: string; website: string } };
+      const entry = data as { housingOptions: { name: string; phone: string; phoneOOH?: string; website: string } };
       const orgs: DefaultOrg[] = [
         {
           name: entry.housingOptions.name,
           phone: entry.housingOptions.phone,
+          phoneOOH: entry.housingOptions.phoneOOH || null,
           website: entry.housingOptions.website,
           description: "Council housing team, if homeless or at risk",
           isCouncil: true
@@ -239,7 +239,7 @@ const youthOrgs: DefaultOrg[] = [
 // HELPER FUNCTIONS
 // ============================================================
 
-function normalizeLA(la: string | null): string {
+export function normalizeLA(la: string | null): string {
   if (!la) return '';
   return la.toLowerCase().replace(/\s+/g, '').replace('cityof', '');
 }
@@ -717,11 +717,22 @@ const SAFETY_SUB_BY_HARM: Record<string, string | null> = {
   OTHER: null,
 };
 
+// Sex work services sit under Safety from harm with no subcategory, tagged for
+// sex workers (Platform Scope v4). The sexual violence route includes them as
+// candidates (Service Matching and Questions Design Note, Safety pathway;
+// Managing Director, 8 November 2026; VA backlog item 92). The assistant never
+// identifies anyone as a sex worker: they are listed, not asked about.
+function isSexWorkListing(s: Service): boolean {
+  return s.category.parent === 'safety-from-harm' && s.category.sub === '' && s.client_groups.includes('sex-workers');
+}
+
 export function getSafetyFromHarmServices(harm: string | null | undefined, profile: UserProfile): MatchedService[] {
   const sub = harm ? SAFETY_SUB_BY_HARM[harm] : null;
-  const constraints = sub ? { 'safety-from-harm': [sub] } : undefined;
+  const withSexWork = harm === 'SEXUAL_VIOLENCE';
+  const constraints = sub && !withSexWork ? { 'safety-from-harm': [sub] } : undefined;
   return liveThenFixed(() => {
     const found = getServicesByCategory(profile.localAuthority, ['safety-from-harm'], undefined, constraints)
+      .filter(s => !withSexWork || s.category.sub === sub || isSexWorkListing(s))
       .filter(s => matchesGender(s, profile.gender));
     return rankServices(found, profile, 5);
   });
@@ -831,13 +842,23 @@ export function getYouthOrgs(profile: UserProfile): DefaultOrg[] {
   return orgs;
 }
 
+// Each helpline's own hours, read 2 December 2026: Shelter England, Monday to
+// Friday 8am to 5pm (england.shelter.org.uk/get_help/helpline); Shelter
+// Scotland, Monday to Friday 9am to 5pm, closed on bank holidays
+// (scotland.shelter.org.uk/get_help/helpline). Technical lead's review of #106.
+export function shelterHours(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND'): string {
+  return jurisdiction === 'SCOTLAND'
+    ? 'free, Monday to Friday 9am to 5pm; closed on bank holidays'
+    : 'free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays';
+}
+
 export function getShelterInfo(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND'): DefaultOrg {
   if (jurisdiction === 'SCOTLAND') {
     return {
       name: "Shelter Scotland",
       phone: "0808 800 4444",
       website: "https://scotland.shelter.org.uk",
-      description: "Free housing advice helpline"
+      description: "Free housing advice helpline (Monday to Friday 9am to 5pm; closed on bank holidays)"
     };
   }
   return {
@@ -851,8 +872,10 @@ export function getShelterInfo(jurisdiction: 'ENGLAND' | 'SCOTLAND' = 'ENGLAND')
 export function getStreetLinkInfo(): DefaultOrg {
   return {
     name: "StreetLink",
-    phone: "0300 500 0914",
-    website: "https://streetlink.org.uk",
+    // Web only: StreetLink has no phone line (original phrasebank v7;
+    // Managing Director, 1 December 2026).
+    phone: null,
+    website: "https://thestreetlink.org.uk",
     description: "Alert local outreach teams to help someone sleeping rough"
   };
 }

@@ -287,7 +287,7 @@ const live = process.env.RUN_LIVE_CLAUDE_TESTS === '1' && !!process.env.ANTHROPI
   });
 
   test('advice check matches a topic', async () => {
-    await expect(detectAdviceQuestion('if my mate lets me kip on his settee, does that count?')).resolves.toEqual(expect.stringMatching(/^ADVICE_/));
+    await expect(detectAdviceQuestion('if my mate lets me kip on his settee, does that count?')).resolves.toEqual(expect.stringMatching(/^[a-z]+\.[a-z_]+$/));
     expect(errorSpy).not.toHaveBeenCalled();
   });
 });

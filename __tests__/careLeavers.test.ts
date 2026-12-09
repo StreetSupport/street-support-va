@@ -157,6 +157,23 @@ describe('who is asked', () => {
 });
 
 describe('16 and 17', () => {
+  test('16 or 17 in Birmingham with a social worker: the youth route\'s Housing Options shows the plain daytime line', () => {
+    const text = results(sixteen({ localAuthority: 'Birmingham', socialServices: 'Yes' }), ['3']);
+    const ho = text.slice(text.indexOf('HOUSING OPTIONS'));
+    expect(ho).toContain('0121 303 7410');
+    expect(ho.split('\n\n')[0]).not.toContain('0121 303 2296');
+  });
+
+  test('16 or 17 in Birmingham, not in care: Housing Options shows the plain daytime line, not the adults-only out-of-hours number', () => {
+    // Birmingham's out-of-hours line is "if you are aged 18 or over"; the line
+    // for 17 and under is on the Children's Services card (technical lead's
+    // review of #121, 6 December 2026).
+    const text = results(sixteen({ localAuthority: 'Birmingham', socialServices: 'Yes' }), ['4']);
+    const ho = text.slice(text.indexOf('HOUSING OPTIONS'));
+    expect(ho).toContain('0121 303 7410');
+    expect(ho.split('\n\n')[0]).not.toContain('0121 303 2296');
+  });
+
   test('in care now, looked after by Birmingham, living in Wolverhampton: their worker, Birmingham Children\'s Services with out of hours, then Wolverhampton Housing Options, the youth navigator and Shelter', () => {
     const text = results(sixteen(), ['1', BIRMINGHAM]);
     inOrder(text, E1, "CHILDREN'S SERVICES", "Birmingham Children's Trust", BIRMINGHAM_CS, WOLVERHAMPTON_HO, NAVIGATOR, SHELTER);
@@ -457,7 +474,7 @@ describe('confirmed leaving care teams', () => {
     sandwell: ['Care Experienced Team', '0121 569 8565 (out of hours: 0121 569 3100)\n'],
     solihull: ['Next Steps team', '0121 717 1473 (option 1) (Monday to Friday, 9am to 5pm)\n'],
     walsall: ['Transition and Leaving Care Hub', '01922 650575\n'],
-    wolverhampton: ['REACH Leaving Care Team', '01902 551155\nAsk to speak to a Duty Worker\nhttps://www.wolveschildrenincare.com/\n'],
+    wolverhampton: ['REACH Leaving Care Team', '01902 551155\nAsk to speak to a Duty Worker.\nhttps://www.wolveschildrenincare.com/\n'],
   };
   const TEAM_PHONES: Record<string, string> = {
     birmingham: '0121 464 1229', coventry: '024 7678 7808', dudley: '01384 813223', sandwell: '0121 569 8565',
@@ -487,7 +504,7 @@ describe('confirmed leaving care teams', () => {
 
   test.each(both)('Wolverhampton shows the Duty Worker note after the number (supporter %s)', isSupporter => {
     for (const text of [results(nineteen({ isSupporter }), ['1', WOLVERHAMPTON]), results(sixteen({ isSupporter }), ['2', WOLVERHAMPTON])]) {
-      expect(text).toContain('REACH Leaving Care Team\n01902 551155\nAsk to speak to a Duty Worker\n');
+      expect(text).toContain('REACH Leaving Care Team\n01902 551155\nAsk to speak to a Duty Worker.\n');
     }
   });
 
