@@ -62,6 +62,19 @@ Analytics operate at:
 
 A count of ethnicity by council area and census group is permitted, for reach and equity, with the purpose stated to the person when asked (Data Minimisation and Lawful Basis Note v2.0, section 6). Counts that could point to an individual are left out of reports.
 
+**The store for totals** (VA backlog item 107; Data Minimisation and Lawful Basis Note v2.2, section 9; Managing Director, 2 and 6 December 2026).
+
+1. **What is kept.** When a conversation ends, the assistant adds 1 to monthly totals for its council area: one of the seven West Midlands councils, or Elsewhere. The totals hold no session id, nothing typed and no time finer than the month. They are kept in a database of their own, separate from the session record. Every value comes from a fixed list; anything else is counted as not stated.
+2. **No two sensitive answers together.** Ethnicity, immigration status, recourse to public funds, gender and the kind of safety or crisis exit are each counted on their own, by area. Need is counted with route and outcome, and never for a conversation that ended at a safety or crisis exit.
+3. **Whether they'll get in touch (`contactIntent`).** After Yes or Partly to "Was this helpful?", the assistant asks whether they expect to get in touch with any of the support suggested: Yes, Maybe or No. These are fixed options, never typed. The answer is kept with the structured rating, on its own line under the same random id as the session record, and counted in the totals by area (Data Minimisation and Lawful Basis Note v2.2, section 9).
+4. **When counting starts.** Only once the opening line tells people their answers are counted anonymously, and only for conversations that were shown that line. Earlier answers are never counted.
+5. **Access.** Only the Managing Director and the technical lead can read the raw totals. The assistant writes with a database user that can only add to them.
+6. **Storage and reporting.** Totals are reported monthly, by area, on the WMCA tracker. Reports leave out any small number that could point to someone (Data Minimisation and Lawful Basis Note v2.2, section 9). WMCA and local authority partners see reported totals only, never the store.
+7. **Keeping and deleting.** Monthly totals are kept for 14 months, matching the Google Analytics data used in the other reporting to WMCA, then deleted from the store, and from backups as they expire. The store's hosting, administrative access, write history and backups are recorded in the data protection impact assessment. The write history and backups could, for someone with administrative access, rebuild one conversation's answers. This is recorded there as a remaining risk, kept low by restricted access and by the separation of knowledge between Street Support Network, WMCA and frontline providers (Managing Director, 6 December 2026).
+8. **Accuracy.** A conversation deliberately sent again can be counted twice. The totals promise no volumes, so this is accepted, and reports do not present them as exact counts of people.
+
+Not counted from the session record: services opened and contacted, pathway position, and conversations closed before an end is recorded.
+
 **Required Event Types**
 
 **Routing Events**
@@ -265,6 +278,6 @@ Monitoring: quarterly review of feedback volume by LA and terminal type (aggrega
 | 1.1         | February 2026 | Amendment 1: Feedback Collection Exception. Bounded exception for post-session free-text feedback with de-linked storage, PII scrubbing, and access controls. Structured feedback (post-session rating) confirmed as permitted within session data. |
 | 1.2         | March 2026    | Amendment 2: Operational Intelligence Exception. Three enumerated session-level fields (accessLocation, returnUser, returnOutcome) added with documented purpose and lawful basis.                                                                  |
 | 2.0         | March 2026    | Consolidated contract. Baseline and both amendments merged into single document. Service engagement events added (card expand tracking, link click tracking). PII scrubbing appendix absorbed into feedback section.                                |
-| 2.1         | November 2026 | Amendment 3 consolidated: session records and how long they are kept; answers added by the Data Minimisation and Lawful Basis Note v2.0 kept only as counts; ethnicity counted by council area and census group, small counts left out of reports (Managing Director, 8 November 2026) |
+| 2.1         | November 2026 | Amendment 3 consolidated: session records and how long they are kept; answers added by the Data Minimisation and Lawful Basis Note v2.0 kept only as counts; ethnicity counted by council area and census group, small counts left out of reports (Managing Director, 8 November 2026). 6 December 2026: the store for totals, including `contactIntent`, monthly reporting, keeping for 14 months, access and accuracy (VA backlog item 107; Managing Director) |
 
 *Governance contract │ Version 2.1 │ November 2026*

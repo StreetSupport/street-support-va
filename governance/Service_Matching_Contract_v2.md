@@ -73,7 +73,7 @@ A service that is not selected is not hidden. It stays one tap away. (Part 3, ob
 The VA applies a service's own stated eligibility. (Part 3, objective O4, citing PLATFORM-STATES-VA-GATES)
 
 **A service is excluded only where all three hold:**
-1. an established hard gate applies, and the service states the restriction in terms;
+1. an established hard gate applies, and the service states the restriction in terms (a women's or men's service, or one for "adults", counts as stated: gates A and B);
 2. the person has answered the matching question;
 3. the answer clearly falls outside the restriction. (Part 3, 3.3)
 
@@ -87,7 +87,7 @@ The VA applies a service's own stated eligibility. (Part 3, objective O4, citing
 **Where restrictions come from:**
 - **In the West Midlands:** from population tags and a reviewed record of restrictions and age ranges, produced before launch. Each entry rests on a quotation from the service's own text and is checked by a named person. (MD, 11 November 2026)
 - **Elsewhere:** only a statement in terms in the listing text, under an established hard gate, counts. (MD, 11 November 2026; Part 3, 3.3)
-- "Women only" and "open only to" are statements in terms. "Especially", "mainly" and "designed for" never exclude. A focus tag never excludes. (Part 3, 3.3)
+- "Women only" and "open only to" are statements in terms, and so is a women's or men's service or one for "adults" (gates A and B, MD, 23 November 2026). "Especially", "mainly" and "designed for" never exclude. A focus tag never excludes. (Part 3, 3.3)
 - A restriction applies only where it covers the whole service. In a combined V4 record, a restriction in one section does not exclude the record. Different provision is its own listing (DELIVERY-NOT-A-SERVICE). (Part 3, section 4)
 
 **What counts as a restriction** (MD, 11 November 2026, from the West Midlands reading pass). A service's stated relationship to a group is one of four kinds. Its own words decide which:
@@ -109,6 +109,7 @@ A population tag alone does not say which kind applies. The reviewed record does
 - **A condition recorded outside the established hard gates may affect selection, but does not create a new ground for exclusion.** The hard gates in this section stay a closed list.
 - **A condition that cannot be represented reliably is not applied.** Its wording is shown in "How to get it", and it is listed for review. It is never simplified into a different rule.
 - "Adults" means 18 and over: a service for adults is not shown to 16 and 17 year olds (MD, 23 November 2026). Other implied ages are not applied; any other reading of a service's age is its own entry in the reviewed restriction record.
+- **On the Safety from harm route, only gate B applies** (MD, 20 November 2026; confirmed 9 December 2026). A 16 or 17 year old still sees local services for adults there, below Children's Services. Domestic abuse in law starts at 16, many safety services take 16 and 17 year olds, and a safety route should not hide one that may. Under-16s leave the conversation for Childline and Children's Services, as everywhere.
 
 **Confidence.** Only explicit, stated service data may exclude. Anything weaker excludes nothing. (v2.0, simplified as Part 3 section 2 proposed: problem 9)
 
