@@ -1236,14 +1236,14 @@ Some services are for people expecting a baby, so this helps me show them the ri
 
 Some services are run by and for particular communities. If you tell us your ethnicity, we can show you those. It's up to you.
 
-1. White (British)
-2. White (Other)
-3. Black (African)
-4. Black (Caribbean)
-5. Asian
-6. Mixed or Multiethnic Groups
+1. White British (English, Welsh, Scottish, Northern Irish or British)
+2. White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)
+3. Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)
+4. Black or Black British (African, Caribbean, or any other Black background)
+5. Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)
+6. Other ethnic group (including Arab)
 7. Prefer not to say`,
-    options: ["White (British)", "White (Other)", "Black (African)", "Black (Caribbean)", "Asian", "Mixed or Multiethnic Groups", "Prefer not to say"]
+    options: ["White British (English, Welsh, Scottish, Northern Irish or British)", "White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)", "Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)", "Black or Black British (African, Caribbean, or any other Black background)", "Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)", "Other ethnic group (including Arab)", "Prefer not to say"]
   },
 
   C3Q6_ETHNICITY__SUPPORTER: {
@@ -1251,14 +1251,14 @@ Some services are run by and for particular communities. If you tell us your eth
 
 Some services are run by and for particular communities. If you tell us their ethnicity, we can show you those. It's up to you.
 
-1. White (British)
-2. White (Other)
-3. Black (African)
-4. Black (Caribbean)
-5. Asian
-6. Mixed or Multiethnic Groups
+1. White British (English, Welsh, Scottish, Northern Irish or British)
+2. White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)
+3. Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)
+4. Black or Black British (African, Caribbean, or any other Black background)
+5. Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)
+6. Other ethnic group (including Arab)
 7. Prefer not to say`,
-    options: ["White (British)", "White (Other)", "Black (African)", "Black (Caribbean)", "Asian", "Mixed or Multiethnic Groups", "Prefer not to say"]
+    options: ["White British (English, Welsh, Scottish, Northern Irish or British)", "White, other (Irish, Gypsy or Irish Traveller, Roma, or any other White background)", "Asian or Asian British (Indian, Pakistani, Bangladeshi, Chinese, or any other Asian background)", "Black or Black British (African, Caribbean, or any other Black background)", "Mixed or multiple ethnic groups (for example White and Black Caribbean, White and Asian)", "Other ethnic group (including Arab)", "Prefer not to say"]
   },
 
   C3Q7_PHYSICAL_HEALTH: {

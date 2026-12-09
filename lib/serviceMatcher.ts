@@ -365,7 +365,8 @@ function matchesAge(clientGroups: string[], ageCategory: string | null): boolean
 }
 
 // The C3Q6 answers, as stored, that lift services for ethnic minority communities.
-const ETHNIC_MINORITY_ANSWERS = ['White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed'];
+// Any answer except White British lifts (Managing Director, 9 November 2026).
+const ETHNIC_MINORITY_ANSWERS = ['White Other', 'Asian', 'Black', 'Mixed', 'Other'];
 
 /**
  * Calculate match score for a service based on profile

@@ -283,8 +283,10 @@ function afterPregnancy(session: SessionState): RoutingResult {
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
-  // Option 7, prefer not to say, stores null
-  const ethOptions: (string | null)[] = ['White British', 'White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed', null];
+  // The five census groups, with White British kept apart for the lift rule
+  // (Managing Director, 9 November and 6 December 2026; backlog item 90).
+  // Option 7, prefer not to say, stores null.
+  const ethOptions: (string | null)[] = ['White British', 'White Other', 'Asian', 'Black', 'Mixed', 'Other', null];
   const eth = choice ? (ethOptions[choice - 1] ?? null) : null;
 
   // Health is not asked (see afterPregnancy).
