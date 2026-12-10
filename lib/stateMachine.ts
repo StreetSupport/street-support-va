@@ -6,6 +6,7 @@
 // - Restructured terminal output with clear hierarchy
 // - Trauma-informed language, Shelter as safety net
 
+import { parseStrictChoice } from './handlers/crisis';
 import { getPhrase } from './phrasebank';
 import { getPronouns } from './utils/pronouns';
 import { cleanPreferredName, withNameBeforeFullStop } from './utils/preferredName';
@@ -21,6 +22,7 @@ import {
   getSpecialistOrgs,
   getYouthOrgs,
   getShelterInfo,
+  shelterHours,
   getStreetLinkInfo,
   getOpFortitudeInfo,
   getServicesForNeed,
@@ -35,7 +37,7 @@ import {
   handleCrisisUnder16Location,
   handleCrisisFireFloodLocation,
   handleDVGenderAsk,
-  handleDVChildrenAsk,
+  handleDVChildrenOffer,
   handleSAGenderAsk,
 } from './handlers/crisis';
 import { isSafetyRouteEnabled } from './safetyRouteSwitch';
@@ -43,7 +45,9 @@ import { handleSafetyTypeOfHarm, handleSafetyOkToContinue, isSafetyGate, parseSa
 import { firstOption, partsFor, visibleFirstOptions, type FirstOptionId } from './data/v4Categories';
 import { buildUnder16Exit, childrenServicesData } from './handlers/shared';
 import { getServicePool } from './data/servicePool';
-import { DIGNITY_OFFER, HOUSING_OFFER_OPTIONS, NOTICING_UNCLEAR, noticingDangerLine, noticingUnclear, awarenessLine, housingOfferText, isDignityChoice, noticingMultiSelect, noticingOptions, noticingOutcome, noticingText, parseNoticing, takesNoticingStep, NO_PLACE_TO_START, notSureMultiSelect, notSureOptions, notSureOutcome, notSureText } from './noticing';
+import { getPlacesPool } from './data/placesToStart';
+import { placesText, youthProvisionFor, youthProvisionText } from './placeToStart';
+import { DIGNITY_OFFER, HOUSING_OFFER_OPTIONS, NOTICING_UNCLEAR, noticingDangerLine, noticingUnclear, awarenessLine, housingOfferText, isDignityChoice, noticingMultiSelect, noticingOptions, noticingOutcome, noticingText, parseNoticing, takesNoticingStep, noPlaceToStart, notSureMultiSelect, notSureOptions, notSureOutcome, notSureText, type PlaceToStartReason } from './noticing';
 import {
   handleLocationConsent,
   handleLocationPostcode,
@@ -89,8 +93,10 @@ import {
   handleCareCouncil,
 } from './handlers/sectionC';
 import { careSections } from './handlers/careLeavers';
+import { areaSlug } from './data/websiteAdvice';
+import { findHelpUrl, adviceAfterHousingSituation, adviceAfterQuestion, adviceAfterTypedConfirm, adviceAfterTopic, adviceSituationAnswer, adviceSituationConfirm, adviceTopicChosen, adviceTopicMenu, pendingFirstOption, readMoreBlock } from './handlers/advice';
 import {
-  handleTerminalAdditionalNeeds,
+  handleTerminalAdditionalNeeds, handleFeedbackHelpful, handleFeedbackContact,
   handleEscalationLevel1,
   handleEscalationLevel2,
 } from './handlers/terminal';
@@ -109,6 +115,8 @@ export function createSession(sessionId: string): SessionState {
     accessLocation: null,
     returnUser: null,
     returnOutcome: null,
+    helpful: null,
+    contactIntent: null,
     housingOptionsInvolvement: null,
     housingSituation: null,
     localAuthority: null,
@@ -569,19 +577,44 @@ function nextProfileQuestion(session: SessionState, after?: 'age' | 'gender' | '
   return finishWithResults(session, session.notSureAware ? awarenessLine(session) : undefined);
 }
 
-// The in-person route for "not sure where to start": a place to start where
-// one can be offered; the assistant cannot read them yet (work item 20), so
-// for now the line and the first question again (Managing Director,
-// 8 November 2026), without "not sure where to start", so it cannot lead
-// round in a circle (#73 review; Managing Director, 26 November 2026).
-function notSureInPerson(session: SessionState, updates: Partial<SessionState>): RoutingResult {
+// The in-person route for "not sure where to start" (design paper 3.5;
+// Managing Director, 30 November 2026). Age first, because it decides what is
+// offered: the under-16 exit, youth provision for 16 and 17 year olds, or a
+// place to start. Where age is already known, straight to the offer.
+function notSureInPerson(session: SessionState, updates: Partial<SessionState>, reason: PlaceToStartReason): RoutingResult {
+  if (session.ageCategory) return placeToStartOffer({ ...session, ...updates }, reason);
+  const ask = phrase('B5_PROFILE_AGE', session.isSupporter);
+  return { ...ask, stateUpdates: { ...updates, currentGate: 'B5_PROFILE_AGE', placeToStartReason: reason } };
+}
+
+// What a person is offered on the in-person route, once age is known. Youth
+// provision in the borough for 16 and 17 year olds; otherwise places to start
+// within 5 km, read this turn (liveReadGates.ts, placesReadThisTurn). Where
+// there is none, the honest line and the first question again, without "not
+// sure where to start", so it cannot lead round in a circle (#73 review).
+function placeToStartOffer(session: SessionState, reason: PlaceToStartReason): RoutingResult {
+  const cleared: Partial<SessionState> = { placeToStartReason: null, ageCategory: session.ageCategory };
+  const additionalNeeds = getPhrase('TERMINAL_ADDITIONAL_NEEDS', session.isSupporter);
+  const ending = (text: string): RoutingResult => ({
+    text: `${text}${additionalNeeds?.text ?? ''}`,
+    options: additionalNeeds?.options,
+    stateUpdates: { ...cleared, currentGate: 'TERMINAL_ADDITIONAL_NEEDS' as const, terminalOutcome: 'place_to_start' },
+    sessionEnded: false,
+  });
+  if (session.ageCategory === '16-17') {
+    const youth = youthProvisionFor(session.localAuthority);
+    if (youth.length > 0) return ending(youthProvisionText(youth, session));
+  }
+  const pool = getPlacesPool();
+  const places = pool?.status === 'ready' ? pool.places : [];
+  if (places.length > 0) return ending(placesText(places, reason, session.isSupporter));
   const menu = firstQuestionWithoutNotSure(session);
-  return { ...menu, text: `${NO_PLACE_TO_START}\n\n${menu.text}`, stateUpdates: { ...menu.stateUpdates, ...updates, notSureInPersonShown: true } };
+  return { ...menu, text: `${noPlaceToStart(session.isSupporter)}\n\n${menu.text}`, stateUpdates: { ...menu.stateUpdates, ...cleared, notSureInPersonShown: true } };
 }
 
 // The first question with "not sure where to start" left off. It is the last
 // option, so the others keep their numbers.
-function firstQuestionWithoutNotSure(session: SessionState): RoutingResult {
+export function firstQuestionWithoutNotSure(session: SessionState): RoutingResult {
   const menu = phrase('B5_MAIN_SUPPORT_NEED', session.isSupporter);
   const all = menu.options ?? [];
   if (!/not sure where to start/i.test(all[all.length - 1] ?? '')) return menu;
@@ -668,9 +701,14 @@ const nationalFallbacks: Record<string, Array<{name: string; phone?: string; web
   ]
 };
 
+// Find Help on the new website opens at the area's centre with the category
+// chosen, the same form as the website's own advice pages. The old address
+// (/<area>/find-help/category/) does not exist on the new website.
 function buildSSNBrowseLink(displayName: string, la: string, categoryKey: string): string {
-  const slug = la.toLowerCase().replace(/\s+/g, '-');
-  return `https://streetsupport.net/${slug}/find-help/category/?category=${categoryKey}`;
+  const slug = areaSlug(la);
+  if (slug) return findHelpUrl(slug, categoryKey, null);
+  const fallback = la.toLowerCase().replace(/\s+/g, '-');
+  return `https://streetsupport.net/${fallback}/find-help/category/?category=${categoryKey}`;
 }
 
 function buildNationalFallbacksBlock(fallbacks: Array<{name: string; phone?: string; website: string; description: string}>): string {
@@ -932,7 +970,16 @@ function routeNoticeToLeave(session: SessionState, choice: number): RoutingResul
 // Clear hierarchy: First Step -> Outreach -> Local Support -> Specialist -> Youth -> Safety Net
 // ============================================================
 
+// Every results screen links back to the matching advice question ("Read more
+// about this"), so services lead to advice as advice leads to services (design
+// note section 17). Never on the Safety route.
 function buildTerminalServices(session: SessionState): TerminalResult {
+  const result = buildServicesResults(session);
+  const more = readMoreBlock(session);
+  return more ? { ...result, text: `${result.text}\n\n${more}` } : result;
+}
+
+function buildServicesResults(session: SessionState): TerminalResult {
   // Check if this is a non-housing need
   const housingRelatedNeeds = ['Emergency Housing'];
   if (session.supportNeed && !housingRelatedNeeds.includes(session.supportNeed)) {
@@ -1079,6 +1126,10 @@ function buildTerminalServices(session: SessionState): TerminalResult {
       text += `HOUSING OPTIONS\n`;
       text += `---------------\n`;
       text += `${councilOrg.name}\n`;
+      // The plain daytime number: a council's out-of-hours line can be for
+      // adults only (Birmingham's is "if you are aged 18 or over"), and the
+      // out-of-hours line for 17 and under is on the Children's Services card
+      // above (technical lead's review of #121, 6 December 2026).
       if (councilOrg.phone) text += `${councilOrg.phone}\n`;
       if (councilOrg.website) text += `${councilOrg.website}\n`;
       // No staff referral line here: for 16 and 17 year olds it sits under
@@ -1095,7 +1146,7 @@ function buildTerminalServices(session: SessionState): TerminalResult {
     text += `---------------------\n`;
     text += `If ${theyre} finding it hard to get through to services, or ${they}'d like to talk through ${possessive} options with someone, Shelter's helpline is there for ${pronoun}:\n\n`;
     text += `${shelter.name}\n`;
-    text += `${shelter.phone} (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)\n`;
+    text += `${shelter.phone} (${shelterHours(session.jurisdiction)})\n`;
     text += `${shelter.website}\n\n`;
     text += `They can explain ${possessive} rights, help ${pronoun} prepare for conversations with the council, and support ${pronoun} if things aren't going well.\n\n`;
 
@@ -1139,7 +1190,8 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   if (councilOrg) {
     text += `${councilOrg.name}\n`;
     if (councilOrg.phone) {
-      text += `${councilOrg.phone}\n`;
+      // 16 and 17: the plain daytime line, as on the youth route above.
+      text += `${is16_17 ? councilOrg.phone : councilPhoneLine(councilOrg)}\n`;
     }
     if (councilOrg.website) {
       text += `${councilOrg.website}\n`;
@@ -1184,7 +1236,9 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   // ----------------------------------------
   // STREETLINK - If rough sleeping (urgent outreach)
   // ----------------------------------------
-  if (session.sleepingSituation?.toLowerCase().includes('rough')) {
+  // StreetLink covers England and Wales only (its own about page), so it is
+  // left out in Scotland (technical lead's review of #106, 2 December 2026).
+  if (session.sleepingSituation?.toLowerCase().includes('rough') && session.jurisdiction !== 'SCOTLAND') {
     text += `OUTREACH SUPPORT\n`;
     text += `----------------\n`;
     text += `${streetLink.name}\n`;
@@ -1406,7 +1460,7 @@ function buildTerminalServices(session: SessionState): TerminalResult {
   text += `---------------------\n`;
   text += `If ${theyre} finding it hard to get through to services, or ${they}'d like to talk through ${possessive} options with someone, Shelter's helpline is there for ${pronoun}:\n\n`;
   text += `${shelter.name}\n`;
-  text += `${shelter.phone} (free, Monday to Friday 8am to 5pm; closed at weekends and on bank holidays)\n`;
+  text += `${shelter.phone} (${shelterHours(session.jurisdiction)})\n`;
   text += `${shelter.website}\n\n`;
   text += `They can explain ${possessive} rights, help ${pronoun} prepare for conversations with the council, and support ${pronoun} if things aren't going well.\n\n`;
   
@@ -1710,13 +1764,49 @@ export function interceptUnder16Age(session: SessionState, input: string): Routi
 // MAIN ROUTING
 // ============================================================
 
+// The council's housing line with its out-of-hours number, as the fire and flood exit shows it, so someone with
+// nowhere to stay in the evening is not given only a line that is closed (2 December 2026).
+function councilPhoneLine(org: { phone: string | null; phoneOOH?: string | null }): string {
+  // The out-of-hours number on its own line, so the card gives it its own call
+  // button (technical lead's review of #121, 6 December 2026).
+  return org.phoneOOH && org.phoneOOH !== org.phone ? `${org.phone}\n${org.phoneOOH} (out of hours)` : `${org.phone}`;
+}
+
+const FEEDBACK_GATES = new Set(['FEEDBACK_HELPFUL', 'FEEDBACK_CONTACT']);
+// "Was this helpful?" has full-sentence options, so a single typed "yes",
+// "partly" or "no" counts too. Only the whole answer is read: no loose match,
+// so "not sure" is still not read as No (technical lead's review of #127,
+// 8 December 2026).
+function feedbackWord(gate: string, input: string): number | null {
+  if (gate !== 'FEEDBACK_HELPFUL') return null;
+  const w = input.toLowerCase().replace(/[^a-z ]/g, '').trim();
+  return w === 'yes' ? 1 : w === 'partly' ? 2 : w === 'no' ? 3 : null;
+}
+
 export function processInput(session: SessionState, input: string): RoutingResult {
+  const result = processInputAtGate(session, input);
+  // The in-person route's reason belongs to its age question only. Once the
+  // conversation moves anywhere else (another need, "Look for services using
+  // what I know so far", skipping the question), it is cleared, so a later age
+  // answer on another route is not taken as the in-person route (technical
+  // lead's review of #102, 6 December 2026).
+  const next = result.stateUpdates?.currentGate ?? session.currentGate;
+  if (session.placeToStartReason && next !== 'B5_PROFILE_AGE' && !('placeToStartReason' in (result.stateUpdates ?? {}))) {
+    return { ...result, stateUpdates: { ...result.stateUpdates, placeToStartReason: null } };
+  }
+  return result;
+}
+
+function processInputAtGate(session: SessionState, input: string): RoutingResult {
   const gate = session.currentGate;
   const p = getPhrase(gate, session.isSupporter);
   // The Safety route reads only a chosen option, never a keyword (safety.ts).
   const choice = isSafetyGate(gate) ? parseSafetyChoice(input, p?.options)
     : gate === 'B6_HOMELESSNESS_STATUS' ? parseHousingSituationInput(input, p?.options)
     : GENDER_GATES.has(gate) ? parseGenderInput(input, p?.options, gate)
+    // The feedback questions read a number or an option's own words only, no
+    // loose match: "not sure" is not read as No (technical lead's review of #127).
+    : FEEDBACK_GATES.has(gate) ? (parseStrictChoice(input, p?.options) ?? feedbackWord(gate, input))
     : parseUserInput(input, p?.options);
   
   switch (gate) {
@@ -1743,7 +1833,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
       return handleDVGenderAsk(session, choice);
 
     case 'DV_CHILDREN_ASK':
-      return handleDVChildrenAsk(session, choice);
+      return handleDVChildrenOffer(session, choice);
 
     // ========================================
     // SA ROUTING (handlers in lib/handlers/crisis.ts)
@@ -1765,11 +1855,8 @@ export function processInput(session: SessionState, input: string): RoutingResul
     // ========================================
     case 'GATE1_INTENT':
       switch (choice) {
-        case 1: // Advice
-          return {
-            ...phrase('B4_ADVICE_TOPIC_SELECTION', session.isSupporter),
-            stateUpdates: { currentGate: 'B4_ADVICE_TOPIC_SELECTION', intentType: 'ADVICE' }
-          };
+        case 1: // Advice: the website's answers (design note section 17)
+          return adviceTopicMenu(session);
         case 2: // Help connecting
           return {
             ...phrase('GATE2_ROUTE_SELECTION', session.isSupporter),
@@ -1785,36 +1872,48 @@ export function processInput(session: SessionState, input: string): RoutingResul
       }
     
     // ========================================
-    // ADVICE MODE
+    // ADVICE: the website's answers (lib/handlers/advice.ts)
     // ========================================
-    case 'B4_ADVICE_TOPIC_SELECTION':
-      // Map selection to advice content
-      const adviceKeys: Record<number, string> = {
-        1: 'ADVICE_PRIORITY_NEED',
-        2: 'ADVICE_EVICTION_RISK_PREVENTION',
-        3: 'ADVICE_COUNCIL_PROCESS',
-        4: 'ADVICE_REGISTER_SOCIAL_HOUSING',
-        5: 'ADVICE_LANDLORD_PRESSURE_OR_NOTICE_ENGLAND',
-        6: 'ADVICE_LEGALLY_HOMELESS'
-      };
-      const adviceKey = adviceKeys[choice || 6] || 'ADVICE_COUNCIL_PROCESS';
-      const adviceContent = getPhrase(adviceKey, session.isSupporter);
-      const boundary = getPhrase('ADVICE_BOUNDARY', session.isSupporter);
-      const bridge = getPhrase('ADVICE_BRIDGE', session.isSupporter);
-      
+    case 'ADVICE_TOPIC': {
+      const topic = adviceTopicChosen(choice);
+      if (!topic) return adviceTopicMenu(session);
+      if (topic === 'safety') {
+        // Safety from harm keeps its own controls: the Safety route, or the
+        // crisis question while the route's switch is off. No website advice is
+        // shown there (design note section 17, decision 3).
+        if (!isSafetyRouteEnabled()) {
+          return { ...phrase('GATE0_CRISIS_DANGER', session.isSupporter), stateUpdates: { currentGate: 'GATE0_CRISIS_DANGER' } };
+        }
+        const r = startSafetyRoute(session);
+        return { ...r, stateUpdates: { ...r.stateUpdates, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', needCount: session.needCount + 1 } };
+      }
+      return adviceAfterTopic(session, topic);
+    }
+
+    case 'ADVICE_HOUSING_SITUATION':
+      return adviceAfterHousingSituation(session, choice);
+
+    case 'ADVICE_SITUATION_CONFIRM': {
+      const answer = adviceSituationAnswer(session, choice);
+      if (!answer) return adviceSituationConfirm(session) ?? phrase('B5_MAIN_SUPPORT_NEED', session.isSupporter);
       return {
-        text: `${adviceContent?.text}\n\n${boundary?.text}\n\n${bridge?.text}`,
-        options: bridge?.options,
-        stateUpdates: { currentGate: 'ADVICE_BRIDGE' },
-        sessionEnded: false
+        ...phrase('B5_MAIN_SUPPORT_NEED', session.isSupporter),
+        stateUpdates: { ...answer, currentGate: 'B5_MAIN_SUPPORT_NEED', adviceTopic: null },
       };
-    
+    }
+
+    case 'ADVICE_QUESTION':
+      return adviceAfterQuestion(session, choice);
+
+    case 'ADVICE_TYPED_CONFIRM':
+      return adviceAfterTypedConfirm(session, choice);
+
     case 'ADVICE_BRIDGE':
       switch (choice) {
         case 1: // Connect to services
           return phrase('GATE2_ROUTE_SELECTION', session.isSupporter);
         case 2: // Another question
-          return phrase('B4_ADVICE_TOPIC_SELECTION', session.isSupporter);
+          return adviceTopicMenu(session);
         case 3: // Done
           const goodbye = getPhrase('TERMINAL_GOODBYE', session.isSupporter);
           return {
@@ -1938,10 +2037,26 @@ export function processInput(session: SessionState, input: string): RoutingResul
       const userType = userTypes[choice || 1];
       const isSupporter = userType === 'SUPPORTER' || userType === 'PROFESSIONAL';
       
-      // Go straight to support need - age/gender asked later only if needed
+      // From a situation question, ask once whether it applies before going on
+      // (Managing Director, 1 December 2026).
+      if (session.intentType === 'ADVICE') {
+        const confirm = adviceSituationConfirm({ ...session, userType, isSupporter });
+        if (confirm) return { ...confirm, stateUpdates: { ...confirm.stateUpdates, userType, isSupporter } };
+      }
+
+      // Go straight to support need - age/gender asked later only if needed.
+      // From advice, "Connect me to support services" goes straight to the same
+      // need, so the first question isn't asked again (design note section 17).
+      const fromAdvice = session.intentType === 'ADVICE' ? pendingFirstOption(session) : null;
+      const optionNumber = fromAdvice ? visibleFirstOptions().findIndex(o => o.id === fromAdvice) + 1 : 0;
+      if (optionNumber > 0) {
+        const at = { ...session, currentGate: 'B5_MAIN_SUPPORT_NEED' as const, userType, isSupporter, adviceTopic: null };
+        const r = processInput(at, String(optionNumber));
+        return { ...r, stateUpdates: { userType, isSupporter, adviceTopic: null, ...r.stateUpdates } };
+      }
       return {
         ...phrase('B5_MAIN_SUPPORT_NEED', isSupporter),
-        stateUpdates: { currentGate: 'B5_MAIN_SUPPORT_NEED', userType, isSupporter }
+        stateUpdates: { currentGate: 'B5_MAIN_SUPPORT_NEED', userType, isSupporter, adviceTopic: null }
       };
     
     case 'B5_MAIN_SUPPORT_NEED': {
@@ -1996,7 +2111,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
         // not offered the noticing question (3.5), so they go to the in-person
         // route.
         const ns = { v4Option: 'not-sure', v4Choice: null, supportNeed: 'V4:not-sure', needCount, unclearCount: 0 };
-        if (session.isSupporter) return notSureInPerson(session, ns);
+        if (session.isSupporter) return notSureInPerson(session, ns, 'not-sure');
         return { text: notSureText(), options: notSureOptions(), multiSelect: notSureMultiSelect(), stateUpdates: { currentGate: 'B5_NOT_SURE', noticingAsked: true, ...ns } };
       }
 
@@ -2075,7 +2190,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
       if (!picked) {
         // Ask once more; after that, the in-person route, so no one is held here.
         if (session.unclearCount >= 1) {
-          const r = notSureInPerson(session, { unclearCount: 0 });
+          const r = notSureInPerson(session, { unclearCount: 0 }, 'not-sure');
           return { ...r, text: `${noticingDangerLine(session.isSupporter)}\n\n${r.text}` };
         }
         return { text: `${noticingUnclear(session.isSupporter)}\n\n${notSureText()}`, options: notSureOptions(), multiSelect: notSureMultiSelect(), stateUpdates: { currentGate: 'B5_NOT_SURE', unclearCount: session.unclearCount + 1 } };
@@ -2089,7 +2204,7 @@ export function processInput(session: SessionState, input: string): RoutingResul
         const r = startSafetyRoute(session);
         return { ...r, stateUpdates: { ...r.stateUpdates, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', unclearCount: 0 } };
       }
-      if (outcome.kind === 'in-person') return notSureInPerson(session, { unclearCount: 0 });
+      if (outcome.kind === 'in-person') return notSureInPerson(session, { unclearCount: 0 }, outcome.reason);
       // Housing, or the first pressure ticked that has a topic: as if chosen on
       // the first question. "Not sure" was counted as the need, so it is not
       // counted twice.
@@ -2123,12 +2238,6 @@ export function processInput(session: SessionState, input: string): RoutingResul
       return { text: more?.text ?? '', options: more?.options, stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', unclearCount: 0 } };
     }
 
-    case 'B5A_ADVICE_TYPE':
-      const adviceOptions = ['Advice:Benefits', 'Advice:Debt', 'Advice:Employment', 'Advice:Immigration', 'Advice:Health', 'Advice:Legal', 'Advice:General'];
-      const adviceSub = choice ? adviceOptions[choice - 1] : null;
-      const adviceSession = { ...session, adviceSubcategory: adviceSub };
-      return routeToNextProfileQuestion(adviceSession);
-
     // ============================================================
     // CATEGORY-SPECIFIC PROFILING GATES
     // ============================================================
@@ -2152,6 +2261,16 @@ export function processInput(session: SessionState, input: string): RoutingResul
       let mappedProfAge = profAge;
       if (profAge === '25 or over') mappedProfAge = '25+';
       const profYouthFlag = choice === 2;
+
+      // The in-person route: age decides what is offered (placeToStartOffer).
+      // An answer that cannot be read asks again, so no one is offered a place
+      // without an age.
+      if (session.placeToStartReason) {
+        if (!mappedProfAge) {
+          return { ...phrase('B5_PROFILE_AGE', session.isSupporter), stateUpdates: { currentGate: 'B5_PROFILE_AGE' } };
+        }
+        return placeToStartOffer({ ...session, ageCategory: mappedProfAge }, session.placeToStartReason);
+      }
 
       // Emergency Housing, 16 or 17: ask whether they are in care or have a
       // social worker, on every route. It decides whether their worker or duty
@@ -2192,8 +2311,10 @@ export function processInput(session: SessionState, input: string): RoutingResul
       return routeToNextProfileQuestion(sessionWithGender, 'gender');
     
     case 'B5_PROFILE_LGBTQ': {
-      // 1 = Yes, 2 = No, 3 = Prefer not to say
-      const lgbtqValue = choice === 1 ? true : (choice === 2 ? false : null);
+      // 1 = Yes (a statement of consent), 2 = No, 3 = Prefer not to say.
+      // Recorded as yes or nothing, never no (Data Minimisation Note, section 6,
+      // the offer form; Managing Director, 6 December 2026, option A).
+      const lgbtqValue = choice === 1 ? true : null;
       if (lgbtqValue === true) {
         return {
           ...phrase('LGBTQ_SPECIALIST_ASK', session.isSupporter),
@@ -2471,6 +2592,12 @@ export function processInput(session: SessionState, input: string): RoutingResul
     // ========================================
     case 'TERMINAL_ADDITIONAL_NEEDS':
       return handleTerminalAdditionalNeeds(session, choice);
+
+    case 'FEEDBACK_HELPFUL':
+      return handleFeedbackHelpful(session, choice);
+
+    case 'FEEDBACK_CONTACT':
+      return handleFeedbackContact(session, choice);
     
     // ========================================
     // ESCALATION
@@ -2543,7 +2670,8 @@ export function processLocationInput(session: SessionState, locationData: Locati
         latitude: locationData.latitude || null,
         longitude: locationData.longitude || null,
         locationMethod,
-        jurisdiction
+        jurisdiction,
+        jurisdictionKnown: true
       }
     };
   }
@@ -2561,7 +2689,8 @@ export function processLocationInput(session: SessionState, locationData: Locati
       latitude: locationData.latitude || null,
       longitude: locationData.longitude || null,
       locationMethod,
-      jurisdiction
+      jurisdiction,
+      jurisdictionKnown: true
     }
   };
 }

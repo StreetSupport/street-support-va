@@ -47,6 +47,7 @@ import {
   interceptUnder16Age,
 } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
+import { dvExitFirstShown } from '../test-utils/dvExit';
 
 // Helper: create session at specific gate with profile data
 function sessionAt(gate: GateType, profile: Partial<SessionState> = {}): SessionState {
@@ -391,7 +392,7 @@ describe('Domestic Abuse Disclosure', () => {
         isSupporter: true,
         userType: 'SUPPORTER',
       });
-      const result = select(session, childrenOption);
+      const result = childrenOption === 2 ? dvExitFirstShown(session) : select(session, childrenOption);
       return {
         variant: `${dvGender} / children=${childrenOption === 1 ? 'yes' : 'no'}`,
         ends999: result.text.trim().endsWith(NINE_NINE_NINE),
@@ -418,7 +419,7 @@ describe('Domestic Abuse Disclosure', () => {
         isSupporter: false,
         userType: 'SELF',
       });
-      const result = select(session, childrenOption);
+      const result = childrenOption === 2 ? dvExitFirstShown(session) : select(session, childrenOption);
       return !result.text.includes(NINE_NINE_NINE);
     });
     // Every DV SELF exit must include the 999 line.
@@ -642,6 +643,26 @@ describe('Fire/Flood Emergency', () => {
     expect(hasShelter).toBe(true);
   });
 
+  // The age is not known at this exit (the crisis question comes first), so
+  // Birmingham's adults-only out-of-hours line shows its under-18 number
+  // (Managing Director, 6 December 2026).
+  test('Birmingham: the out-of-hours line says it is for 18 and over, with the under-18 number', () => {
+    const result = select(sessionAt('CRISIS_FIRE_FLOOD_LOCATION'), 2);
+    expect(result.text).toContain('Out of hours: 0121 303 2296 (18+ only. Under 18: 0121 675 4806)');
+  });
+
+  // Needs #120's data (Dudley's note), so tested here where both meet.
+  test('Dudley: the daytime number is not repeated as the out-of-hours number', () => {
+    const result = select(sessionAt('CRISIS_FIRE_FLOOD_LOCATION'), 4);
+    expect(result.text).toContain('The same number reaches the emergency housing team out of hours');
+    expect(result.text).not.toMatch(/out of hours: 0300 555 2345/i);
+  });
+
+  test('somewhere else: the way to find the local council', () => {
+    const result = select(sessionAt('CRISIS_FIRE_FLOOD_LOCATION'), 8);
+    expect(result.text).toContain('https://www.gov.uk/find-local-council');
+  });
+
 });
 
 // =============================================================================
@@ -778,9 +799,12 @@ describe('Non-Housing Terminal Path', () => {
 
 describe('DV Pregnancy Path', () => {
 
-  test('DV children question includes pregnancy wording', () => {
+  // Pregnancy taken out of the DV children question (Managing Director,
+  // 26 November 2026): one topic per question, as the original phrasebank
+  // required, and pregnancy changed nothing on this route. Added 11 March 2026.
+  test('DV children question asks about children only', () => {
     const phrase = getPhrase('DV_CHILDREN_ASK', false);
-    expect(phrase?.text?.toLowerCase()).toContain('pregnant');
+    expect(phrase?.text?.toLowerCase()).not.toContain('pregnant');
   });
 
   test('answering yes to DV children question routes to children-specific exit', () => {
@@ -988,7 +1012,7 @@ describe('LGBTQ+ Specialist Follow-up', () => {
     expect(result.stateUpdates.lgbtq).toBe(true);
   });
 
-  test('answering No to LGBTQ sets lgbtq false and skips specialist ask', () => {
+  test('answering No to LGBTQ records nothing (yes or nothing, never no) and skips specialist ask', () => {
     const session = sessionAt('B5_PROFILE_LGBTQ', {
       supportNeed: 'Emergency Housing',
       ageCategory: '25+',
@@ -999,7 +1023,7 @@ describe('LGBTQ+ Specialist Follow-up', () => {
     const result = select(session, 2); // No
     expect(result.stateUpdates.currentGate).not.toBe('B5_PROFILE_LGBTQ');
     expect(result.stateUpdates.currentGate).not.toBe('LGBTQ_SPECIALIST_ASK');
-    expect(result.stateUpdates.lgbtq).toBe(false);
+    expect(result.stateUpdates.lgbtq).toBeNull();
   });
 
   test('answering Prefer not to say to LGBTQ sets lgbtq null and skips specialist ask', () => {
@@ -1492,7 +1516,7 @@ describe('Quick route: age for housing, under-16 exit, Children\'s Services firs
     const { result } = converse([...quickHousing(WOLVERHAMPTON), '2', '3', '6', '2']); // not sure about social worker; sleeping rough or nowhere tonight, no Housing Options
     expect(result.text).toContain('make a StreetLink alert');
     expect(result.text).toContain('OUTREACH SUPPORT');
-    expect(result.text).toContain('https://streetlink.org.uk');
+    expect(result.text).toContain('https://thestreetlink.org.uk');
     expect(result.text.indexOf('Children\'s Services or a social worker')).toBeLessThan(result.text.indexOf('HOUSING OPTIONS'));
   });
 

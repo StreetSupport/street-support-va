@@ -11,6 +11,7 @@
 import { getPhrase } from '../phrasebank';
 import type { SessionState, RoutingResult, GateType } from '../types';
 import endpointsData from '../data/housing-pathway-endpoints.json';
+import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 
 export function phrase(key: string, audience: 'SELF' | 'SUPPORTER' | 'PROFESSIONAL' | null | boolean): RoutingResult {
   const p = getPhrase(key, audience);
@@ -43,6 +44,77 @@ export const childrenServicesData = Object.fromEntries(
     .filter(([key]) => key !== '_metadata')
     .map(([la, data]) => [la, (data as { childrenServices: { name: string; phone: string; phoneOOH?: string; website: string } }).childrenServices])
 ) as Record<string, { name: string; phone: string; phoneOOH?: string; website: string }>;
+
+// Council contacts by Local Authority, for blocks shown inside results and exits.
+type Contact = {
+  name: string; phone: string; phoneOOH?: string; website: string;
+  phoneOption?: string; phoneHours?: string; phoneOOHNote?: string; phoneNote?: string;
+};
+
+const housingOptionsData = Object.fromEntries(
+  Object.entries(endpointsData)
+    .filter(([key]) => key !== '_metadata')
+    .map(([la, data]) => [la, (data as { housingOptions: Contact }).housingOptions])
+) as Record<string, Contact>;
+
+const childrenServicesFull = Object.fromEntries(
+  Object.entries(endpointsData)
+    .filter(([key]) => key !== '_metadata')
+    .map(([la, data]) => [la, (data as { childrenServices: Contact }).childrenServices])
+) as Record<string, Contact>;
+
+// Everything the data holds about a number: menu option, hours, notes (such as
+// Birmingham's adult-only out-of-hours line). A menu option is left out for
+// Children's Services: the Managing Director decided on 26 November 2026 to
+// leave Walsall's "option 2" out, so the number stays right if the menu changes.
+function contactLines(c: Contact, withOption: boolean): string {
+  const main = [c.phone, withOption ? c.phoneOption : undefined].filter(Boolean).join(', ');
+  const lines = [c.name, c.phoneHours ? `${main} (${c.phoneHours})` : main];
+  if (c.phoneNote) lines.push(c.phoneNote);
+  if (c.phoneOOH) lines.push(`Out of hours: ${c.phoneOOH}${c.phoneOOHNote ? ` (${c.phoneOOHNote})` : ''}`);
+  lines.push(c.website);
+  return lines.join('\n');
+}
+
+function isSelf(session: SessionState): boolean {
+  return !session.isSupporter && session.userType !== 'SUPPORTER' && session.userType !== 'PROFESSIONAL';
+}
+
+/**
+ * The council's Children's Services, as the original phrasebank (v7.1) added
+ * to every "children: yes" domestic abuse exit and the child-at-risk exit
+ * (restored, Managing Director, 26 November 2026). Where the area isn't known
+ * yet (the crisis question comes first), the way to find it.
+ */
+export function childrensServicesBlock(session: SessionState): string {
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  const cs = childrenServicesFull[la];
+  const whose = isSelf(session) ? 'your' : 'their';
+  const body = cs
+    ? contactLines(cs, false)
+    // A short name on its own line, then the link, so the widget reads it as a
+    // card (technical lead's review of #105, 2 December 2026).
+    : `Ask ${whose} local council for Children's Services\nhttps://www.gov.uk/find-local-council`;
+  return `\n\nCHILDREN'S SERVICES\n${body}`;
+}
+
+/** The council's Housing Options team, or the way to find it. */
+export function housingOptionsBlock(session: SessionState): string {
+  const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
+  const ho = housingOptionsData[la];
+  return ho ? contactLines(ho, true) : `${isSelf(session) ? 'Your' : 'Their'} local council's housing team\nhttps://www.gov.uk/find-local-council`;
+}
+
+/** Heading for the Housing Options block, in the right voice. */
+export function housingOptionsHeading(session: SessionState): string {
+  return isSelf(session) ? "YOUR COUNCIL'S HOUSING OPTIONS TEAM" : "THE COUNCIL'S HOUSING OPTIONS TEAM";
+}
+
+/** Puts a block straight after an exit's opening paragraph. */
+export function afterOpening(text: string, block: string): string {
+  const i = text.indexOf('\n\n');
+  return i < 0 ? text + block : text.slice(0, i) + block + text.slice(i);
+}
 
 export function buildUnder16Exit(session: SessionState): RoutingResult {
   const la = session.localAuthority?.toLowerCase().replace(/\s+/g, '') || '';
@@ -86,6 +158,14 @@ export function buildUnder16Exit(session: SessionState): RoutingResult {
 
   // Childline
   text += getPhrase('UNDER16_EXIT_CHILDLINE_FOR_YOUNG_PERSON', session.userType)?.text || '';
+
+  // The children and young people's sexual assault service, where the area is
+  // one it covers: a child who has been assaulted may never choose the sexual
+  // violence option (Managing Director, 4 December 2026).
+  const cyp = safeguardingEndpoints.sarc.under_18;
+  if (cyp.covers.includes(la)) {
+    text += `UNDER 18 SEXUAL ASSAULT SERVICE\n${cyp.name}\n${cyp.phone} (${cyp.availability})\n${cyp.url}\n${cyp.referral_note}\n\n`;
+  }
 
   // NSPCC and warm sign-off — included for SELF and SUPPORTER, excluded for
   // PROFESSIONAL per Supporter and Professional Language Review v1.1 §1.4.

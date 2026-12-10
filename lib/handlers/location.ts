@@ -93,7 +93,12 @@ export function handleLocationConfirm(session: SessionState, choice: number | nu
         locationMethod: 'MANUAL',
         localAuthority: null,
         latitude: null,
-        longitude: null
+        longitude: null,
+        // The nation goes with the area: picking a West Midlands council
+        // after a Scottish postcode must not keep Scotland's lines
+        // (technical lead's review of #106, 6 December 2026).
+        jurisdiction: 'ENGLAND',
+        jurisdictionKnown: false
       }
     };
   }
@@ -116,7 +121,12 @@ export function handleLocationOutsideWMCA(session: SessionState, choice: number 
         locationMethod: 'MANUAL',
         localAuthority: null,
         latitude: null,
-        longitude: null
+        longitude: null,
+        // The nation goes with the area: picking a West Midlands council
+        // after a Scottish postcode must not keep Scotland's lines
+        // (technical lead's review of #106, 6 December 2026).
+        jurisdiction: 'ENGLAND',
+        jurisdictionKnown: false
       }
     };
   }

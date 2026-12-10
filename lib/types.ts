@@ -41,8 +41,12 @@ export type GateType =
   // Profiling
   | 'IMMIGRATION_STATUS_ASK'
   | 'LGBTQ_SPECIALIST_ASK'
-  // Advice Mode
-  | 'B4_ADVICE_TOPIC_SELECTION'
+  // Advice: the website's answers (design note section 17)
+  | 'ADVICE_TOPIC'
+  | 'ADVICE_HOUSING_SITUATION'
+  | 'ADVICE_QUESTION'
+  | 'ADVICE_SITUATION_CONFIRM'
+  | 'ADVICE_TYPED_CONFIRM'
   | 'ADVICE_BRIDGE'
   // Core Profiling
   | 'B1_LOCAL_AUTHORITY'
@@ -53,7 +57,6 @@ export type GateType =
   // "I'm not sure where to start" (design paper, Part C, section 2)
   | 'B5_NOT_SURE'
   | 'B5_HOUSING_OFFER'
-  | 'B5A_ADVICE_TYPE'
   | 'B5_PROFILE_AGE'
   | 'B5_YOUTH_SOCIAL_SERVICES'
   | 'B5_PROFILE_GENDER'
@@ -108,12 +111,15 @@ export type GateType =
   | 'SAFETY_OK_TO_CONTINUE'
   // Safety disclosure check (Safety Disclosure Check Design Note v1.0)
   | 'SAFETY_DISCLOSURE_CHECK'
+  | 'SAFETY_LINK_CONFIRM'
   // Crisis Location Gates
   | 'CRISIS_UNDER16_LOCATION'
   | 'CRISIS_FIRE_FLOOD_LOCATION'
   // Terminal
   | 'TERMINAL_SERVICES'
   | 'TERMINAL_ADDITIONAL_NEEDS'
+  | 'FEEDBACK_HELPFUL'
+  | 'FEEDBACK_CONTACT'
   | 'SESSION_END'
   // Escalation
   | 'ESCALATION_LEVEL_1'
@@ -136,6 +142,10 @@ export interface SessionState {
   accessLocation: string | null;
   returnUser: boolean | null;
   returnOutcome: string | null;
+  // "Was this helpful?" at the end (Analytics Contract v2.0, structured feedback). Null if not answered.
+  helpful: string | null;
+  // After Yes or Partly: whether they expect to get in touch (Yes, Maybe, No). Null if not asked or not answered.
+  contactIntent: string | null;
   housingOptionsInvolvement: boolean | null;
   // Answer to the housing situation question (Managing Director, 3 November 2026)
   housingSituation: HousingSituation | null;
@@ -146,6 +156,9 @@ export interface SessionState {
   longitude: number | null;
   locationMethod: 'GEOLOCATION' | 'POSTCODE' | 'MANUAL' | null;
   jurisdiction: 'ENGLAND' | 'SCOTLAND';
+  // Set once a postcode or location has told us the nation; until then
+  // 'jurisdiction' is only its starting value (technical lead's review of #106).
+  jurisdictionKnown?: boolean;
   userType: 'SELF' | 'SUPPORTER' | 'PROFESSIONAL' | null;
   ageCategory: string | null;
   gender: string | null;
@@ -167,10 +180,38 @@ export interface SessionState {
   // where to start" is left off it until another option is chosen (#73
   // review; Managing Director, 26 November 2026).
   notSureInPersonShown?: boolean;
+  // A place to start is to be offered once the age question is answered, and
+  // why: they asked for someone in person, they could not name what is wrong,
+  // or they named something with no topic to send them to (design paper 3.5;
+  // Managing Director, 30 November 2026).
+  placeToStartReason?: 'asked' | 'not-sure' | 'no-topic' | null;
   // Which housing answer was given there, for the offer after the results.
   noticingHousing?: 'no-settled-place' | 'keep-home' | null;
   additionalNeeds: string[];
   needCount: number;
+
+  // Advice (lib/handlers/advice.ts): the topic chosen, which also says where
+  // "Connect me to support services" goes; the questions listed on screen; and
+  // whether the boundary line has been shown this conversation.
+  adviceTopic?: string | null;
+  adviceList?: string[] | null;
+  adviceBoundaryShown?: boolean;
+  // The advice screen built on the fly (topics, or a topic's questions), so a
+  // typed answer can be read against what was shown.
+  adviceScreen?: { text: string; options: string[] } | null;
+  // The question AI read from typed text, shown only once the person confirms it.
+  adviceTyped?: string | null;
+  // The option AI read from typed text, waiting for the person to confirm it:
+  // the question it was read on, the option's number and its words (Managing
+  // Director, 27 November 2026; backlog item 98).
+  aiReading?: { gate: string; choice: number; label: string } | null;
+  // AI's reading that a message isn't about housing or support, waiting for
+  // the person to confirm it: the question it was read on (backlog item 98).
+  aiScopeReading?: { gate: string } | null;
+  // A situation question the person read before "Connect me to support
+  // services" (for example situations.armed_forces). It counts only once they
+  // confirm it applies (Managing Director, 1 December 2026).
+  adviceSituation?: string | null;
 
   // Homelessness
   homeless: boolean | null;
@@ -235,6 +276,8 @@ export interface SessionState {
   // Safety from harm route: the one type of harm the person chose. Not shown
   // back, not logged; it only selects the exit.
   safetyHarm?: 'DOMESTIC_ABUSE' | 'SEXUAL_VIOLENCE' | 'MODERN_SLAVERY' | 'OTHER' | null;
+  // FGM was chosen: no website advice link, which has no FGM page (1 December 2026).
+  safetyFgm?: boolean;
   // Forced marriage or FGM chosen on the Safety route: the matching national
   // line is added to the domestic abuse exits (29 November 2026).
   safetyHarmDetail?: 'FORCED_MARRIAGE' | 'FGM' | null;
@@ -259,6 +302,9 @@ export interface SessionState {
   unclearCount: number;
   skipCount: number;
   escalationLevel: number;
+  // The question the level 1 escalation interrupted, so "Explain things in a
+  // different way" goes back to it (technical lead, 4 December 2026).
+  escalationReturnGate?: GateType | null;
 
   // Terminal outcome
   terminalOutcome: string | null;
@@ -309,6 +355,8 @@ export interface MatchedService {
 export interface DefaultOrg {
   name: string;
   phone: string | null;
+  // The council's out-of-hours number, shown beside the main line on the results.
+  phoneOOH?: string | null;
   website: string | null;
   email?: string | null;
   description: string;
@@ -350,6 +398,9 @@ export interface UserProfile {
 export interface ServiceCard {
   name: string;
   phone?: string;
+  // A second or third phone line on the same card, such as an office line
+  // after a 24-hour line (independent review of #104, 4 December 2026).
+  extraPhones?: string[];
   website?: string;
   description?: string;
   category: string;
