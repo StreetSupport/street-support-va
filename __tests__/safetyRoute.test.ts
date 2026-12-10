@@ -6,7 +6,8 @@ import type { GateType, SessionState } from '../lib/types';
 import { createSession, processInput, interceptUnder16Age } from '../lib/stateMachine';
 import { getPhrase } from '../lib/phrasebank';
 import { startSafetyRoute, parseSafetyChoice, isSafetyGate } from '../lib/handlers/safety';
-import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK } from '../lib/handlers/crisis';
+import { dvExitFirstShown } from '../test-utils/dvExit';
+import { GALOP, MANKIND, MENS_ADVICE_LINE, NDAH, RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, SDAFMH, SURVIVORS_UK, crisisQuestionFallback } from '../lib/handlers/crisis';
 
 function sessionAt(gate: GateType, extra: Partial<SessionState> = {}): SessionState {
   return { ...createSession('test'), currentGate: gate, ...extra };
@@ -129,9 +130,9 @@ describe('Safety from harm route', () => {
 
   test('domestic abuse followed through: the exit marks the session as a domestic abuse safeguarding exit', () => {
     const { session } = walk(1, 1);
-    // Female: straight to the exit, no children question (#93; Managing Director, 26 November 2026)
+    // Female: the contacts come straight away, with the children offer after
+    // them (technical lead's review of #105, 2 December 2026)
     const r = processInput(session, '1');
-    expect(r.sessionEnded).toBe(true);
     expect(r.stateUpdates?.safeguardingTriggered).toBe(true);
     expect(r.stateUpdates?.safeguardingType).toBe('DOMESTIC_ABUSE');
     expect(r.text).toContain('999');
@@ -168,14 +169,10 @@ describe('Safety from harm route', () => {
       expect(now.text.indexOf('National Domestic Abuse Helpline')).toBeLessThan(now.text.indexOf(name));
       // Every gender answer, through to its exit.
       for (const gender of ['1', '2', '3', '4']) {
-        let { session } = walk(opt, 1, extra);
-        let ended = false;
-        for (const a of [gender, '2']) {
-          const r = processInput(session, a);
-          session = { ...session, ...r.stateUpdates };
-          if (r.sessionEnded) { expect([gender, r.text.includes(name), r.text.includes(phone)]).toEqual([gender, true, true]); ended = true; break; }
-        }
-        expect([gender, ended]).toEqual([gender, true]);
+        // The gender answer gives the exit straight away (#105 review)
+        const { session } = walk(opt, 1, extra);
+        const r = processInput(session, gender);
+        expect([gender, r.stateUpdates?.safeguardingTriggered, r.text.includes(name), r.text.includes(phone)]).toEqual([gender, true, true, true]);
       }
     });
 
@@ -245,22 +242,22 @@ describe('Safety from harm route', () => {
 // open (Managing Director, 30 November 2026).
 
 describe('The shared national lines on the Safety route', () => {
-  test('domestic abuse, help now: the three lines exactly as on the general exit', () => {
-    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'DOMESTIC_ABUSE' }), '2');
-    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`);
+  test('domestic abuse, help now: the four lines exactly as on the general exit', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'DOMESTIC_ABUSE' }), '2');
+    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`);
     expect(r.text).toContain('Monday to Friday, 10am to 4pm, not bank holidays');
     expect(r.text).toContain("see galop.org.uk for today's hours");
   });
 
   test('sexual violence, help now: the three lines exactly as on the general exit', () => {
-    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
     expect(r.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
     expect(r.text).toContain('Text or WhatsApp every day, 12pm to 8pm: 0786 003 1252');
   });
 
-  test('the general Safety screen uses the same blocks, with all three domestic abuse lines', () => {
-    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { safetyHarm: 'OTHER' }), '1');
-    expect(r.text).toContain(`DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`);
+  test('the general Safety screen uses the same blocks, with all four domestic abuse lines', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { jurisdictionKnown: true, safetyHarm: 'OTHER' }), '1');
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`);
     expect(r.text).toContain(RAPE_CRISIS);
   });
 
@@ -270,5 +267,101 @@ describe('The shared national lines on the Safety route', () => {
     const { phrasebank } = require('../lib/phrasebank') as { phrasebank: Record<string, { text: string }> };
     const old = Object.entries(phrasebank).filter(([, p]) => /National Domestic Violence Helpline/.test(p.text)).map(([k]) => k);
     expect(old).toEqual([]);
+  });
+});
+
+// Scotland: Scotland's Domestic Abuse and Forced Marriage Helpline in place of
+// the National Domestic Abuse Helpline, Rape Crisis Scotland in place of Rape
+// Crisis England & Wales (Managing Director, 1 December 2026). Men see the
+// Men's Advice Line here too, which covers the UK, and on the male exit the
+// Scottish helpline comes first (Managing Director, 6 December 2026).
+// Jurisdiction is set from the postcode, so these sessions set it directly.
+
+describe('Scotland: the national lines by jurisdiction', () => {
+  const scot = { jurisdiction: 'SCOTLAND', jurisdictionKnown: true } as Partial<SessionState>;
+  const SCOTLAND_DV = `${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${GALOP}`;
+
+  test('the general domestic abuse exit shows the Scottish helpline, ManKind, the Men\'s Advice Line and Galop', () => {
+    // The exit as first shown (#104): contacts straight away.
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Prefer not to say' }));
+    expect(r.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${SCOTLAND_DV}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+    expect(r.text).not.toContain('in England and Wales');
+  });
+
+  test('the female gendered exit shows the Scottish helpline, not the England line', () => {
+    // The exit as first shown (#104): contacts straight away.
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Female' }));
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${SDAFMH}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+  });
+
+  test('the male gendered exit shows the Scottish 24/7 helpline first, then ManKind and the Men\'s Advice Line', () => {
+    // The exit as first shown (#104): contacts straight away.
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { ...scot, dvGender: 'Male' }));
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${SDAFMH}\n\n${MANKIND}\n\n${MENS_ADVICE_LINE}`);
+    expect(r.text).not.toContain('in England and Wales');
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+  });
+
+  test('the male gendered exit before the nation is known: ManKind, the Men\'s Advice Line for men anywhere, then the Scottish helpline', () => {
+    // The exit as first shown (#104): contacts straight away.
+    const r = dvExitFirstShown(sessionAt('DV_CHILDREN_ASK', { dvGender: 'Male' }));
+    expect(r.text).toContain(`DOMESTIC ABUSE SUPPORT\n${MANKIND}\n\n${MENS_ADVICE_LINE}\n\n${SDAFMH}`);
+    expect(r.text).not.toContain('For men in England and Wales');
+  });
+
+  test('the crisis fallback shows the Scottish helpline and Rape Crisis Scotland', () => {
+    const r = crisisQuestionFallback(sessionAt('GATE0_CRISIS_DANGER', scot));
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${SCOTLAND_DV}`);
+    expect(r.text).toContain(`SEXUAL VIOLENCE\n${RAPE_CRISIS_SCOTLAND}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+    expect(r.text).not.toContain('Rape Crisis England');
+  });
+
+  test('Safety route, help now: the Scottish domestic abuse and sexual violence lines', () => {
+    const dv = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'DOMESTIC_ABUSE' }), '2');
+    expect(dv.text).toContain(`NATIONAL DOMESTIC ABUSE LINES\n${SCOTLAND_DV}`);
+    expect(dv.text).not.toContain('National Domestic Abuse Helpline');
+    const sv = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'SEXUAL_VIOLENCE' }), '2');
+    expect(sv.text).toContain(`NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS_SCOTLAND}\n\n${SURVIVORS_UK}\n\n${GALOP}`);
+    expect(sv.text).not.toContain('Rape Crisis England');
+  });
+
+  test('the general Safety screen: the Scottish domestic abuse and sexual violence lines', () => {
+    const r = processInput(sessionAt('SAFETY_OK_TO_CONTINUE', { ...scot, safetyHarm: 'OTHER' }), '1');
+    expect(r.text).toContain(`DOMESTIC ABUSE\n${SCOTLAND_DV}`);
+    expect(r.text).toContain(`SEXUAL VIOLENCE\n${RAPE_CRISIS_SCOTLAND}`);
+    expect(r.text).not.toContain('National Domestic Abuse Helpline');
+    expect(r.text).not.toContain('Rape Crisis England');
+  });
+
+  // The swap is by exact text, so this catches a phrasebank change that would
+  // otherwise leave the England line showing in Scotland.
+  test.each([
+    ['self', { userType: 'SELF' }],
+    ['supporter', { userType: 'SUPPORTER', isSupporter: true }],
+    ['professional', { userType: 'PROFESSIONAL', isSupporter: true }],
+  ] as [string, Partial<SessionState>][])('the female sexual violence exit (%s) has Rape Crisis Scotland, not Rape Crisis England', (_who, extra) => {
+    const r = processInput(sessionAt('SA_GENDER_ASK', { ...scot, ...extra }), '1');
+    expect(r.text).toContain(RAPE_CRISIS_SCOTLAND);
+    expect(r.text).not.toContain('Rape Crisis England');
+  });
+});
+
+describe('Rape Crisis online chat stays with Rape Crisis England & Wales', () => {
+  // #106 meeting #104 (independent review, 4 December 2026): the chat is for
+  // people living in England or Wales (helpline check, 4 December 2026).
+  const CHAT = 'Online chat: https://247sexualabusesupport.org.uk';
+  test('Scotland known: the female sexual violence exit has no England and Wales chat', () => {
+    const r = processInput(sessionAt('SA_GENDER_ASK', { jurisdiction: 'SCOTLAND', jurisdictionKnown: true }), '1');
+    expect(r.text).toContain('Rape Crisis Scotland');
+    expect(r.text).not.toContain('247sexualabusesupport');
+  });
+
+  test('nation not known: the chat line sits under England and Wales, before Rape Crisis Scotland', () => {
+    const r = processInput(sessionAt('SA_GENDER_ASK'), '1');
+    expect(r.text).toContain(`https://rapecrisis.org.uk\n${CHAT}`);
+    expect(r.text.indexOf(CHAT)).toBeLessThan(r.text.indexOf('Rape Crisis Scotland'));
   });
 });

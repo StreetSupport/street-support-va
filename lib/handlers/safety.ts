@@ -30,12 +30,16 @@
  * decision 6) and the general exit where gender is not given, both in #93,
  * merged; and the new helpline numbers and hours confirmed by a person.
  *
+ * Done so far: #93 merged (2 December 2026); the helpline numbers and hours
+ * confirmed by the Managing Director against each organisation's own page on
+ * 4 December 2026 (governance/Helpline_Check_2026-12-04.md).
+ *
  * Changes require safeguarding test coverage.
  */
 
 import type { SessionState, RoutingResult } from '../types';
-import { phrase } from './shared';
-import { GALOP, MANKIND, NDAH, RAPE_CRISIS, SURVIVORS_UK, buildLocalDVInfo, buildSARCInfo, specificHarmLine } from './crisis';
+import { housingOptionsBlock, phrase } from './shared';
+import { RAPE_CRISIS, RAPE_CRISIS_SCOTLAND, buildSARCInfo, dvContacts, knownNation, nationalDVLines, nationalSVLines } from './crisis';
 import { QUICK_EXIT_NOTE } from '../phrasebank';
 import safeguardingEndpoints from '../data/safeguarding-endpoints.json';
 import { safetyLocalSections } from './safetyLocal';
@@ -67,6 +71,8 @@ export function parseSafetyChoice(input: string, options?: string[]): number | n
 // Option order in SAFETY_TYPE_OF_HARM. Forced marriage and FGM sit under
 // Domestic abuse in the taxonomy (Platform Scope v4: "Domestic abuse (incl. FGM
 // and forced marriage)"). Debt bondage is modern slavery.
+const FGM_OPTION = 3;
+
 const HARM_BY_OPTION: Harm[] = [
   'DOMESTIC_ABUSE', // someone close hurting, threatening or controlling
   'DOMESTIC_ABUSE', // forced to marry
@@ -154,11 +160,11 @@ export function generalSafetyExit(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     lead,
-    // All three domestic abuse lines, as on the crisis question's general exit,
+    // All the domestic abuse lines, as on the crisis question's general exit,
     // so no one is shown only a line for someone else (Managing Director,
-    // 30 November 2026).
-    `DOMESTIC ABUSE\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-    `SEXUAL VIOLENCE\n${RAPE_CRISIS}`,
+    // 30 November 2026), by jurisdiction (1 December 2026).
+    `DOMESTIC ABUSE\n${nationalDVLines(session)}`,
+    `SEXUAL VIOLENCE\n${knownNation(session) === 'SCOTLAND' ? RAPE_CRISIS_SCOTLAND : knownNation(session) === 'ENGLAND' ? RAPE_CRISIS : `${RAPE_CRISIS}\n\n${RAPE_CRISIS_SCOTLAND}`}`,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
     `FORCED MARRIAGE\n${line(national.forced_marriage_unit)}`,
@@ -176,8 +182,8 @@ export function handleSafetyTypeOfHarm(session: SessionState, choice: number | n
   const harm = choice && choice >= 1 && choice <= HARM_BY_OPTION.length ? HARM_BY_OPTION[choice - 1] : null;
   if (!harm) return phrase('SAFETY_TYPE_OF_HARM', session.isSupporter);
   const next = phrase('SAFETY_OK_TO_CONTINUE', session.isSupporter);
-  const safetyHarmDetail = choice === 2 ? 'FORCED_MARRIAGE' as const : choice === 3 ? 'FGM' as const : null;
-  return { ...next, stateUpdates: { ...next.stateUpdates, safetyHarm: harm, safetyHarmDetail } };
+  const safetyHarmDetail = choice === 2 ? 'FORCED_MARRIAGE' as const : choice === FGM_OPTION ? 'FGM' as const : null;
+  return { ...next, stateUpdates: { ...next.stateUpdates, safetyHarm: harm, safetyHarmDetail, safetyFgm: choice === FGM_OPTION } };
 }
 
 // "No, show me help now" for domestic abuse and sexual violence: help at once,
@@ -191,12 +197,12 @@ function domesticAbuseHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    // The shared national lines, with who each is for and when it is open, as
-    // on the crisis question's general exit (Managing Director, 30 November 2026).
-    `NATIONAL DOMESTIC ABUSE LINES\n${NDAH}\n\n${MANKIND}\n\n${GALOP}`,
-  ].join('\n\n') + specificHarmLine(session) + buildLocalDVInfo(session) +
-    `\n\nHOUSING ADVICE\nShelter - Domestic Violence Advice\nhttps://england.shelter.org.uk/housing_advice/homelessness/priority_need/at_risk_of_domestic_abuse` +
-    safetyLocalSections(session) +
+  ].join('\n\n') +
+    // The one order for every domestic abuse screen, with the shared national
+    // lines and the council's Housing Options (Managing Director, 30 November
+    // 2026). Children are not asked about here, so no family Children's Services.
+    dvContacts(session, 'NATIONAL DOMESTIC ABUSE LINES', nationalDVLines(session),
+      { housing: `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` }, true) +
     // How to leave quickly, after the help, with no question or delay before it
     // (Managing Director, 19 November 2026).
     '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
@@ -208,7 +214,7 @@ function sexualViolenceHelpNow(session: SessionState): RoutingResult {
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
-    `NATIONAL SEXUAL VIOLENCE LINES\n${RAPE_CRISIS}\n\n${SURVIVORS_UK}\n\n${GALOP}`,
+    `NATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`,
   ].join('\n\n') + buildSARCInfo(session) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SEXUAL_VIOLENCE');
 }

@@ -8,148 +8,140 @@
     "review_trigger": "Annual minimum, or immediately on notification of number change",
     "note": "This file holds LA-specific data for safeguarding exits only. National floors (Rape Crisis E&W, National DV Helpline, Childline) are hardcoded in safeguarding handlers and are not duplicated here. This file provides the local layer on top of those national floors."
   },
-
   "sarc": {
     "_note": "One SARC service covers all 7 WMCA LAs. No per-LA variation required. Both adult and under-18 lines share the same number.",
     "adult": {
       "name": "Horizon SARC",
       "phone": "0330 223 0099",
       "availability": "24/7, 365 days",
-      "url": "horizonsarc.org.uk",
+      "url": "https://www.nhs.uk/services/service-directory/horizon-sarc/N10988693",
       "email": "horizon.sarc@nhs.net",
       "appointment_required": true,
       "self_referral": true,
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
-      "age_range": "18+, and 16-17 if clinically appropriate",
-      "referral_note": "Appointments only — call before attending. Self-referral available for 18+ without police involvement. Police and professional referrals also via same number.",
-      "verified_source": "horizonsarc.org.uk + NHS service directory (December 2025)"
+      "age_range": "18 and over (under 18: the children and young people's service)",
+      "referral_note": "Appointments only: call to book before you go. You can call yourself.",
+      "verified_source": "NHS service directory page (information supplied 17 November 2026), checked with the Managing Director, 4 December 2026, because the service's own site was not usable: 0330 223 0099, \"Available 24 hours\"; \"anyone of any gender living in the West Midlands Police Force area\"; \"appointments only\"; under-18s to the children's service. The service's own site, horizonsarc.org.uk, had an expired certificate from 1 December 2026"
     },
     "under_18": {
       "name": "West Midlands Regional Children and Young People Sexual Assault Service (CYPSAS)",
       "phone": "0330 223 0099",
       "availability": "24/7, 365 days",
-      "url": "westmidsregionalcypsas.co.uk",
+      "url": "https://www.nhs.uk/services/service-directory/west-midlands-regional-children-and-young-people-sexual-assault-service/N11027005",
       "appointment_required": true,
       "self_referral": true,
       "covers": ["birmingham", "solihull", "sandwell", "dudley", "walsall", "wolverhampton", "coventry"],
       "age_range": "Birth to 17, and 18-25 with complex needs",
-      "referral_note": "Under 13 must be referred by police or social care. Age 13+ can self-refer. Call before attending.",
-      "verified_source": "westmidsregionalcypsas.co.uk"
+      "referral_note": "Call for advice or to make an appointment before you go.",
+      "verified_source": "NHS service directory page (information supplied 17 November 2026), checked with the Managing Director, 4 December 2026, because the service's own site was not usable: 0330 223 0099, \"Available 24 hours, call for advice or to make an appointment\"; \"children from birth to 17 years old and 18 to 25-year-olds who present with complex needs\". The under-13 and self-referral rules are not stated at any working source, so the note no longer gives them. The service's own sites, westmidsregionalcypsas.co.uk and westmidscyps.co.uk, did not load on 4 December 2026"
     },
     "coventry_secondary": {
-      "_status": "NEEDS VERIFICATION",
-      "_note": "Blue Sky Centre (George Eliot Hospital, Nuneaton) also serves Coventry and Warwickshire. Primarily Warwickshire. Horizon SARC is the primary route for Coventry. Do not surface until phone number is confirmed from primary source.",
+      "_note": "Not shown (Managing Director, 4 December 2026). The NHS service directory page (supplied 17 November 2026) gives the same booking line as Horizon, 0330 223 0099, 24 hours, at George Eliot Hospital, Nuneaton. Coventry callers reach it through Horizon's number, so a second card would add length without a route.",
       "name": "Blue Sky Centre",
-      "phone": null,
+      "phone": "0330 223 0099",
       "availability": "24/7",
-      "url": "VERIFY BEFORE USE",
+      "url": "https://www.nhs.uk/services/service-directory/the-blue-sky-centre-sarc/N10974294",
       "covers": ["coventry"],
-      "age_range": "All ages"
+      "age_range": "18 and over (under 18: the children and young people's service)"
     }
   },
-
   "dv_local": {
-    "_note": "Local DV crisis lines per LA. Supplement national floors hardcoded in handlers: National DV Helpline 0808 2000 247, ManKind Initiative 0808 800 1170, Galop 0800 999 5428.",
-
+    "_note": "Local DV crisis lines per LA. Supplement national floors hardcoded in handlers: National DV Helpline 0808 2000 247, ManKind Initiative 0808 800 1170, Men's Advice Line 0808 801 0327 (UK-wide), Galop 0800 999 5428. In Scotland, Scotland's Domestic Abuse and Forced Marriage Helpline 0800 027 1234 replaces the National DV Helpline (Managing Director, 1 December 2026).",
     "birmingham": {
       "name": "Birmingham & Solihull Women's Aid",
       "phone": "0808 800 0028",
-      "availability": "Mon-Fri 9:30am-5pm",
-      "url": "bswaid.org",
+      "availability": "Monday to Friday, 9:30am to 5pm, excluding some bank holidays",
+      "url": "https://bswaid.org",
       "target": "Women and children",
       "is_24hr": false,
       "ooh_fallback": "National Domestic Abuse Helpline 0808 2000 247 covers outside hours",
-      "verified_source": "bswaid.org/i-need-help/helpline/"
+      "verified_source": "https://bswaid.org/i-need-help/helpline/, checked against the organisation's own page with the Managing Director, 4 December 2026: 0808 800 0028, \"Mon-Fri 9:30 am to 5:00 pm (excluding some Bank Holidays)\"; text relay 18001 0808 800 0028; the woman herself makes contact",
+      "text_line": "Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)"
     },
-
     "solihull": {
       "name": "Birmingham & Solihull Women's Aid",
       "phone": "0808 800 0028",
-      "availability": "Mon-Fri 9:30am-5pm",
-      "url": "bswaid.org",
+      "availability": "Monday to Friday, 9:30am to 5pm, excluding some bank holidays",
+      "url": "https://bswaid.org",
       "target": "Women and children",
       "is_24hr": false,
       "ooh_fallback": "National Domestic Abuse Helpline 0808 2000 247 covers outside hours",
-      "verified_source": "bswaid.org/i-need-help/helpline/"
+      "verified_source": "https://bswaid.org/i-need-help/helpline/, checked against the organisation's own page with the Managing Director, 4 December 2026: 0808 800 0028, \"Mon-Fri 9:30 am to 5:00 pm (excluding some Bank Holidays)\"; text relay 18001 0808 800 0028; the woman herself makes contact",
+      "text_line": "Text relay for Deaf people: 18001 0808 800 0028 (Monday to Friday, 9:30am to 5pm, excluding some bank holidays)"
     },
-
     "coventry": [
       {
         "name": "Valley House",
         "phone": "0800 328 9084",
         "availability": "24/7",
-        "url": "valleyhouse.org.uk",
+        "url": "https://valleyhouse.org.uk",
         "target": "All genders, age 16+",
         "is_24hr": true,
         "note": "All genders — primary route for male and LGBTQ+ users in Coventry. Accommodation referrals and community support.",
-        "verified_source": "valleyhouse.org.uk"
+        "verified_source": "https://valleyhouse.org.uk and https://valleyhouse.org.uk/domestic-abuse/, checked against the organisation's own page with the Managing Director, 4 December 2026: referrals line 0800 328 9084, 24/7; \"people of all genders\"; \"individuals aged 16 and over\" (the home page gives 18 for accommodation; the domestic abuse page is used)"
       },
       {
         "name": "Coventry Haven — Safe to Talk Helpline",
         "phone": "0800 111 4998",
-        "availability": "Mon-Fri 8:30am-5:30pm, Sat-Sun 10am-1pm",
-        "url": "coventryhaven.co.uk",
-        "target": "Women",
+        "availability": "Monday to Friday, 8:30am to 5:30pm",
+        "url": "https://www.coventryhaven.co.uk",
+        "target": "Everyone",
         "is_24hr": false,
         "ooh_fallback": "Valley House 0800 328 9084 (24/7, all genders) covers outside hours",
-        "verified_source": "coventryhaven.co.uk + Coventry City Council DV page"
+        "verified_source": "https://www.coventryhaven.co.uk and /contact, checked against the organisation's own page with the Managing Director, 4 December 2026: 0800 111 4998, \"between 8.30am - 5.30pm, Monday to Friday\"; \"The #SafeToTalk helpline is available to everyone\". Weekend hours not on their own pages, so dropped. coventryhaven.co.uk without www fails its certificate"
       }
     ],
-
     "sandwell": {
       "name": "Black Country Women's Aid",
       "phone_24hr": "0121 552 6448",
       "phone_office": "0121 553 0090",
       "availability": "24hr line: always. Office: Mon-Fri 9am-5pm",
-      "url": "blackcountrywomensaid.co.uk",
-      "target": "Women and children (primary). Men: call office for referral.",
+      "url": "https://blackcountrywomensaid.co.uk",
+      "target": "Women, men and children. Advisers support women and men aged 16 and over",
       "is_24hr": true,
-      "text_whatsapp": "07384 466181, Mon-Fri 9am-9pm",
-      "verified_source": "blackcountrywomensaid.co.uk/contact/ + Walsall Council directory"
+      "verified_source": "https://blackcountrywomensaid.co.uk/contact/, /services/domestic-abuse/ and /locations/, checked against the organisation's own page with the Managing Director, 4 December 2026: 24-hour line 0121 552 6448; office 0121 553 0090, 9am to 5pm Monday to Friday; text or WhatsApp 07384 466 181, 9am to 9pm weekdays; \"Our IDVA service can support both women and men over the age of 16 in Sandwell, Dudley and Walsall\"",
+      "text_line": "Text or WhatsApp: 07384 466 181 (Monday to Friday, 9am to 9pm)"
     },
-
     "dudley": {
       "name": "Black Country Women's Aid",
       "phone_24hr": "0121 552 6448",
       "phone_office": "0121 553 0090",
       "availability": "24hr line: always. Office: Mon-Fri 9am-5pm",
-      "url": "blackcountrywomensaid.co.uk",
-      "target": "Women and children (primary). Men: call office for referral.",
+      "url": "https://blackcountrywomensaid.co.uk",
+      "target": "Women, men and children. Advisers support women and men aged 16 and over",
       "is_24hr": true,
-      "text_whatsapp": "07384 466181, Mon-Fri 9am-9pm",
-      "verified_source": "blackcountrywomensaid.co.uk/contact/"
+      "verified_source": "https://blackcountrywomensaid.co.uk/contact/, /services/domestic-abuse/ and /locations/, checked against the organisation's own page with the Managing Director, 4 December 2026: 24-hour line 0121 552 6448; office 0121 553 0090, 9am to 5pm Monday to Friday; text or WhatsApp 07384 466 181, 9am to 9pm weekdays; \"Our IDVA service can support both women and men over the age of 16 in Sandwell, Dudley and Walsall\"",
+      "text_line": "Text or WhatsApp: 07384 466 181 (Monday to Friday, 9am to 9pm)"
     },
-
     "walsall": {
       "name": "Black Country Women's Aid",
       "phone_24hr": "0121 552 6448",
       "phone_office": "0121 553 0090",
       "availability": "24hr line: always. Office: Mon-Fri 9am-5pm",
-      "url": "blackcountrywomensaid.co.uk",
-      "target": "Women and children (primary). Men: call office for referral.",
+      "url": "https://blackcountrywomensaid.co.uk",
+      "target": "Women, men and children. Advisers support women and men aged 16 and over",
       "is_24hr": true,
-      "text_whatsapp": "07384 466181, Mon-Fri 9am-9pm",
-      "verified_source": "Walsall Council directory + blackcountrywomensaid.co.uk"
+      "verified_source": "https://blackcountrywomensaid.co.uk/contact/, /services/domestic-abuse/ and /locations/, checked against the organisation's own page with the Managing Director, 4 December 2026: 24-hour line 0121 552 6448; office 0121 553 0090, 9am to 5pm Monday to Friday; text or WhatsApp 07384 466 181, 9am to 9pm weekdays; \"Our IDVA service can support both women and men over the age of 16 in Sandwell, Dudley and Walsall\"",
+      "text_line": "Text or WhatsApp: 07384 466 181 (Monday to Friday, 9am to 9pm)"
     },
-
     "wolverhampton": {
       "name": "The Haven Wolverhampton",
       "phone": "08000 194 400",
       "availability": "24/7, freephone",
-      "url": "havenrefuge.org.uk",
-      "target": "Women and children aged 16+. LGBTQ+ explicitly included.",
+      "url": "https://www.havenrefuge.org.uk",
+      "target": "Women and children",
       "is_24hr": true,
       "note": "Primary DV service for Wolverhampton. For men: ManKind Initiative (hardcoded national) covers gap.",
-      "verified_source": "havenrefuge.org.uk + Wolverhampton Homes directory"
+      "verified_source": "https://www.havenrefuge.org.uk, /for-women/support-in-the-community/, checked against the organisation's own page with the Managing Director, 4 December 2026: free helpline 08000 194 400, \"our 24 Hour helpline\"; WhatsApp 07719 558 183, Mon to Fri 10am to 3pm; women and children. LGBTQ+ not stated on any page of the site, so dropped (can be restored if confirmed from the service)",
+      "text_line": "WhatsApp: 07719 558 183 (Monday to Friday, 10am to 3pm)"
     }
   },
-
   "routing_notes": {
     "sarc_all_las": "Horizon SARC (0330 223 0099) is the verified local SARC for all 7 LAs. Surface alongside Rape Crisis E&W national floor (0808 500 2222). For users under 18: CYPSAS (same number, different service name and URL).",
     "dv_female": "Surface LA-specific local line from dv_local. Where is_24hr is false, note that National DV Helpline covers outside hours.",
-    "dv_male": "ManKind Initiative (hardcoded) is primary male route. BCWA office line accepts male referrals in Sandwell/Dudley/Walsall. Valley House Coventry and The Haven Wolverhampton explicitly include all genders.",
-    "dv_lgbtq": "Galop (hardcoded) is primary LGBTQ+ route. Valley House Coventry and The Haven Wolverhampton explicitly include LGBTQ+ users.",
-    "coventry_sarc": "Blue Sky Centre entry is marked NEEDS VERIFICATION. Do not surface until confirmed. Horizon SARC covers Coventry and is safe default."
+    "dv_male": "ManKind Initiative and the Men's Advice Line (both hardcoded, UK-wide) are the primary male routes; in Scotland, Scotland's Domestic Abuse and Forced Marriage Helpline (24/7) comes first. Black Country Women's Aid (Sandwell, Dudley, Walsall) supports men directly: \"For women, men and children. Advisers support women and men aged 16 and over\", on its 24-hour line. Valley House (Coventry) includes people of all genders. The Haven Wolverhampton is for women and children (helpline check, 4 December 2026).",
+    "dv_lgbtq": "Galop (hardcoded) is primary LGBTQ+ route. Valley House Coventry includes people of all genders. The Haven Wolverhampton does not state LGBTQ+ anywhere on its site, so it is shown as for women and children (helpline check, 4 December 2026).",
+    "coventry_sarc": "Blue Sky Centre is not shown (Managing Director, 4 December 2026; helpline check). Horizon SARC is shown for Coventry; both use the same booking line, 0330 223 0099."
   },
   "safety_from_harm_national": {
     "_note": "National contacts for the Safety from harm route (Safeguarding Contract 3.3). Which file holds them is the technical lead's decision; held here for review. Read at primary source on 18 November 2026 by Claude in a Street Support Network working session, for confirmation by a person before merge. Hours are shown only where the primary source states them. All four lines confirmed by the Managing Director, 29 November 2026.",
@@ -173,14 +165,14 @@
       "phone": "020 7008 0151",
       "availability": null,
       "url": "https://www.gov.uk/guidance/forced-marriage",
-   "email": "fmu@fcdo.gov.uk",
+      "email": "fmu@fcdo.gov.uk",
       "source": "https://www.gov.uk/guidance/forced-marriage, read 29 November 2026: \"telephone: +44 (0) 20 7008 0151\". The page also gives \"email, including for outreach work: fmu@fcdo.gov.uk\". No opening hours are given on the page, so none are shown. Confirmed by the Managing Director, 29 November 2026."
     },
     "nspcc_fgm_helpline": {
       "name": "NSPCC FGM Helpline",
       "phone": "0800 028 3550",
       "availability": "free, 8am to 8pm Monday to Friday, 9am to 6pm at weekends",
-      "url": "https://www.nspcc.org.uk/what-is-child-abuse/types-of-abuse/female-genital-mutilation-fgm/",
+      "url": "https://www.nspcc.org.uk/keeping-children-safe/types-of-abuse/female-genital-mutilation-fgm/",
       "source": "https://www.nspcc.org.uk/what-is-child-abuse/types-of-abuse/female-genital-mutilation-fgm/, read 29 November 2026: \"Our FGM helpline is available from 8am-8pm Monday to Friday and 9am-6pm at the weekend\", \"Call 0800 028 3550\", \"It's free and you don't have to say who you are.\" Some council pages still say 24 hours; the NSPCC's own page is used. Confirmed by the Managing Director, 29 November 2026."
     }
   }
