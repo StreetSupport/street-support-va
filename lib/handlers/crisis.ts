@@ -68,7 +68,9 @@ function buildSelfHarmExit(session: SessionState): RoutingResult {
   const isSupporter = session.isSupporter;
   const { they, their, theyre } = getPronouns(isSupporter);
 
-  let text = '';
+  // 999 first and last, as on the other safety exits (principle 3; technical
+  // lead's live test, 13 December 2026).
+  let text = `If ${theyre} in immediate danger, call 999 or go to A&E.\n\n`;
 
   text += `I'm really glad ${they} reached out. ${they.charAt(0).toUpperCase() + they.slice(1)} deserve support with this, and ${theyre} not alone.\n\n`;
   text += `${their.charAt(0).toUpperCase() + their.slice(1)} feelings are valid, and there are people who want to listen without judgement.\n\n`;
@@ -404,7 +406,18 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   const fromRoute = reachedFromSafetyRoute(session);
   const sarcInfo = buildSARCInfo(session);
   const safetyLocal = fromRoute ? safetyLocalSections(session, saGender) : '';
-  return { ...result, text: withQuickExitNote(result.text + sarcInfo + safetyLocal) };
+  // The council's Housing Options, as on the domestic abuse exits (Managing
+  // Director, 13 December 2026, on the technical lead's test runs).
+  const housing = `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
+  // 999 first, as on the domestic abuse exits (principle 3; independent
+  // review, 13 December 2026).
+  const first = audienceOf(session) === 'SELF' ? `If you're in immediate danger, call 999.` : `If they're in immediate danger, call 999.`;
+  // The entry's own closing 999 line moves to the end, after everything added,
+  // so 999 is first and last as on the domestic abuse screens (technical lead's
+  // review of #141, 13 December 2026).
+  const closing = `\n\n${first}`;
+  const body = result.text.endsWith(closing) ? result.text.slice(0, -closing.length) : result.text;
+  return { ...result, text: withQuickExitNote(first + '\n\n' + body + sarcInfo + housing + safetyLocal + closing) };
 }
 
 // ============================================================================
@@ -623,7 +636,10 @@ export function buildGeneralDVExit(session: SessionState, extra: DVExtra = {}): 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this has happened.")
     + buildSARCInfo(session)
-    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`;
+    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`
+    // The council's Housing Options, as on the domestic abuse exits (Managing
+    // Director, 13 December 2026).
+    + `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
   return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };
 }

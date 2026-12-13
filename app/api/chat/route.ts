@@ -118,6 +118,18 @@ function decodeState(str: string): SessionState | null {
   }
 }
 
+// Asking again after an unclear answer: where the question opens with 999, it
+// stays first and the "didn't catch that" line follows it, as the safety
+// disclosure check already does, so a first unclear
+// answer never pushes 999 down the screen (principle 3; technical lead's test
+// runs, 13 December 2026).
+function retryKeeping999First(text: string): string {
+  const retry = "I didn't quite catch that. Please choose one of the options.";
+  const [first, ...rest] = text.split('\n\n');
+  if (first && first.includes('999') && rest.length) return `${first} ${retry}\n\n${rest.join('\n\n')}`;
+  return `${retry}\n\n${text}`;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -513,7 +525,7 @@ export async function POST(request: NextRequest) {
         }
         return reply({
           s: encodeState(session),
-          m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
+          m: retryKeeping999First(currentPhrase?.text || ''),
           o: currentPhrase?.options,
           e: false
         });
@@ -528,7 +540,7 @@ export async function POST(request: NextRequest) {
       if (strictGate) {
         return reply({
           s: encodeState(session),
-          m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
+          m: retryKeeping999First(currentPhrase?.text || ''),
           o: currentPhrase?.options,
           e: false
         });
@@ -547,7 +559,7 @@ export async function POST(request: NextRequest) {
         }
         return NextResponse.json({
           s: encodeState(session),
-          m: `I didn't quite catch that. Please choose one of the options.\n\n${currentPhrase?.text || ''}`,
+          m: retryKeeping999First(currentPhrase?.text || ''),
           o: currentPhrase?.options,
           e: false
         });

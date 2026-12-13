@@ -1719,7 +1719,9 @@ Which of these is closest to what is happening to them?
   // general safety help with every national line, without using it (Managing
   // Director, 8 December 2026, on the technical lead's review of pipeline #253).
   SAFETY_OK_TO_CONTINUE: {
-    text: `Thank you for telling me. Are you OK to carry on?
+    text: `If you are in danger right now, call 999.
+
+Thank you for telling me. Are you OK to carry on?
 
 1. Yes, I'm OK to carry on, and I agree to you using this to find services
 2. No, show me help now`,
@@ -1766,7 +1768,9 @@ ${QUICK_EXIT_NOTE}`,
   },
 
   SAFETY_OK_TO_CONTINUE__SUPPORTER: {
-    text: `Thank you for telling me. Are they OK to carry on? Please check with them before you answer.
+    text: `If they are in danger right now, call 999.
+
+Thank you for telling me. Are they OK to carry on? Please check with them before you answer.
 
 1. Yes, they're OK to carry on, and they agree to you using this to find services
 2. No, show help now`,

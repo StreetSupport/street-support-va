@@ -1818,9 +1818,12 @@ export function interceptUnder16Age(session: SessionState, input: string): Routi
   // Otherwise, route to CRISIS_UNDER16_LOCATION to ask for their area first.
   if (session.localAuthority) {
     const exit = buildUnder16Exit(session);
+    // The exit opens with 999; the explanation goes straight after it, so 999
+    // stays first (principle 3; independent review, 13 December 2026).
+    const [first999, ...rest] = exit.text.split('\n\n');
     return {
       ...exit,
-      text: explanation + exit.text,
+      text: explanation && rest.length ? `${first999}\n\n${explanation}${rest.join('\n\n')}` : explanation + exit.text,
     };
   }
 

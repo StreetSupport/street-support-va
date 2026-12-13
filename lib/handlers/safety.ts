@@ -142,7 +142,12 @@ function modernSlaveryExit(session: SessionState): RoutingResult {
     lead,
     `MODERN SLAVERY REFERRAL HELPLINE\n${line(national.salvation_army_referral)}`,
     `MODERN SLAVERY AND EXPLOITATION\n${line(national.modern_slavery_helpline)}`,
-  ].join('\n\n') + safetyLocalSections(session) + '\n\n' + wayBack(supporter);
+  ].join('\n\n') +
+    // The council's Housing Options and the quick exit note, as on the other
+    // safety exits: someone controlled where they live may need somewhere else
+    // (Managing Director, 13 December 2026, on the technical lead's test runs).
+    `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` +
+    safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'MODERN_SLAVERY');
 }
 
@@ -237,13 +242,20 @@ function domesticAbuseHelpNow(session: SessionState): RoutingResult {
   return endSafety(text, 'DOMESTIC_ABUSE');
 }
 
+// Not reached at present: "No, show me help now" after sexual violence goes to
+// the general safety help (handleSafetyOkToContinue). Kept in step with the
+// live exits in case that changes (independent review, 13 December 2026).
 function sexualViolenceHelpNow(session: SessionState): RoutingResult {
   const supporter = isSupporterAudience(session);
   const text = [
     emergencyFirst(supporter),
     supporter ? `Here is who can help. They can choose who to contact.` : `Here is who can help. You can choose who to contact.`,
     `NATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`,
-  ].join('\n\n') + buildSARCInfo(session) + safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
+  ].join('\n\n') + buildSARCInfo(session) +
+    // The council's Housing Options, as on the domestic abuse and general
+    // exits (Managing Director, 13 December 2026).
+    `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}` +
+    safetyLocalSections(session) + '\n\n' + QUICK_EXIT_NOTE + '\n\n' + wayBack(supporter);
   return endSafety(text, 'SEXUAL_VIOLENCE');
 }
 
