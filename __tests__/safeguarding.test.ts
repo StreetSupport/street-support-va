@@ -1228,8 +1228,8 @@ describe('Mid-Conversation Under-16 Detection', () => {
     });
   });
 
-  // Age Detection Note v1.3: widened triggers, approved by the board on 11 December 2026.
-  describe('Widened triggers (v1.3)', () => {
+  // Age Detection Note v1.4: widened triggers, approved by the board on 11 December 2026.
+  describe('Widened triggers (v1.4)', () => {
     const fires: Array<[string, string]> = [
       ["I'm only 14", 'AGE_NUMERIC_14'],
       ["I'm just 15", 'AGE_NUMERIC_15'],
@@ -1245,6 +1245,15 @@ describe('Mid-Conversation Under-16 Detection', () => {
       ["I'm under 16", 'AGE_NUMERIC_UNDER_16'],
       ["I'm still under sixteen", 'AGE_NUMERIC_UNDER_16'],
       ["I'm fourteen but asking for my mum", 'AGE_NUMERIC_14'],
+      ["I'm 14yo", 'AGE_NUMERIC_14'],
+      ["I'm a 14 y/o", 'AGE_NUMERIC_14'],
+      ["i'm14", 'AGE_NUMERIC_14'],
+      ["I'm under-16", 'AGE_NUMERIC_UNDER_16'],
+      ["I'm nearly 16", 'AGE_NUMERIC_NEARLY_16'],
+      ["I'm almost fifteen", 'AGE_NUMERIC_NEARLY_15'],
+      ["I'm like 14", 'AGE_NUMERIC_14'],
+      ["I'm literally 13", 'AGE_NUMERIC_13'],
+      ["I'm about 14", 'AGE_NUMERIC_14'],
     ];
     test.each(fires)('"%s" triggers (%s)', (phrase, code) => {
       const result = detectUnder16Age(phrase);
@@ -1273,7 +1282,21 @@ describe('Mid-Conversation Under-16 Detection', () => {
       "I'm 14th on the waiting list",
       "my age is 16",
       "I'm young",
-      "I'm nearly 16",
+      "I'm ten years sober",
+      "I'm 15 years sober",
+      "I'm 10 years clean",
+      "I'm 10 out of 10",
+      "I'm 14:30",
+      "I'm 14%",
+      "I'm 15 quid short",
+      "I'm 14 grand in debt",
+      "I'm 12 nights in a hostel",
+      "I'm 15 stops away",
+      "I'm nearly 17",
+      "I'm almost 16 weeks pregnant",
+      "I'm about 15 minutes away",
+      "I'm like 10 minutes away",
+      "my son is nearly 16",
     ])('"%s" does not trigger', (phrase) => {
       expect(detectUnder16Age(phrase).triggered).toBe(false);
     });

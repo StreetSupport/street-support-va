@@ -1672,12 +1672,12 @@ export function parseHousingSituationInput(input: string, options?: string[]): n
 // regardless of where in the conversation the user currently is, even if
 // they previously declared an adult age at an earlier age question.
 //
-// Trigger patterns are intentionally narrow (Age Detection Note v1.3, section 4):
+// Trigger patterns are intentionally narrow (Age Detection Note v1.4, section 4):
 //   1. First-person statement of an age 10-15, in figures or words, with or
 //      without "only", "just", "aged" or "age" before it ("I'm 14",
 //      "I'm only 14", "I'm fourteen", "I am aged 13"); "I'm a 14 year old";
 //      "my age is 14".
-//   2. First-person "I'm under 16".
+//   2. First-person "I'm under 16", or "I'm nearly 16" / "almost 15".
 //   3. England/Wales/NI school years 7-10 ("Year 9", "yr 10").
 //
 // Deliberately NOT triggered by: ages 16+, Years 11+, someone else's age
@@ -1692,20 +1692,22 @@ export type AgeTriggerResult =
 
 // An age 10-15, in figures or words.
 const AGE_10_15 = String.raw`(1[0-5]|ten|eleven|twelve|thirteen|fourteen|fifteen)`;
-const AGE_WORDS: Record<string, number> = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15 };
+const AGE_WORDS: Record<string, number> = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16 };
 // "I'm", "I am", "im", "i m", with a straight or curly apostrophe.
-const I_AM = String.raw`\bi[\u2018\u2019']?\s*a?m`;
+const I_AM = String.raw`\bi\s?[\u2018\u2019\u0060']?\s?a?m`;
 // Excludes measures ("I'm 14 minutes late", "I'm 14 weeks pregnant", "I'm 14 years older than her").
-const NOT_A_MEASURE = String.raw`(?!\s+(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|miles?|km|kilometres?|kilometers?|metres?|meters?|feet|ft|inches?|stone|kgs?|lbs?|pounds?|percent|%|times|years?\s+(?:older|younger|ago)))`;
+const NOT_A_MEASURE = String.raw`(?!\s+(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|miles?|km|kilometres?|kilometers?|metres?|meters?|feet|ft|inches?|stone|kgs?|lbs?|pounds?|percent|times|quid|grand|nights?|stops?|out\s+of|years?\s+(?:older|younger|ago|sober|clean))|\s*(?:%|[:.\/]\d))`;
 
 // "I'm 14", "I'm only 14", "I'm just fourteen", "I am aged 13".
-const NUMERIC_AGE_RE = new RegExp(I_AM + String.raw`\s+(?:(?:only|just|aged?)\s+)?` + AGE_10_15 + String.raw`\b` + NOT_A_MEASURE, 'i');
+const NUMERIC_AGE_RE = new RegExp(I_AM + String.raw`\s*(?:(?:only|just|aged?|like|literally|about|around)\s+)?` + AGE_10_15 + String.raw`(?:\s?(?:yo|y\/o|yrs?\s?old)\b|\b)` + NOT_A_MEASURE, 'i');
 // "I'm a 14 year old", "I'm a fourteen-year-old".
-const AGE_NOUN_RE = new RegExp(I_AM + String.raw`\s+(?:only\s+|just\s+)?an?\s+` + AGE_10_15 + String.raw`[\s-]*(?:years?|yrs?)[\s-]*old\b`, 'i');
+const AGE_NOUN_RE = new RegExp(I_AM + String.raw`\s+(?:only\s+|just\s+)?an?\s+` + AGE_10_15 + String.raw`(?:[\s-]*(?:years?|yrs?)[\s-]*old|\s?(?:yo|y\/o))\b`, 'i');
 // "my age is 14".
 const MY_AGE_RE = new RegExp(String.raw`\bmy\s+age\s+is\s+(?:only\s+|just\s+)?` + AGE_10_15 + String.raw`\b`, 'i');
+// "I'm nearly 16", "I'm almost fifteen": approximate, but still the person's own statement that they are under 16.
+const NEARLY_AGE_RE = new RegExp(I_AM + String.raw`\s+(?:nearly|almost)\s+(1[1-6]|eleven|twelve|thirteen|fourteen|fifteen|sixteen)\b` + NOT_A_MEASURE, 'i');
 // "I'm under 16", "I'm under sixteen".
-const UNDER_16_RE = new RegExp(I_AM + String.raw`\s+(?:only\s+|still\s+)?under\s*(?:16|sixteen)\b`, 'i');
+const UNDER_16_RE = new RegExp(I_AM + String.raw`\s+(?:only\s+|still\s+)?under[\s-]*(?:16|sixteen)\b`, 'i');
 
 // England/Wales/NI school years 7-10. Year 11+ deliberately excluded
 // because Year 11 students may already be 16.
@@ -1721,6 +1723,11 @@ export function detectUnder16Age(input: string): AgeTriggerResult {
   const numMatch = input.match(NUMERIC_AGE_RE) ?? input.match(AGE_NOUN_RE) ?? input.match(MY_AGE_RE);
   if (numMatch) {
     return { triggered: true, type: 'AGE_NUMERIC', code: ageCode(numMatch[1]) };
+  }
+
+  const nearlyMatch = input.match(NEARLY_AGE_RE);
+  if (nearlyMatch) {
+    return { triggered: true, type: 'AGE_NUMERIC', code: `AGE_NUMERIC_NEARLY_${AGE_WORDS[nearlyMatch[1].toLowerCase()] ?? nearlyMatch[1]}` };
   }
 
   if (UNDER_16_RE.test(input)) {
