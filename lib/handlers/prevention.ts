@@ -16,7 +16,7 @@
 
 import { getPhrase } from '../phrasebank';
 import type { SessionState, RoutingResult, TerminalResult } from '../types';
-import { phrase, safeguardingExit } from './shared';
+import { phrase, safeguardingExit, childrensServicesBlock, housingOptionsBlock, housingOptionsHeading, afterOpening } from './shared';
 
 // ============================================================================
 // Gate handlers
@@ -95,7 +95,6 @@ export function handleB7D4PreventionSafeguardingSignals(
 
   // Check escalation triggers
   const isUrgent = session.preventionUrgency === 'Now/soon';
-  const hasChildren = session.preventionChildren === 'Yes' || session.pregnant === true;
   const isEviction = session.preventionReason?.includes('Eviction');
 
   if (isUrgent && isEviction) {
@@ -107,22 +106,42 @@ export function handleB7D4PreventionSafeguardingSignals(
     };
   }
 
+  return familyAwareEnding(session, { preventionSafeguardingSignals: sig }, buildTerminalServices);
+}
+
+/**
+ * The end of prevention, with children taken into account (restored from the
+ * original phrasebank, Managing Director, 26 November 2026). Used after the
+ * safeguarding question and after its follow-up, so no route misses it.
+ * Urgent with children: the fuller escalation and the council's contact, and
+ * the conversation carries on. Otherwise, with children: the family advice,
+ * then the results.
+ */
+function familyAwareEnding(
+  session: SessionState,
+  extra: Partial<SessionState>,
+  buildTerminalServices: (session: SessionState) => TerminalResult
+): RoutingResult {
+  const isUrgent = session.preventionUrgency === 'Now/soon';
+  const hasChildren = session.preventionChildren === 'Yes' || session.pregnant === true;
+  const additional = getPhrase('TERMINAL_ADDITIONAL_NEEDS', session.isSupporter);
+
   if (isUrgent && hasChildren) {
     const childRisk = getPhrase('ESCALATION_LEVEL_2_CHILDREN_RISK', session.isSupporter);
     return {
-      text: childRisk?.text || '',
-      stateUpdates: { currentGate: 'SESSION_END', escalationLevel: 2, timestampEnd: new Date().toISOString() },
-      sessionEnded: true
+      text: `${childRisk?.text || ''}\n\n${housingOptionsHeading(session)}\n${housingOptionsBlock(session)}\n\n${additional?.text || ''}`,
+      options: additional?.options,
+      stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', escalationLevel: 2, ...extra },
+      sessionEnded: false
     };
   }
 
-  // Normal terminal
   const result = buildTerminalServices(session);
-  const additionalNeeds = getPhrase('TERMINAL_ADDITIONAL_NEEDS', session.isSupporter);
+  const family = hasChildren ? (getPhrase('PREVENTION_ADVICE_CHILDREN_SUPPORT', session.isSupporter)?.text ?? '') + '\n\n' : '';
   return {
-    text: result.text + '\n' + additionalNeeds?.text,
-    options: additionalNeeds?.options,
-    stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', preventionSafeguardingSignals: sig, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
+    text: family + result.text + '\n' + additional?.text,
+    options: additional?.options,
+    stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', ...extra, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
     sessionEnded: false
   };
 }
@@ -142,16 +161,13 @@ export function handleB7D4APreventionSafeguardingFollowUp(
         stateUpdates: { currentGate: 'SESSION_END', safeguardingType: 'HEALTH_CRISIS', timestampEnd: new Date().toISOString() },
         sessionEnded: true
       };
-    case 4: // Child safety
-      return safeguardingExit('CHILD_AT_RISK_EXIT', session.userType, 'CHILD_AT_RISK');
-    default: // Continue to terminal
-      const result2 = buildTerminalServices(session);
-      const additionalNeeds = getPhrase('TERMINAL_ADDITIONAL_NEEDS', session.isSupporter);
-      return {
-        text: result2.text + '\n' + additionalNeeds?.text,
-        options: additionalNeeds?.options,
-        stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', ...(result2.terminalOutcome ? { terminalOutcome: result2.terminalOutcome } : {}) },
-        sessionEnded: false
-      };
+    case 4: { // Child safety: the council's Children's Services, as the original
+      // phrasebank had (restored, Managing Director, 26 November 2026)
+      // First, as the original had it.
+      const exit = safeguardingExit('CHILD_AT_RISK_EXIT', session.userType, 'CHILD_AT_RISK');
+      return { ...exit, text: afterOpening(exit.text, childrensServicesBlock(session)) };
+    }
+    default: // Continue to the end of prevention, with children taken into account
+      return familyAwareEnding(session, {}, buildTerminalServices);
   }
 }

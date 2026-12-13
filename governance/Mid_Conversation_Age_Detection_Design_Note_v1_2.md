@@ -1,17 +1,17 @@
-> Source copy, converted 2 October 2026 from `Mid_Conversation_Age_Detection_Design_Note_v1_2.docx` (sha256 b9871f9690113228301114d62cbfd8dfc334e8ec722057a42442c4e2d650e7ea), supplied by the Managing Director. This Markdown file is the source under the repository's direction rule; the Word file was the only previous copy and is now a derived record. Content unchanged.
+> **Version 1.4, 13 December 2026.** Built from v1.3 (the draft of 11 November 2026 sent to trustees, #61). Under principle 7 of “What our systems promise”, any change to what makes the assistant check a person’s age partway through a conversation comes back to the board. The board agreed the principle of widening the trigger on 11 December 2026, having been told that it missed “I’m only 14” and “I’m fourteen”. The forms in section 4 are how that is carried out: they are recorded in the register, with the technical lead’s sign-off (Tier 2). Tests are updated in section 12. Changes are listed in section 14.4.
 
 **Mid-Conversation Age Detection**
 
-**Design Note v1.2**
+**Design Note v1.4**
 
 |                 |                                                                              |
 |-----------------|------------------------------------------------------------------------------|
-| **Status**      | Approved and implemented. Signed off by James Cross via PR \#16, April 2026. |
+| **Status**      | Widened trigger approved by the board, 11 December 2026. Implementation of v1.2 signed off by James Cross via PR \#16, April 2026; v1.4 implementation for his sign-off (#126). |
 | **Author**      | Matt Lambert, Managing Director, Street Support Network                      |
-| **Date**        | 4 March 2026 (v1.1); 15 April 2026 (v1.2)                                    |
-| **Version**     | v1.2                                                                         |
-| **Governed by** | Safeguarding Contract v3.1                                                   |
-| **Depends on**  | Implemented and signed off. No outstanding dependencies.                     |
+| **Date**        | 4 March 2026 (v1.1); 15 April 2026 (v1.2); 11 November 2026 (v1.3); 13 December 2026 (v1.4) |
+| **Version**     | v1.4                                                                         |
+| **Governed by** | Safeguarding Contract v3.3                                                   |
+| **Depends on**  | The technical lead's sign-off of the v1.4 implementation (#126).             |
 
 **Purpose**
 
@@ -37,9 +37,11 @@ If any proposed implementation cannot satisfy all five of these positions, it is
 
 **2. The Problem This Solves**
 
-A user may select “25 or over” at the age gate (B3_AGE_CATEGORY) and then, later in the conversation, explicitly state they are under 16. Without this feature, they remain in the adult pathway regardless of what they subsequently say. This is a safeguarding gap.
+A user may give an older age when asked, or may not be asked their age at all, and then, later in the conversation, explicitly state they are under 16. Without this feature, they remain in the adult pathway regardless of what they subsequently say. This is a safeguarding gap.
 
-The existing under-16 gate, triggered at B3_AGE_CATEGORY, is correct and remains unchanged. This feature is a secondary catch for cases where a user does not disclose their age at the gate but does so later.
+The under-16 option at the crisis gate (option 2) and the age question, on the routes that ask it, remain as the Safeguarding Contract specifies. Age is asked only on routes where it changes the help shown, and the quick route asks no population questions (Service Matching Contract v3.0). On a route with no age question, this feature and crisis gate option 2 are the only catch. This feature is a secondary catch for cases where a user does not disclose their age at the gate but does so later.
+
+> **Update, 4 and 6 December 2026.** At the age question itself, a typed age ("15", "fifteen", "I'm 15") is read by code, with no AI and no confirmation, so Under 16 goes straight to the exit. Another typed answer the assistant can't match may be read by AI: a reading of Under 16 goes straight to the exit, unconfirmed, for the same reason the trigger is not confirmed; any other reading is shown back ("It sounds like you mean this: 18-24. Is that right?") and acted on only once the person confirms. "Not quite" asks the age question again. The mid-conversation trigger described in this note is unchanged: deterministic, with no AI and no confirmation step (Managing Director, 4 and 6 December 2026, on the technical lead's review of #124; VA backlog item 98; principle 7).
 
 **3. Risk Decomposition**
 
@@ -74,6 +76,30 @@ Any explicit first-person statement of a numeric age below 16 triggers escalatio
 
 - Any explicit first-person statement of numeric age below 16
 
+From v1.4 (board, 11 December 2026), the same explicit first-person statement also fires when it is written in other common ways:
+
+- With a word before the age: “I’m only 14”, “I’m just 15”, “I’m still 15”, “I am aged 13”, “I’m age 14”, “I’m like 14”, “I’m literally 13”, “I’m about 14”, “I’m around 15”
+
+- Nearly, almost or turning an age up to 16, read as the age below it: “I’m nearly 16”, “I’m almost fifteen”, “I’m turning 16 next week”
+
+- Just turned: “I’ve just turned 14”, “I just turned 14”
+
+- At the start of a message, where the age can only be the writer’s: “age 14”, “aged 13, kicked out”, “14 year old here”, “15yo”; ages 10 to 15 only. Not at the questions about the person’s children (including the domestic abuse route’s), where “14 year old” or “aged 3” is the child’s age
+
+- Ages 1 to 9 only with “years old”: “I’m 9 years old”, “I’m a 7 year old”
+
+- With “yo” or “y/o”, or without a space: “I’m 14yo”, “I’m a 14 y/o”, “I’m14”
+
+- In words: “I’m fourteen”, “I am thirteen”
+
+- As a description: “I’m a 14 year old”, “I’m a fifteen-year-old”
+
+- “My age is 14” / “my age’s 13”
+
+- “I’m under 16” / “I’m under sixteen” / “I’m under-16”
+
+These are still explicit statements of the person’s own age below 16. No inference is added: the trigger does not read tone, context or anything not stated.
+
 **Triggers that fire: school year equivalents**
 
 The VA operates in the WMCA region (England). England, Wales and Northern Ireland share the same Year 1–11 system. School years map to age ranges as follows:
@@ -107,6 +133,12 @@ Years 7 to 10 trigger escalation unambiguously. Year 11 is excluded from the tri
 - Year 11 school year reference
 
 - Numeric age 16 or over
+
+- Someone else’s age: “my son is 14”, “she’s 15”, “I’m a 14 year old’s mum”
+
+- A past age: “I was 14 when I first left home”
+
+- A number followed by one of the listed measures in the code, such as “I’m 14 weeks pregnant”, “I’m ten minutes away”, “I’m 12 years older than my partner”, “I’m 15 years sober”, “I’m 10 out of 10”, “I’m 14:30” or “I’m 15 quid short”; and an amount or place after the age, with or without a word before it: “I’m about 15 short for the rent”, “I’m like 12 in the queue”, “I’m about 12 floors up”, “I’m under 16 hours a week”, “I’m 12 hundred in arrears”. A measure not on the list can still fire; a false trigger ends the session, which section 3 rates low harm
 
 **5. Confidence Threshold**
 
@@ -212,6 +244,10 @@ The following tests must pass before James’s final sign-off:
 
 - Explicit numeric age 16 or over does not trigger
 
+- The v1.4 forms each trigger: a word before the age, nearly, almost or turning an age up to 16, just turned, the age in words, “I’m a 14 year old”, “my age is 14”, “I’m under 16”, the start-of-message forms, and ages 1 to 9 with “years old”
+
+- Someone else’s age, a past age, the listed measures and an amount or place after the age do not trigger (“my son is 14”, “I was 14 when”, “I’m 14 weeks pregnant”, “I’m 15 years sober”, “I’m about 12 floors up”, “I’m under 16 hours a week”), nor do the start-of-message forms at the questions about children (“14 year old”)
+
 - School years 7, 8, 9, 10 each trigger escalation
 
 - School year 11 does not trigger
@@ -222,7 +258,9 @@ The following tests must pass before James’s final sign-off:
 
 - Contextual qualifier alongside explicit trigger does not suppress escalation
 
-- Trigger fires mid-conversation regardless of prior age gate selection
+- Trigger fires mid-conversation regardless of any earlier age answer, and where age was not asked
+
+- Trigger fires on the Safety from harm route (Safeguarding Contract v3.3)
 
 - Session terminates on trigger — no re-entry
 
@@ -279,5 +317,9 @@ To support the LA-aware routing above, the location gate was moved to immediatel
 v1.1 (4 March 2026): Original design document. Governance framing, trigger definition, confidence threshold, ambiguous signal handling, override mechanism, audit logging, scope lock, architectural position, test requirements, and change control.
 
 v1.2 (15 April 2026): Implementation record added (Section 14). Status updated to approved and implemented. LA-aware routing, generic fallback removal, and location gate change documented. PR \#16 reference added.
+
+v1.3 (11 November 2026): Status corrected to draft for trustee ratification, with the implementation sign-off via PR \#16 kept (technical lead, 4 October 2026: "draft pending trustee review"). Governed by Safeguarding Contract v3.3. Section 2 updated for the V4 question flow, where age is asked only on some routes and the quick route asks none. Two tests added: the trigger fires where age was not asked, and on the Safety from harm route. Trigger list, threshold and override mechanism unchanged.
+
+v1.4 (13 December 2026): Trigger widened. The board agreed the principle of widening on 11 December 2026, under principle 7. It was told the check missed “I’m only 14” and “I’m fourteen”. The explicit first-person forms in section 4 (“only”, “just”, “aged”, “like”, “about”, “nearly”, “almost”, the age in words, “yo”, “I’m a 14 year old”, “my age is 14”, “I’m under 16”) carry it out, recorded in the register with the technical lead’s sign-off. More measures are excluded (sober, clean, “out of” before a number, times, money, nights, stops, percentages, and times written as 14:30, o’clock or pm). “Nearly” or “almost” an age up to 16 is included, as the person’s own statement that they are under 16 (Managing Director, 13 December 2026). The update of 4 and 6 December 2026 on reading a typed age at the age question is carried in section 2. Implementation: `lib/stateMachine.ts`, `detectUnder16Age`; tests in `__tests__/safeguarding.test.ts`, “Widened triggers (v1.4)”. An independent review of the change was made on 13 December 2026 and its fixes applied. On the technical lead’s review the same day, the matcher of VA #140 (reviewed twice on 11 December 2026) replaced the first version, with “like”, “literally”, “about” and “around” added: it also reads “still”, “turning”, “just turned”, the start-of-message forms and ages 1 to 9 with “years old”; it excludes “out of” only before a number (“I’m 14 out of care” fires), and amounts and places after the age (“I’m about 12 floors up”, “I’m under 16 hours a week”), which the first version sent to the under-16 exit in place of the crisis and domestic abuse routes. “Nearly 16” is logged as AGE_NUMERIC_NEARLY_16. Tests also in `__tests__/under16WiderAgeCheck.test.ts`.
 
 *This document is a governance record. It is version controlled and must not be superseded by informal agreement or developer judgement. Changes require the process set out in Section 13.*

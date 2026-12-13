@@ -261,19 +261,25 @@ export function handleC3Q4Gender(session: SessionState, choice: number | null): 
 }
 
 export function handleC3Q5Pregnancy(session: SessionState, choice: number | null): RoutingResult {
-  const pregnant = choice === 1;
+  // Yes is an express statement of consent (Managing Director, 6 December 2026,
+  // option A, on the ICO's explicit consent guidance). Prefer not to say stores nothing.
+  const pregnant = choice === 1 ? true : choice === 2 ? false : null;
 
   const next = afterPregnancy(session);
   return { ...next, stateUpdates: { ...next.stateUpdates, pregnant } };
 }
 
 // The question after gender and pregnancy: ethnicity while its switch is on,
-// otherwise physical health (lib/ethnicitySwitch.ts).
+// otherwise convictions (lib/ethnicitySwitch.ts). Health and disability are not
+// asked: V4 holds no health or disability population tag, and listings say too
+// little for the answer to change the match (Managing Director, 2 November 2026;
+// Data Minimisation and Lawful Basis Note v2.2, section 6). The two health
+// questions are no longer reached (Managing Director, 6 December 2026).
 function afterPregnancy(session: SessionState): RoutingResult {
   if (isEthnicityEnabled()) {
     return { ...phrase('C3Q6_ETHNICITY', session.isSupporter), stateUpdates: { currentGate: 'C3Q6_ETHNICITY' } };
   }
-  return { ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter), stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH' } };
+  return { ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter), stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS' } };
 }
 
 export function handleC3Q6Ethnicity(session: SessionState, choice: number | null): RoutingResult {
@@ -281,9 +287,10 @@ export function handleC3Q6Ethnicity(session: SessionState, choice: number | null
   const ethOptions: (string | null)[] = ['White British', 'White Other', 'Black African', 'Black Caribbean', 'Asian', 'Mixed', null];
   const eth = choice ? (ethOptions[choice - 1] ?? null) : null;
 
+  // Health is not asked (see afterPregnancy).
   return {
-    ...phrase('C3Q7_PHYSICAL_HEALTH', session.isSupporter),
-    stateUpdates: { currentGate: 'C3Q7_PHYSICAL_HEALTH', ethnicity: eth }
+    ...phrase('C3Q9_CRIMINAL_CONVICTIONS', session.isSupporter),
+    stateUpdates: { currentGate: 'C3Q9_CRIMINAL_CONVICTIONS', ethnicity: eth }
   };
 }
 
@@ -323,7 +330,12 @@ export function handleC3Q10Lgbtq(
   choice: number | null,
   buildTerminalServices: (session: SessionState) => TerminalResult
 ): RoutingResult {
-  const lgbtq = choice === 1;
+  // Asked as whether specialist services are relevant, not as identity; Yes is
+  // an express statement of consent (Managing Director, 6 December 2026,
+  // option A). The answer is recorded as yes or nothing, never no (Data
+  // Minimisation Note, section 6, the offer form).
+  const lgbtqAnswer = choice === 1 ? true : null;
+  const lgbtq = lgbtqAnswer === true;
 
   if (lgbtq) {
     return {
@@ -333,12 +345,12 @@ export function handleC3Q10Lgbtq(
   }
 
   // Ask the care question of everyone aged 16 to 24, on the full route
-  const updatedSession = { ...session, lgbtq: false };
+  const updatedSession = { ...session, lgbtq: lgbtqAnswer };
   if (shouldAskCareQuestion(updatedSession)) {
     const gate = careQuestionGate(updatedSession);
     return {
       ...phrase(gate, session.isSupporter),
-      stateUpdates: { currentGate: gate, lgbtq: false }
+      stateUpdates: { currentGate: gate, lgbtq: lgbtqAnswer }
     };
   } else {
     // 25 and over: results
@@ -347,7 +359,7 @@ export function handleC3Q10Lgbtq(
     return {
       text: result.text + '\n' + additionalNeeds?.text,
       options: additionalNeeds?.options,
-      stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', lgbtq: false, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
+      stateUpdates: { currentGate: 'TERMINAL_ADDITIONAL_NEEDS', lgbtq: lgbtqAnswer, ...(result.terminalOutcome ? { terminalOutcome: result.terminalOutcome } : {}) },
       sessionEnded: false
     };
   }

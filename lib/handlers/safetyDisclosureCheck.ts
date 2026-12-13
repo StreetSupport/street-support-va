@@ -19,9 +19,10 @@ import { phrase } from './shared';
 import { generalSafetyExit, startSafetyRoute } from './safety';
 import { crisisQuestionFallback } from './crisis';
 import { isSafetyRouteEnabled } from '../safetyRouteSwitch';
-import { secondScreenPhraseKey } from '../stateMachine';
+import { firstQuestionWithoutNotSure, secondScreenPhraseKey } from '../stateMachine';
 import { HOUSING_OFFER_OPTIONS, housingOfferText, noticingMultiSelect, noticingOptions, noticingText, notSureMultiSelect, notSureOptions, notSureText } from '../noticing';
 import { detectDisclosure, readDisclosureAnswer } from '../safetyDisclosure';
+import { adviceSituationConfirm } from './advice';
 
 export const SAFETY_DISCLOSURE_GATE: GateType = 'SAFETY_DISCLOSURE_CHECK';
 
@@ -41,6 +42,8 @@ export const SAFETY_CHECK_EXCLUDED_GATES: readonly GateType[] = [
   'ESCALATION_LEVEL_2',
   'SESSION_END',
   'SAFETY_DISCLOSURE_CHECK',
+  // The link's own question (proposal, point 1: it joins these steps).
+  'SAFETY_LINK_CONFIRM',
 ];
 
 /**
@@ -70,6 +73,31 @@ export function interceptSafetyDisclosure(session: SessionState, message: string
 export function questionAgain(session: SessionState, gate: GateType): RoutingResult {
   const s = session.isSupporter;
   switch (gate) {
+    case 'B5_MAIN_SUPPORT_NEED':
+      // After the in-person route, without "not sure where to start", so no
+      // one goes round in a circle (technical lead's review of #73).
+      if (session.notSureInPersonShown) return firstQuestionWithoutNotSure(session);
+      return { ...phrase('B5_MAIN_SUPPORT_NEED', s), stateUpdates: { currentGate: 'B5_MAIN_SUPPORT_NEED' } };
+    // The advice screens are built on the fly from the website's answers
+    // (#114), so the screen shown is the one held in the session. Without it,
+    // a topic's question list goes back to the topics (staging's safety check
+    // meeting #114, 4 December 2026).
+    case 'ADVICE_TOPIC':
+    case 'ADVICE_QUESTION':
+    case 'ADVICE_TYPED_CONFIRM':
+      if (session.adviceScreen) {
+        return { text: session.adviceScreen.text, options: session.adviceScreen.options, stateUpdates: { currentGate: gate } };
+      }
+      if (gate === 'ADVICE_QUESTION') return { ...phrase('ADVICE_TOPIC', s), stateUpdates: { currentGate: 'ADVICE_TOPIC' } };
+      return phrase(gate, s);
+    // The confirming question is built from the situation the person read
+    // about, so it is built again rather than shown from the phrasebank
+    // (technical lead's review of #114, 6 December 2026).
+    case 'ADVICE_SITUATION_CONFIRM': {
+      const r = adviceSituationConfirm(session);
+      if (r) return { ...r, stateUpdates: { ...r.stateUpdates, currentGate: gate } };
+      return phrase(gate, s);
+    }
     case 'B5_SECOND_SCREEN': {
       const r = phrase(secondScreenPhraseKey(session.v4Option), s);
       return { ...r, stateUpdates: { currentGate: 'B5_SECOND_SCREEN' } };
@@ -163,4 +191,88 @@ export function handleSafetyDisclosureAnswer(session: SessionState, message: str
     : session.safetyCheckDeclined ?? [];
   const back = questionAgain(session, gate);
   return { ...back, stateUpdates: { ...back.stateUpdates, ...done, safetyCheckDeclined: declined } };
+}
+
+// ============================================================
+// The visible way in: the "Help with staying safe" link (design paper H13;
+// Safety Disclosure Check Bounded List Proposal, point 1; Managing Director,
+// 30 November 2026). It works as the check's question does, except for its
+// wording: read strictly by code, never by the AI; Yes lands at the type of
+// harm question with the same state as the other ways in; Go back returns the
+// person to where they were; an unclear answer is asked once more, then goes
+// back. It uses up no families of the check. Nothing about it is logged.
+// ============================================================
+
+export const SAFETY_LINK_GATE: GateType = 'SAFETY_LINK_CONFIRM';
+
+// Where the link is not shown, beyond where the check does not run.
+// FEEDBACK_HELPFUL and FEEDBACK_CONTACT come with #127.
+const LINK_EXCLUDED_GATES: readonly string[] = ['CRISIS_UNCLEAR_HELP', 'FEEDBACK_HELPFUL', 'FEEDBACK_CONTACT'];
+
+// What the chat window sends when the link is pressed, as the location widget
+// sends __LOCATION_RESULT__.
+export const SAFETY_LINK_MESSAGE = '__SAFETY_LINK__';
+
+// Shown with the Safety route, at the steps where the check runs (proposal,
+// point 1). Not at the end of a conversation (Managing Director, 30 November
+// 2026). The link goes on with the route's switch.
+export function safetyLinkAvailable(session: SessionState): boolean {
+  if (!isSafetyRouteEnabled()) return false;
+  if (session.currentGate === 'INIT') return false;
+  // Not on the help shown after two unclear answers to the crisis question:
+  // the crisis question has not been answered, "Under 16 and need protection"
+  // included (technical lead's review of #100, 6 December 2026). Nor at the
+  // closing feedback questions (#127), which are the end of the conversation.
+  if (LINK_EXCLUDED_GATES.includes(session.currentGate)) return false;
+  return !SAFETY_CHECK_EXCLUDED_GATES.includes(session.currentGate);
+}
+
+/** The link was pressed: its confirming question, or the current question again where the link is not available. */
+export function openSafetyLink(session: SessionState): RoutingResult {
+  if (!safetyLinkAvailable(session)) {
+    // Not available here (the link was not shown): nothing changes and
+    // nothing new is shown. An ended conversation stays ended.
+    return { text: '', stateUpdates: {}, sessionEnded: session.currentGate === 'SESSION_END' };
+  }
+  const question = phrase('SAFETY_LINK_CONFIRM', session.isSupporter);
+  return {
+    ...question,
+    stateUpdates: {
+      currentGate: SAFETY_LINK_GATE,
+      safetyCheckReturnGate: session.currentGate,
+      safetyCheckAskedAgain: false,
+    },
+  };
+}
+
+/** The answer at the link's confirming question. */
+export function handleSafetyLinkAnswer(session: SessionState, message: string): RoutingResult {
+  const supporter = session.isSupporter;
+  const options = getPhrase('SAFETY_LINK_CONFIRM', supporter)?.options ?? [];
+  const answer = readDisclosureAnswer(message, options);
+  const done = { safetyCheckReturnGate: null, safetyCheckAskedAgain: false };
+
+  if (answer === 'yes') {
+    // Supporters keep supporter wording: pressing the link is asking for the
+    // person they help (proposal, Supporters; Managing Director, 30 November
+    // 2026).
+    const r = startSafetyRoute(session);
+    return {
+      ...r,
+      stateUpdates: { ...r.stateUpdates, ...done, v4Option: 'safety', v4Choice: null, supportNeed: 'V4:safety', unclearCount: 0 },
+    };
+  }
+
+  if (answer === 'unclear' && !session.safetyCheckAskedAgain) {
+    const again = phrase('SAFETY_LINK_CONFIRM', supporter);
+    const lead = supporter ? "If they're in immediate danger, call 999. " : "If you're in immediate danger, call 999. ";
+    return {
+      ...again,
+      text: again.text.replace(lead, lead + "I didn't quite catch that. "),
+      stateUpdates: { ...again.stateUpdates, currentGate: SAFETY_LINK_GATE, safetyCheckAskedAgain: true },
+    };
+  }
+
+  const back = questionAgain(session, session.safetyCheckReturnGate ?? 'GATE1_INTENT');
+  return { ...back, stateUpdates: { ...back.stateUpdates, ...done } };
 }

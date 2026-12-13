@@ -1,0 +1,46 @@
+{
+  "_metadata": {
+    "description": "Youth provision offered to 16 and 17 year olds in place of a place to start, by borough. Read alongside the youth navigators in housing-pathway-endpoints.json (ageMin 16), which are not repeated here.",
+    "decided": "Managing Director, 30 November 2026: for safeguarding reasons, 16 and 17 year olds are directed to dedicated youth provision that works in a similar way (walk in, someone to talk to) wherever possible, instead of a place to start. Matched by borough, with the distance shown where the entry has a location. These are endpoints on the 16 and 17 pathway, not place to start designations. Design paper 3.4 and 3.5; work item 22.",
+    "contacts": "Every contact detail is from the organisation's own page or the Charity Commission register, read on 30 November 2026, as noted on each entry. Locations are from the platform's own records for the same address.",
+    "gaps": "Sandwell: none found (regional coordinator, 30 November 2026), so a place to start is offered there. Walsall: POP Hubs (Bloxwich Community Partnership) left out until walk-in access and ages are confirmed; its page gives no street addresses or contact details."
+  },
+  "coventry": [
+    {
+      "name": "Bardsley Youth Project",
+      "description": "Open Door drop-in for young people aged 16 to 25, on Monday and Thursday afternoons, for advice and support.",
+      "phone": "07943 688760",
+      "email": "info@bardsleyyouth.org",
+      "website": "https://www.bardsleyyouth.org",
+      "address": "Bardsley House, Hill Top, Coventry CV1 5EP",
+      "latitude": 52.408844,
+      "longitude": -1.507785,
+      "_source": "Ages and drop-in days: the organisation's Street Support listing, its own text. Address, phone and email: Charity Commission register, charity 1152836, read 30 November 2026."
+    }
+  ],
+  "dudley": [
+    {
+      "name": "ROUTES Youth Advice Hub (Cranstoun)",
+      "description": "An open-access space for young people aged 13 to 25 to drop in and talk to someone, about home, family, money, wellbeing, school or work. No appointment needed.",
+      "phone": "01384 880687",
+      "email": "routesdudley@cranstoun.org.uk",
+      "website": "https://cranstoun.org/help-and-advice/young-people/routes-dudley/",
+      "address": "1 Castle Street, Dudley DY1 1LA",
+      "latitude": 52.51148,
+      "longitude": -2.080864,
+      "_source": "cranstoun.org/help-and-advice/young-people/routes-dudley/, read 30 November 2026. Location: Cranstoun Here4YOUth's platform record at the same address. The page gives two different Tuesday closing times, so no times are shown."
+    }
+  ],
+  "wolverhampton": [
+    {
+      "name": "Base 25 Wellbeing Hub",
+      "description": "A drop-in for young people aged 25 or under. No referral needed: sign in at reception and a worker will take you through.",
+      "phone": "01902 572040",
+      "website": "https://base25.org/wellbeing-hub-2/",
+      "address": "29-31 Temple Street, Wolverhampton WV2 4AN",
+      "latitude": 52.582113,
+      "longitude": -2.12848,
+      "_source": "base25.org/wellbeing-hub-2/, read 30 November 2026. Base 25 has not confirmed (regional coordinator: they do not engage); desk check only. The email is not readable on the page, so none is shown."
+    }
+  ]
+}

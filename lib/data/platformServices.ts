@@ -32,11 +32,13 @@ import {
   type PlatformServiceRow,
 } from './platformMapping';
 
-const DB_NAME = 'streetsupport';
+export const DB_NAME = 'streetsupport';
 
 let clientPromise: Promise<MongoClient> | null = null;
 
-function getClient(): Promise<MongoClient> {
+// Shared with the places to start read (placesToStart.ts), so both use one
+// connection and the same read-only user.
+export function getClient(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     return Promise.reject(new Error('MONGODB_URI is not set'));

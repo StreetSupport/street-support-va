@@ -25,9 +25,10 @@
 // - Supporters and professionals: the approved options are in the first
 //   person ("how I'm feeling"), and no wording is approved for someone asking
 //   on another's behalf. They go straight to results, as before.
-// - The awareness line's place-to-start variant: the assistant cannot read the
-//   places to start collection yet (design note, work item 20), so the
-//   no-place-to-start wording is used everywhere for now.
+// - The awareness line's place-to-start variant: not used. A place to start is
+//   offered before someone can name what is wrong, so it has its own wording
+//   below; the awareness line is only for pressures named with results
+//   (Managing Director, 30 November 2026).
 // - Choosing several pressures by tapping: the chat window sends one option
 //   per tap. Several can be typed as numbers ("1 and 3"); a multi-select
 //   control in components/ChatWidget.tsx is still to build.
@@ -222,9 +223,13 @@ export function noticingOutcome(session: SessionState, picked: number[]): { outc
   return { outcome: real.length > 0 ? 'aware' : 'results', named };
 }
 
-/** The awareness line, for an area without a place to start the assistant can offer (3.5). */
+/**
+ * The awareness line, where several pressures were named and results are
+ * shown (3.5). Housing is not mentioned: at this early point it may not be in
+ * view (Managing Director, 30 November 2026).
+ */
 export function awarenessLine(session: SessionState): string {
-  return `Thanks for telling me. When a few things are pressing at once, they can start to affect each other, including impacting your housing situation. Here's help with ${needWords(session)}. When you speak to them, it's worth mentioning the other things going on, so they can see the wider picture too.`;
+  return `Thanks for telling me. When a few things are pressing at once, they can start to affect each other. Here's help with ${needWords(session)}. When you speak to them, it's worth mentioning the other things going on, so they can see the wider picture too.`;
 }
 
 /**
@@ -248,10 +253,50 @@ export function noticingLeadsToResults(session: SessionState, input: string): bo
 
 export const NOT_SURE_OPENER = "That's OK. Is anything putting pressure on you at the moment?";
 export const NOT_SURE_IN_PERSON = "I'd rather talk to someone in person";
-// The line before the first question again on the in-person route. The
-// assistant cannot read places to start yet (work item 20), so it says what is
-// true either way (#73 review; Managing Director, 26 November 2026).
-export const NO_PLACE_TO_START = "I can't show you drop-ins yet. Choosing what's closest from these will help me find the right support.";
+// The line before the first question again on the in-person route, where no
+// place to start is near (design paper, section 9; Managing Director,
+// 8 November 2026).
+export const NO_PLACE_TO_START = "There isn't a drop-in near you that we know of. Choosing what's closest from these will help me find the right support.";
+export const NO_PLACE_TO_START__SUPPORTER = "There isn't a drop-in near them that we know of. Choosing what's closest from these will help me find the right support.";
+
+export function noPlaceToStart(supporter: boolean): string {
+  return supporter ? NO_PLACE_TO_START__SUPPORTER : NO_PLACE_TO_START;
+}
+
+// Above the places to start, by why one is offered. Wording, Managing
+// Director, 30 November 2026: no housing, and nothing that assumes the person
+// can name what is wrong. A place to start is somewhere to talk to someone.
+export type PlaceToStartReason = 'asked' | 'not-sure' | 'no-topic';
+
+export function placeToStartLead(reason: PlaceToStartReason, supporter: boolean): string {
+  if (supporter) {
+    switch (reason) {
+      case 'asked':
+        return "Here are places near them where they can walk in or ring and talk to someone. They don't need a referral, or to know what help they need. They'll listen, help them work out what's going on and point them to the right support.";
+      case 'not-sure':
+        return "That's OK. Sometimes it helps to talk it through with someone. These are places near them where they can walk in or ring, without a referral. They'll listen and help them work out what's going on.";
+      case 'no-topic':
+        return "I can't find help for that here, but these places near them can talk it through with them. They can walk in or ring, without a referral, and they'll help them work out where to go next.";
+    }
+  }
+  switch (reason) {
+    case 'asked':
+      return "Here are places near you where you can walk in or ring and talk to someone. You don't need a referral, and you don't need to know what help you need. They'll listen, help you work out what's going on and point you to the right support.";
+    case 'not-sure':
+      return "That's OK. Sometimes it helps to talk it through with someone. These are places near you where you can walk in or ring, without a referral. They'll listen and help you work out what's going on.";
+    case 'no-topic':
+      return "I can't find help for that here, but these places near you can talk it through with you. You can walk in or ring, without a referral, and they'll help you work out where to go next.";
+  }
+}
+
+// Above the youth provision offered to 16 and 17 year olds instead of a place
+// to start. "Walk in" and "no referral" are left out: not every entry is
+// confirmed as walk-in (Managing Director, 30 November 2026).
+export function youthProvisionLead(supporter: boolean): string {
+  return supporter
+    ? "These organisations work with young people in their area. They're a good place for them to talk about what's going on, even if they're not sure what help they need."
+    : "These organisations work with young people in your area. You can talk to them about what's going on, even if you're not sure what help you need.";
+}
 
 /** The pressures, without "Nothing else" and "I'm not sure", then the two that answer alone. */
 export function notSureOptions(): string[] {
@@ -274,7 +319,7 @@ export type NotSureOutcome =
   | { kind: 'safety' }
   | { kind: 'housing' }
   | { kind: 'topic'; option: 'money-work' | 'health'; others: boolean }
-  | { kind: 'in-person' };
+  | { kind: 'in-person'; reason: PlaceToStartReason };
 
 // Where each pressure leads on the first question. Family or relationships
 // has no topic of its own: alone, it takes the in-person route.
@@ -297,6 +342,12 @@ export function notSureOutcome(picked: number[]): NotSureOutcome {
   if (named.includes('unsafe')) return { kind: 'safety' };
   if (named.includes('no-settled-place') || named.includes('keep-home')) return { kind: 'housing' };
   const first = named.find(id => TOPIC_FOR[id]);
-  if (!first) return { kind: 'in-person' };
+  if (!first) {
+    // Why a place to start is offered: something named with no topic to send
+    // them to (Family or relationships alone), "I'd rather talk to someone in
+    // person", or "I'm not sure" (Managing Director, 30 November 2026).
+    if (named.length > 0) return { kind: 'in-person', reason: 'no-topic' };
+    return { kind: 'in-person', reason: picked.includes(pressures.length + 1) ? 'asked' : 'not-sure' };
+  }
   return { kind: 'topic', option: TOPIC_FOR[first]!, others: named.length > 1 };
 }
