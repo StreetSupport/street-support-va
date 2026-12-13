@@ -404,7 +404,13 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   const fromRoute = reachedFromSafetyRoute(session);
   const sarcInfo = buildSARCInfo(session);
   const safetyLocal = fromRoute ? safetyLocalSections(session, saGender) : '';
-  return { ...result, text: withQuickExitNote(result.text + sarcInfo + safetyLocal) };
+  // The council's Housing Options, as on the domestic abuse exits (Managing
+  // Director, 13 December 2026, on the technical lead's test runs).
+  const housing = `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
+  // 999 first, as on the domestic abuse exits, with the entry's closing 999 line
+  // kept (principle 3; independent review, 13 December 2026).
+  const first = audienceOf(session) === 'SELF' ? `If you're in immediate danger, call 999.` : `If they're in immediate danger, call 999.`;
+  return { ...result, text: withQuickExitNote(first + '\n\n' + result.text + sarcInfo + housing + safetyLocal) };
 }
 
 // ============================================================================
@@ -623,7 +629,10 @@ export function buildGeneralDVExit(session: SessionState, extra: DVExtra = {}): 
 export function buildGeneralSAExit(session: SessionState): RoutingResult {
   const text = opening(audienceOf(session), "I'm really sorry this has happened.")
     + buildSARCInfo(session)
-    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`;
+    + `\n\nNATIONAL SEXUAL VIOLENCE LINES\n${nationalSVLines(session)}`
+    // The council's Housing Options, as on the domestic abuse exits (Managing
+    // Director, 13 December 2026).
+    + `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
   const safetyLocal = reachedFromSafetyRoute(session) ? safetyLocalSections(session, session.saGender) : '';
   return { ...safeguardingExit('SA_GENERAL', session.userType, 'SEXUAL_VIOLENCE'), text: withQuickExitNote(text + safetyLocal) };
 }
