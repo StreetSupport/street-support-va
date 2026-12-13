@@ -1672,33 +1672,59 @@ export function parseHousingSituationInput(input: string, options?: string[]): n
 // regardless of where in the conversation the user currently is, even if
 // they previously declared an adult age at an earlier age question.
 //
-// Trigger patterns are intentionally narrow:
-//   1. First-person numeric statement of ages 10-15 ("I'm 14", "I am 13").
-//   2. England/Wales/NI school years 7-10 ("Year 9", "yr 10").
+// Trigger patterns are intentionally narrow (Age Detection Note v1.3, section 4):
+//   1. First-person statement of an age 10-15, in figures or words, with or
+//      without "only", "just", "aged" or "age" before it ("I'm 14",
+//      "I'm only 14", "I'm fourteen", "I am aged 13"); "I'm a 14 year old";
+//      "my age is 14".
+//   2. First-person "I'm under 16".
+//   3. England/Wales/NI school years 7-10 ("Year 9", "yr 10").
 //
-// Deliberately NOT triggered by: ages 16+, Years 11+, ambiguous phrases
-// like "I'm young" or "still at school". A trigger fires even when wrapped
-// in contextual qualifiers ("I'm 14 but asking for my mum").
+// Deliberately NOT triggered by: ages 16+, Years 11+, someone else's age
+// ("my son is 14"), a past age ("I was 14 when"), ambiguous phrases like
+// "I'm young" or "still at school", or a number that is a measure ("I'm 14
+// weeks pregnant"). A trigger fires even when wrapped in contextual
+// qualifiers ("I'm 14 but asking for my mum").
 
 export type AgeTriggerResult =
   | { triggered: true; type: 'AGE_NUMERIC' | 'SCHOOL_YEAR'; code: string }
   | { triggered: false };
 
-// First-person statement: "i'm/i am/im" + age 10-15.
-// Negative lookahead excludes unit-of-measurement false positives
-// ("I'm 14 minutes late", "I'm 14 years older than her").
-const NUMERIC_AGE_RE = /\bi[\u2018\u2019']?\s*a?m\s+(1[0-5])\b(?!\s+(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|miles?|km|kilometres?|kilometers?|metres?|meters?|feet|ft|inches?|stone|kgs?|lbs?|pounds?|percent|%|years?\s+(?:older|younger|ago)))/i;
+// An age 10-15, in figures or words.
+const AGE_10_15 = String.raw`(1[0-5]|ten|eleven|twelve|thirteen|fourteen|fifteen)`;
+const AGE_WORDS: Record<string, number> = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15 };
+// "I'm", "I am", "im", "i m", with a straight or curly apostrophe.
+const I_AM = String.raw`\bi[\u2018\u2019']?\s*a?m`;
+// Excludes measures ("I'm 14 minutes late", "I'm 14 weeks pregnant", "I'm 14 years older than her").
+const NOT_A_MEASURE = String.raw`(?!\s+(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|miles?|km|kilometres?|kilometers?|metres?|meters?|feet|ft|inches?|stone|kgs?|lbs?|pounds?|percent|%|times|years?\s+(?:older|younger|ago)))`;
+
+// "I'm 14", "I'm only 14", "I'm just fourteen", "I am aged 13".
+const NUMERIC_AGE_RE = new RegExp(I_AM + String.raw`\s+(?:(?:only|just|aged?)\s+)?` + AGE_10_15 + String.raw`\b` + NOT_A_MEASURE, 'i');
+// "I'm a 14 year old", "I'm a fourteen-year-old".
+const AGE_NOUN_RE = new RegExp(I_AM + String.raw`\s+(?:only\s+|just\s+)?an?\s+` + AGE_10_15 + String.raw`[\s-]*(?:years?|yrs?)[\s-]*old\b`, 'i');
+// "my age is 14".
+const MY_AGE_RE = new RegExp(String.raw`\bmy\s+age\s+is\s+(?:only\s+|just\s+)?` + AGE_10_15 + String.raw`\b`, 'i');
+// "I'm under 16", "I'm under sixteen".
+const UNDER_16_RE = new RegExp(I_AM + String.raw`\s+(?:only\s+|still\s+)?under\s*(?:16|sixteen)\b`, 'i');
 
 // England/Wales/NI school years 7-10. Year 11+ deliberately excluded
 // because Year 11 students may already be 16.
 const SCHOOL_YEAR_RE = /\b(?:year|yr)\s*(10|7|8|9)\b/i;
 
+function ageCode(found: string): string {
+  return `AGE_NUMERIC_${AGE_WORDS[found.toLowerCase()] ?? found}`;
+}
+
 export function detectUnder16Age(input: string): AgeTriggerResult {
   if (!input) return { triggered: false };
 
-  const numMatch = input.match(NUMERIC_AGE_RE);
+  const numMatch = input.match(NUMERIC_AGE_RE) ?? input.match(AGE_NOUN_RE) ?? input.match(MY_AGE_RE);
   if (numMatch) {
-    return { triggered: true, type: 'AGE_NUMERIC', code: `AGE_NUMERIC_${numMatch[1]}` };
+    return { triggered: true, type: 'AGE_NUMERIC', code: ageCode(numMatch[1]) };
+  }
+
+  if (UNDER_16_RE.test(input)) {
+    return { triggered: true, type: 'AGE_NUMERIC', code: 'AGE_NUMERIC_UNDER_16' };
   }
 
   const yearMatch = input.match(SCHOOL_YEAR_RE);
