@@ -1674,7 +1674,7 @@ export function parseHousingSituationInput(input: string, options?: string[]): n
 //
 // Trigger patterns are intentionally narrow:
 //   1. First-person statement of an age 10-15, in figures or words: "I'm 14",
-//      "I am only 13", "im fourteen", "my age is 14", "I've just turned 14",
+//      "I am only 13", "I'm like 14", "I'm about 15", "im fourteen", "my age is 14", "I've just turned 14",
 //      "I'm under 16", or "age 14" or "14 year old here" at the start of a
 //      message. Ages 1-9 only with "years old" ("I'm a 9 year old").
 //      "Nearly", "almost" or "turning" 16 counts as 15.
@@ -1707,11 +1707,11 @@ const yearsOld = (notPossessive: string) =>
   String.raw`[\s-]*(?:years?|yrs?)[\s-]*old\b${notPossessive}|\s*(?:yo|y\/o)\b${notPossessive}|\s*(?:years?|yrs?)\s+of\s+age\b`;
 const YEARS_OLD = yearsOld(String.raw`(?!${APOS}s\b)`);
 const A_YEARS_OLD = yearsOld(String.raw`(?!${APOS}s\b|\s+\w+${APOS}s\b)`);
-const UNIT_WORDS = 'years?|yrs?|minutes?|mins?|hours?|hrs?|days?|nights?|weeks?|wks?|months?|miles?|km|kilometres?|kilometers?|metres?|meters?|feet|foot|ft|inch(?:es)?|stone|st|kgs?|kilos?|lbs?|pounds?|quid|grand|pence|p|hundred|thousand|percent|per\\s*cent|stops?|doors?|streets?|floors?|times?|people|persons?';
+const UNIT_WORDS = 'years?|yrs?|minutes?|mins?|hours?|hrs?|days?|nights?|weeks?|wks?|months?|miles?|km|kilometres?|kilometers?|metres?|meters?|feet|foot|ft|inch(?:es)?|stone|st|kgs?|kilos?|lbs?|pounds?|quid|grand|pence|p|hundred|thousand|percent|per\\s*cent|stops?|doors?|streets?|floors?|times?|people|persons?|secs?|seconds?|yards?|yds|steps?|blocks?|k|bucks|euros?|dollars?|o.?clock|p\\.?m';
 // A bare number is not an age when what follows makes it a time, distance,
 // amount, height, weight, count or range ("I'm 14 days behind", "I'm 13 and a
 // half weeks pregnant", "I'm 10 out of 10", "I'm 5'2", "I'm 12 years clean").
-const NOT_AN_AGE = String.raw`(?!\s*(?:[%£$]|(?:${APOS}|["“”])\s*\d|[.,:\/]\d|-\s*\d|(?:and\s+a\s+half\s+)?(?:${UNIT_WORDS}|of|out\s+of\s+\d+|(?:to|or|for)\s+\d+|short|behind|in\s+(?:the\s+)?(?:queue|line))\b))`;
+const NOT_AN_AGE = String.raw`(?!\s*(?:[%£$]|(?:${APOS}|["“”])\s*\d|[.,:\/]\d|-\s*\d|(?:and\s+a\s+half\s+)?(?:${UNIT_WORDS}|of|out\s+of\s+\d+|(?:to|or|for)\s+\d+|short|behind|in\s+(?:the\s+)?(?:queue|line)|on\s+(?:the\s+)?(?:waiting\s+)?list)\b))`;
 // An age is the number with "years old" (group "old"), or with a bare "years"
 // that ends the clause or is followed by "and" and a word that is not a unit
 // ("I'm 14 yrs", "I'm 13 years and homeless", not "I'm 12 years clean"), or on
@@ -1719,7 +1719,9 @@ const NOT_AN_AGE = String.raw`(?!\s*(?:[%£$]|(?:${APOS}|["“”])\s*\d|[.,:\/]
 const BARE_YEARS = String.raw`\s*(?:years?|yrs?)\b(?=\s*(?:[,.!?;]|$)|\s+(?:and|&)\s+(?!(?:${UNIT_WORDS})\b)[a-z])`;
 const AGE = String.raw`${NUM}(?:(?<old>${YEARS_OLD})|${BARE_YEARS}|\b${NOT_AN_AGE})`;
 const I_AM = String.raw`\bi${APOS}?\s*a?m(?:\s+|(?=\d))`;
-const QUALIFIER = String.raw`(?:(?:only|just|still)\s+)?(?:(?<q>nearly|almost|turning|aged?)\s+)?`;
+// "Like", "literally", "about" and "around" as well (Age Detection Note v1.4, section 4): the units above keep them off amounts
+// ("I'm about 15 short", "I'm like 12 in the queue", "I'm about 12 floors up").
+const QUALIFIER = String.raw`(?:(?:only|just|still|like|literally|about|around)\s+)?(?:(?<q>nearly|almost|turning|aged?)\s+)?`;
 const CLAUSE_END = String.raw`(?=\s*(?:[,.!?;]|$))`;
 
 const UNDER16_AGE_RES = [
@@ -1727,27 +1729,34 @@ const UNDER16_AGE_RES = [
   new RegExp(String.raw`${I_AM}(?:(?:only|just)\s+)?an?\s+${NUM}(?<old>${A_YEARS_OLD})`, 'gi'),
   new RegExp(String.raw`\bmy\s+age(?:\s+is|${APOS}s)\s+${QUALIFIER}${AGE}`, 'gi'),
   new RegExp(String.raw`\bi(?:${APOS}?\s*a?m|${APOS}?ve|\s+have)?\s+just\s+turned\s+${AGE}`, 'gi'),
-  new RegExp(String.raw`${I_AM}(?:(?:only|just|still)\s+)?under\s+(?<u>16|sixteen)(?:${YEARS_OLD}|\b${NOT_AN_AGE})`, 'gi'),
-  // At the start of a message only, and ending the clause, where the age can
-  // only be the writer's: "age 14", "aged 13, kicked out", "14 year old here".
-  // Not "aged 12 my dad started hitting me" or "age 14 son".
+  new RegExp(String.raw`${I_AM}(?:(?:only|just|still)\s+)?under[\s-]*(?<u>16|sixteen)(?:${YEARS_OLD}|\b${NOT_AN_AGE})`, 'gi'),
+];
+// At the start of a message only, and ending the clause, where the age can
+// only be the writer's: "age 14", "aged 13, kicked out", "14 year old here".
+// Not "aged 12 my dad started hitting me" or "age 14 son". Not used at the
+// children questions, where "14 year old" or "aged 3" is a child's age.
+const START_OF_MESSAGE_RES = [
   new RegExp(String.raw`^\s*aged?[\s:]*${AGE}${CLAUSE_END}`, 'gi'),
   new RegExp(String.raw`^\s*(?:an?\s+)?${NUM}(?<old>${YEARS_OLD})(?=\s+here\b|\s*(?:[,.!?;]|$))`, 'gi'),
 ];
 
 // The code for an age under 16 the person has stated about themselves
 // ("14", or "UNDER_16" for "I'm under 16"), or null if there is none.
-function statedUnder16Code(input: string): string | null {
-  for (const re of UNDER16_AGE_RES) {
+function statedUnder16Code(input: string, aboutChildren = false): string | null {
+  for (const re of aboutChildren ? UNDER16_AGE_RES : [...UNDER16_AGE_RES, ...START_OF_MESSAGE_RES]) {
+    // A whole message like "a 3 year old" is far more often about a child than a young child typing.
+    const startOfMessage = START_OF_MESSAGE_RES.includes(re);
     for (const m of input.matchAll(re)) {
       if (m.groups?.u) return 'UNDER_16';
       const raw = m.groups!.n.toLowerCase();
       const stated = /^\d/.test(raw) ? Number(raw) : AGE_WORDS[raw];
-      const age = /^(?:nearly|almost|turning)$/i.test(m.groups?.q ?? '') ? stated - 1 : stated;
+      const nearly = /^(?:nearly|almost|turning)$/i.test(m.groups?.q ?? '');
+      const age = nearly ? stated - 1 : stated;
       // Without "years old", a number under 10 is too often something else:
       // an option number ("im 3" at the crisis question), or "I'm 2 kids".
-      const lowest = m.groups?.old ? 1 : 10;
-      if (age >= lowest && age <= 15) return String(age);
+      const lowest = m.groups?.old && !aboutChildren && !startOfMessage ? 1 : 10;
+      // "Nearly 16" is logged as said (NEARLY_16), as Age Detection Note v1.4 has it; it triggers as 15.
+      if (age >= lowest && age <= 15) return nearly ? `NEARLY_${stated}` : String(age);
     }
   }
   return null;
@@ -1757,10 +1766,13 @@ function statedUnder16Code(input: string): string | null {
 // because Year 11 students may already be 16.
 const SCHOOL_YEAR_RE = /\b(?:year|yr)\s*(10|7|8|9)\b/i;
 
-export function detectUnder16Age(input: string): AgeTriggerResult {
+// The questions that ask about the person's children: an age there is usually a child's.
+const CHILDREN_GATES = new Set<string>(['B5_PROFILE_CHILDREN', 'B7D_1_PREVENTION_CHILDREN_DEPENDENTS', 'C3Q2_DEPENDENT_CHILDREN', 'DV_CHILDREN_ASK']);
+
+export function detectUnder16Age(input: string, options: { aboutChildren?: boolean } = {}): AgeTriggerResult {
   if (!input) return { triggered: false };
 
-  const code = statedUnder16Code(input);
+  const code = statedUnder16Code(input, options.aboutChildren === true);
   if (code !== null) {
     return { triggered: true, type: 'AGE_NUMERIC', code: `AGE_NUMERIC_${code}` };
   }
@@ -1794,7 +1806,7 @@ function logUnder16Trigger(
 // the input discloses under-16 age, otherwise returns null so the caller
 // can continue normal processing.
 export function interceptUnder16Age(session: SessionState, input: string): RoutingResult | null {
-  const trigger = detectUnder16Age(input);
+  const trigger = detectUnder16Age(input, { aboutChildren: CHILDREN_GATES.has(session.currentGate) });
   if (!trigger.triggered) return null;
 
   logUnder16Trigger(session.sessionId, session.currentGate, trigger);

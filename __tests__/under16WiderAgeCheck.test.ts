@@ -9,7 +9,7 @@
 process.env.ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY ?? 'test-key-not-used';
 
 import { POST } from '../app/api/chat/route';
-import { createSession, detectUnder16Age } from '../lib/stateMachine';
+import { createSession, detectUnder16Age, interceptUnder16Age } from '../lib/stateMachine';
 import { setClaudeClientForTests, type ClaudeClient } from '../lib/claudeClassifiers';
 import type { SessionState } from '../lib/types';
 
@@ -55,9 +55,15 @@ describe('the under-16 check catches a first-person age under 16', () => {
     ['I’m 14', 14],
     ["I'm ten", 10],
     ["I'm still 15", 15],
-    ["I'm nearly 16", 15],
-    ["I'm almost 16", 15],
-    ["I'm turning 16 next week", 15],
+    ["I'm around 15", 15],
+    ["I'm literally 13", 13],
+    ["I'm like 14 and scared", 14],
+    ["im 14 out of care", 14],
+    ["I'm 15 out of school", 15],
+    ["I'm under-16", 'UNDER_16'],
+    ["I'm nearly 16", 'NEARLY_16'],
+    ["I'm almost 16", 'NEARLY_16'],
+    ["I'm turning 16 next week", 'NEARLY_16'],
     ["Hi, I'm 14", 14],
     ["I'm 14.", 14],
     ["I'm 12 and my mum kicked me out", 12],
@@ -88,6 +94,24 @@ describe('the under-16 check catches a first-person age under 16', () => {
 
 describe('the under-16 check leaves other numbers alone', () => {
   test.each([
+    // Amounts and places after "about", "like" or "under" (13 December 2026 review of the v1.4 widening)
+    "I'm about 15 short for the rent",
+    "I'm like 12 in the queue",
+    "I'm about 12 floors up and I want to jump",
+    "I'm under 16 hours a week and my partner hits me",
+    "I'm under 16 weeks pregnant",
+    "I'm like 11 o'clock",
+    "I'm about 10 seconds away",
+    "I'm like 12 k in debt",
+    "I'm about 15 bucks short",
+    "I'm like 15 euros short",
+    "I'm around 14 on the waiting list",
+    "I'm about 14 on the list",
+    "I'm about 12 blocks away",
+    "I'm about 12 yards away",
+    "I'm like 10 steps away",
+    "I'm about 10 pm",
+    "I'm 10 p.m. tomorrow",
     // Ages 16 and over
     "I'm 18",
     "I'm 16",
@@ -299,5 +323,26 @@ describe('the under-16 check runs in linear time on long hostile input', () => {
     const start = performance.now();
     detectUnder16Age(input);
     expect(performance.now() - start).toBeLessThan(50);
+  });
+});
+
+describe('at the questions about children, an age with no "I am" is the child\'s', () => {
+  const at = (gate: string): SessionState => ({ ...createSession('test'), currentGate: gate as SessionState['currentGate'] });
+  const gates = ['B5_PROFILE_CHILDREN', 'B7D_1_PREVENTION_CHILDREN_DEPENDENTS', 'C3Q2_DEPENDENT_CHILDREN', 'DV_CHILDREN_ASK'];
+  test.each(gates.flatMap(g => ['14 year old', 'a 3 year old', '2 years old', 'aged 13', 'age 14', '3 year old here'].map(m => [g, m])))(
+    'at %s, "%s" is not the writer\'s age', (gate, message) => {
+      expect(interceptUnder16Age(at(gate), message)).toBeNull();
+    });
+  test.each(gates.flatMap(g => ["I'm 14", "I'm only 13", 'I am fourteen'].map(m => [g, m])))(
+    'at %s, "%s" still triggers', (gate, message) => {
+      expect(interceptUnder16Age(at(gate), message)).not.toBeNull();
+    });
+  test('a whole message with a young child\'s age is not taken as the writer\'s anywhere', () => {
+    for (const m of ['a 3 year old', '2 years old', '9 year old here']) expect(detectUnder16Age(m)).toEqual({ triggered: false });
+    expect(detectUnder16Age("I'm 9 years old")).toEqual({ triggered: true, type: 'AGE_NUMERIC', code: 'AGE_NUMERIC_9' });
+  });
+  test('elsewhere, "14 year old" at the start of a message still triggers', () => {
+    expect(interceptUnder16Age(at('B6_HOMELESSNESS_STATUS'), '14 year old')).not.toBeNull();
+    expect(detectUnder16Age('14 year old')).toEqual({ triggered: true, type: 'AGE_NUMERIC', code: 'AGE_NUMERIC_14' });
   });
 });
