@@ -53,7 +53,7 @@ describe('Safety exits: Housing Options and the quick exit note', () => {
       expect(r.text.split(QUICK_EXIT_NOTE).length - 1).toBe(1);
       // Gendered exits: 999 first and last, twice in all, with nothing after the last but the quick exit note.
       if (g === 4) continue; // gender not given: the general exit, 999 first only
-      expect((r.text.match(/immediate danger, call 999\./g) || []).length).toBe(2);
+      expect((r.text.match(/immediate danger, call 999\./g) ?? []).length).toBe(2);
       const afterLast999 = r.text.slice(r.text.lastIndexOf('call 999.') + 'call 999.'.length);
       expect(afterLast999).not.toContain('HOUSING OPTIONS');
       expect(afterLast999).not.toContain('Rape Crisis');
