@@ -8,7 +8,7 @@ import { handleSafetyOkToContinue, handleSafetyTypeOfHarm, startSafetyRoute } fr
 import { QUICK_EXIT_NOTE } from '../lib/phrasebank';
 import { handleSAGenderAsk, handleCrisisDanger } from '../lib/handlers/crisis';
 import { buildUnder16Exit } from '../lib/handlers/shared';
-import { createSession } from '../lib/stateMachine';
+import { createSession, interceptUnder16Age } from '../lib/stateMachine';
 import type { SessionState } from '../lib/types';
 
 function base(extra: Partial<SessionState> = {}): SessionState {
@@ -46,7 +46,7 @@ describe('Safety exits: Housing Options and the quick exit note', () => {
     expect(r.text.indexOf('HOUSING OPTIONS')).toBeLessThan(r.text.indexOf(QUICK_EXIT_NOTE));
   });
 
-  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', false]])('sexual violence exits (%s): 999 first, Housing Options once, quick exit note once', (ut, sup) => {
+  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', true]])('sexual violence exits (%s): 999 first, Housing Options once, quick exit note once', (ut, sup) => {
     for (const g of [1, 2, 3, 4]) {
       const r = handleSAGenderAsk(base({ currentGate: 'SA_GENDER_ASK', userType: ut, isSupporter: sup } as Partial<SessionState>), g);
       expect(r.text.split('\n\n')[0]).toMatch(/immediate danger, call 999\.$/);
@@ -120,13 +120,13 @@ describe('Safety from harm route: a first unclear answer keeps 999 first', () =>
 });
 
 describe('999 first and last: self-harm and under-16 exits; 999 on "OK to carry on"', () => {
-  test.each([['SELF', false], ['SUPPORTER', true]])('self-harm exit (%s): opens and closes with 999', (ut, sup) => {
+  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', true]])('self-harm exit (%s): opens and closes with 999', (ut, sup) => {
     const r = handleCrisisDanger(base({ userType: ut, isSupporter: sup } as Partial<SessionState>), 3);
     expect(r.text.split('\n\n')[0]).toMatch(/immediate danger, call 999 or go to A&E\.$/);
     expect(r.text.trim().endsWith('call 999 or go to A&E.')).toBe(true);
   });
 
-  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', false]])('under-16 exit (%s): opens and closes with 999', (ut, sup) => {
+  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', true]])('under-16 exit (%s): opens and closes with 999', (ut, sup) => {
     const r = buildUnder16Exit(base({ userType: ut, isSupporter: sup } as Partial<SessionState>));
     expect(r.text.split('\n\n')[0]).toMatch(/immediate danger, call 999\.$/);
     expect(r.text.trim()).toMatch(/immediate danger, call 999\.$/);
@@ -137,5 +137,27 @@ describe('999 first and last: self-harm and under-16 exits; 999 on "OK to carry 
     const s = base({ isSupporter: sup, userType: sup ? 'SUPPORTER' : 'SELF' } as Partial<SessionState>);
     const harm = handleSafetyTypeOfHarm(s, 1);
     expect(harm.text.startsWith(sup ? 'If they are in danger right now, call 999.' : 'If you are in danger right now, call 999.')).toBe(true);
+  });
+});
+
+describe('Under-16 exit through the mid-conversation check', () => {
+  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', true]])('%s: 999 first, then the explanation, then the exit', (ut, sup) => {
+    const s = base({ userType: ut, isSupporter: sup, currentGate: 'B5_PROFILE_AGE' } as Partial<SessionState>);
+    const r = interceptUnder16Age(s, sup ? "I'm 14" : "I'm 14");
+    expect(r).not.toBeNull();
+    if (!r) return;
+    const paras = r.text.split('\n\n');
+    expect(paras[0]).toMatch(/immediate danger, call 999\.$/);
+    expect(r.text.trim()).toMatch(/immediate danger, call 999\.$/);
+    expect(r.text).toContain("CHILDREN'S SERVICES");
+  });
+
+  test('the sexual violence exits in Scotland and with no area keep 999 first and last', () => {
+    for (const la of ['Glasgow', null]) {
+      const r = handleSAGenderAsk(base({ localAuthority: la, currentGate: 'SA_GENDER_ASK' } as Partial<SessionState>), 1);
+      const paras = r.text.split('\n\n').filter(p => p.includes('immediate danger, call 999'));
+      expect(paras).toHaveLength(2);
+      expect(r.text.split('\n\n')[0]).toBe(paras[0]);
+    }
   });
 });
