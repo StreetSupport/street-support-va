@@ -407,10 +407,15 @@ export function handleSAGenderAsk(session: SessionState, choice: number | null):
   // The council's Housing Options, as on the domestic abuse exits (Managing
   // Director, 13 December 2026, on the technical lead's test runs).
   const housing = `\n\nHOUSING OPTIONS\n${housingOptionsBlock(session)}`;
-  // 999 first, as on the domestic abuse exits, with the entry's closing 999 line
-  // kept (principle 3; independent review, 13 December 2026).
+  // 999 first, as on the domestic abuse exits (principle 3; independent
+  // review, 13 December 2026).
   const first = audienceOf(session) === 'SELF' ? `If you're in immediate danger, call 999.` : `If they're in immediate danger, call 999.`;
-  return { ...result, text: withQuickExitNote(first + '\n\n' + result.text + sarcInfo + housing + safetyLocal) };
+  // The entry's own closing 999 line moves to the end, after everything added,
+  // so 999 is first and last as on the domestic abuse screens (technical lead's
+  // review of #141, 13 December 2026).
+  const closing = `\n\n${first}`;
+  const body = result.text.endsWith(closing) ? result.text.slice(0, -closing.length) : result.text;
+  return { ...result, text: withQuickExitNote(first + '\n\n' + body + sarcInfo + housing + safetyLocal + closing) };
 }
 
 // ============================================================================
