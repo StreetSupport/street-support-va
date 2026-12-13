@@ -138,7 +138,10 @@ export function buildUnder16Exit(session: SessionState): RoutingResult {
     };
   }
 
-  let text = '';
+  // 999 first and last, as on the other safety exits (principle 3; technical
+  // lead's live test, 13 December 2026). Under principle 7 this is recorded in
+  // the register, flagged for trustees.
+  let text = `${getPhrase('UNDER16_EXIT_999', session.userType)?.text ?? ''}\n\n`;
 
   // Opener
   text += getPhrase('UNDER16_EXIT_OPENER', session.userType)?.text || '';

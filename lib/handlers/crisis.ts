@@ -68,7 +68,9 @@ function buildSelfHarmExit(session: SessionState): RoutingResult {
   const isSupporter = session.isSupporter;
   const { they, their, theyre } = getPronouns(isSupporter);
 
-  let text = '';
+  // 999 first and last, as on the other safety exits (principle 3; technical
+  // lead's live test, 13 December 2026).
+  let text = `If ${theyre} in immediate danger, call 999 or go to A&E.\n\n`;
 
   text += `I'm really glad ${they} reached out. ${they.charAt(0).toUpperCase() + they.slice(1)} deserve support with this, and ${theyre} not alone.\n\n`;
   text += `${their.charAt(0).toUpperCase() + their.slice(1)} feelings are valid, and there are people who want to listen without judgement.\n\n`;

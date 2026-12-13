@@ -6,7 +6,8 @@
  */
 import { handleSafetyOkToContinue, handleSafetyTypeOfHarm, startSafetyRoute } from '../lib/handlers/safety';
 import { QUICK_EXIT_NOTE } from '../lib/phrasebank';
-import { handleSAGenderAsk } from '../lib/handlers/crisis';
+import { handleSAGenderAsk, handleCrisisDanger } from '../lib/handlers/crisis';
+import { buildUnder16Exit } from '../lib/handlers/shared';
 import { createSession } from '../lib/stateMachine';
 import type { SessionState } from '../lib/types';
 
@@ -115,5 +116,26 @@ describe('Safety from harm route: a first unclear answer keeps 999 first', () =>
     expect(first).toContain('999');
     expect(body.m!.startsWith(`${first} I didn't quite catch that.`)).toBe(true);
     expect(body.m).toContain(q.split('\n\n').slice(1).join('\n\n'));
+  });
+});
+
+describe('999 first and last: self-harm and under-16 exits; 999 on "OK to carry on"', () => {
+  test.each([['SELF', false], ['SUPPORTER', true]])('self-harm exit (%s): opens and closes with 999', (ut, sup) => {
+    const r = handleCrisisDanger(base({ userType: ut, isSupporter: sup } as Partial<SessionState>), 3);
+    expect(r.text.split('\n\n')[0]).toMatch(/immediate danger, call 999 or go to A&E\.$/);
+    expect(r.text.trim().endsWith('call 999 or go to A&E.')).toBe(true);
+  });
+
+  test.each([['SELF', false], ['SUPPORTER', true], ['PROFESSIONAL', false]])('under-16 exit (%s): opens and closes with 999', (ut, sup) => {
+    const r = buildUnder16Exit(base({ userType: ut, isSupporter: sup } as Partial<SessionState>));
+    expect(r.text.split('\n\n')[0]).toMatch(/immediate danger, call 999\.$/);
+    expect(r.text.trim()).toMatch(/immediate danger, call 999\.$/);
+    expect(r.text).toContain("CHILDREN'S SERVICES");
+  });
+
+  test.each([[false], [true]])('"OK to carry on" (supporter %s) opens with 999', (sup) => {
+    const s = base({ isSupporter: sup, userType: sup ? 'SUPPORTER' : 'SELF' } as Partial<SessionState>);
+    const harm = handleSafetyTypeOfHarm(s, 1);
+    expect(harm.text.startsWith(sup ? 'If they are in danger right now, call 999.' : 'If you are in danger right now, call 999.')).toBe(true);
   });
 });
