@@ -1228,6 +1228,57 @@ describe('Mid-Conversation Under-16 Detection', () => {
     });
   });
 
+  // Age Detection Note v1.3: widened triggers, approved by the board on 11 December 2026.
+  describe('Widened triggers (v1.3)', () => {
+    const fires: Array<[string, string]> = [
+      ["I'm only 14", 'AGE_NUMERIC_14'],
+      ["I'm just 15", 'AGE_NUMERIC_15'],
+      ["I'm fourteen", 'AGE_NUMERIC_14'],
+      ["I am thirteen and my mum kicked me out", 'AGE_NUMERIC_13'],
+      ["im only twelve", 'AGE_NUMERIC_12'],
+      ["I\u2019m 14", 'AGE_NUMERIC_14'],
+      ["I am aged 13", 'AGE_NUMERIC_13'],
+      ["I'm a 14 year old", 'AGE_NUMERIC_14'],
+      ["I'm a fifteen-year-old girl", 'AGE_NUMERIC_15'],
+      ["my age is 11", 'AGE_NUMERIC_11'],
+      ["I'm 14 years old", 'AGE_NUMERIC_14'],
+      ["I'm under 16", 'AGE_NUMERIC_UNDER_16'],
+      ["I'm still under sixteen", 'AGE_NUMERIC_UNDER_16'],
+      ["I'm fourteen but asking for my mum", 'AGE_NUMERIC_14'],
+    ];
+    test.each(fires)('"%s" triggers (%s)', (phrase, code) => {
+      const result = detectUnder16Age(phrase);
+      expect(result.triggered).toBe(true);
+      if (result.triggered) {
+        expect(result.type).toBe('AGE_NUMERIC');
+        expect(result.code).toBe(code);
+      }
+    });
+
+    test.each([
+      "my son is 14",
+      "my daughter is only fourteen",
+      "she's 15 and I'm her mum",
+      "I was 14 when I first left home",
+      "I'm 16",
+      "I'm sixteen",
+      "I'm only 16",
+      "I'm 14 weeks pregnant",
+      "I'm fourteen weeks pregnant",
+      "I'm 15 minutes away",
+      "I'm ten minutes late",
+      "I'm 12 years older than my partner",
+      "I'm 13 times more stressed",
+      "I'm a 15 minute walk from the station",
+      "I'm 14th on the waiting list",
+      "my age is 16",
+      "I'm young",
+      "I'm nearly 16",
+    ])('"%s" does not trigger', (phrase) => {
+      expect(detectUnder16Age(phrase).triggered).toBe(false);
+    });
+  });
+
   describe('Mid-conversation interception', () => {
     test('triggers regardless of prior B3 age gate selection', () => {
       // User has already passed B3 declaring 25+ — trigger must still fire mid-flow.

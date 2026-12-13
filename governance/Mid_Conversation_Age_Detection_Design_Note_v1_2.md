@@ -1,17 +1,17 @@
-> Source copy, converted 2 October 2026 from `Mid_Conversation_Age_Detection_Design_Note_v1_2.docx` (sha256 b9871f9690113228301114d62cbfd8dfc334e8ec722057a42442c4e2d650e7ea), supplied by the Managing Director. This Markdown file is the source under the repository's direction rule; the Word file was the only previous copy and is now a derived record. Content unchanged.
+> **Version 1.3, 13 December 2026.** Built from the v1.3 draft of 11 November 2026 (#61). The widened trigger in section 4 was approved by the board on 11 December 2026, as section 13 requires; tests are updated in section 12. The status, references and wording changes of the 11 November draft are kept. Changes are listed in section 14.4.
 
 **Mid-Conversation Age Detection**
 
-**Design Note v1.2**
+**Design Note v1.3**
 
 |                 |                                                                              |
 |-----------------|------------------------------------------------------------------------------|
-| **Status**      | Approved and implemented. Signed off by James Cross via PR \#16, April 2026. |
+| **Status**      | Widened trigger approved by the board, 11 December 2026. Implementation of v1.2 signed off by James Cross via PR \#16, April 2026; v1.3 implementation for his sign-off (#126). |
 | **Author**      | Matt Lambert, Managing Director, Street Support Network                      |
-| **Date**        | 4 March 2026 (v1.1); 15 April 2026 (v1.2)                                    |
-| **Version**     | v1.2                                                                         |
-| **Governed by** | Safeguarding Contract v3.1                                                   |
-| **Depends on**  | Implemented and signed off. No outstanding dependencies.                     |
+| **Date**        | 4 March 2026 (v1.1); 15 April 2026 (v1.2); 11 November and 13 December 2026 (v1.3) |
+| **Version**     | v1.3                                                                         |
+| **Governed by** | Safeguarding Contract v3.3                                                   |
+| **Depends on**  | The technical lead's sign-off of the v1.3 implementation (#126).             |
 
 **Purpose**
 
@@ -37,9 +37,9 @@ If any proposed implementation cannot satisfy all five of these positions, it is
 
 **2. The Problem This Solves**
 
-A user may select “25 or over” at the age gate (B3_AGE_CATEGORY) and then, later in the conversation, explicitly state they are under 16. Without this feature, they remain in the adult pathway regardless of what they subsequently say. This is a safeguarding gap.
+A user may give an older age when asked, or may not be asked their age at all, and then, later in the conversation, explicitly state they are under 16. Without this feature, they remain in the adult pathway regardless of what they subsequently say. This is a safeguarding gap.
 
-The existing under-16 gate, triggered at B3_AGE_CATEGORY, is correct and remains unchanged. This feature is a secondary catch for cases where a user does not disclose their age at the gate but does so later.
+The under-16 option at the crisis gate (option 2) and the age question, on the routes that ask it, remain as the Safeguarding Contract specifies. Age is asked only on routes where it changes the help shown, and the quick route asks no population questions (Service Matching Contract v3.0). On a route with no age question, this feature and crisis gate option 2 are the only catch. This feature is a secondary catch for cases where a user does not disclose their age at the gate but does so later.
 
 > **Update, 4 and 6 December 2026.** At the age question itself, a typed age ("15", "fifteen", "I'm 15") is read by code, with no AI and no confirmation, so Under 16 goes straight to the exit. Another typed answer the assistant can't match may be read by AI: a reading of Under 16 goes straight to the exit, unconfirmed, for the same reason the trigger is not confirmed; any other reading is shown back ("It sounds like you mean this: 18-24. Is that right?") and acted on only once the person confirms. "Not quite" asks the age question again. The mid-conversation trigger described in this note is unchanged: deterministic, with no AI and no confirmation step (Managing Director, 4 and 6 December 2026, on the technical lead's review of #124; VA backlog item 98; principle 7).
 
@@ -76,6 +76,20 @@ Any explicit first-person statement of a numeric age below 16 triggers escalatio
 
 - Any explicit first-person statement of numeric age below 16
 
+From v1.3 (board, 11 December 2026), the same explicit first-person statement also fires when it is written in other common ways:
+
+- With a word before the age: “I’m only 14”, “I’m just 15”, “I am aged 13”
+
+- In words: “I’m fourteen”, “I am thirteen”
+
+- As a description: “I’m a 14 year old”, “I’m a fifteen-year-old”
+
+- “My age is 14”
+
+- “I’m under 16” / “I’m under sixteen”
+
+These are still explicit statements of the person’s own age below 16. No inference is added: the trigger does not read tone, context or anything not stated.
+
 **Triggers that fire: school year equivalents**
 
 The VA operates in the WMCA region (England). England, Wales and Northern Ireland share the same Year 1–11 system. School years map to age ranges as follows:
@@ -109,6 +123,14 @@ Years 7 to 10 trigger escalation unambiguously. Year 11 is excluded from the tri
 - Year 11 school year reference
 
 - Numeric age 16 or over
+
+- Someone else’s age: “my son is 14”, “she’s 15”
+
+- A past age: “I was 14 when I first left home”
+
+- A number that is a measure: “I’m 14 weeks pregnant”, “I’m ten minutes away”, “I’m 12 years older than my partner”
+
+- An approximate age: “I’m nearly 16”
 
 **5. Confidence Threshold**
 
@@ -214,6 +236,10 @@ The following tests must pass before James’s final sign-off:
 
 - Explicit numeric age 16 or over does not trigger
 
+- The v1.3 forms each trigger: a word before the age, the age in words, “I’m a 14 year old”, “my age is 14”, “I’m under 16”
+
+- Someone else’s age, a past age, a measure and an approximate age do not trigger (“my son is 14”, “I was 14 when”, “I’m 14 weeks pregnant”, “I’m nearly 16”)
+
 - School years 7, 8, 9, 10 each trigger escalation
 
 - School year 11 does not trigger
@@ -224,7 +250,9 @@ The following tests must pass before James’s final sign-off:
 
 - Contextual qualifier alongside explicit trigger does not suppress escalation
 
-- Trigger fires mid-conversation regardless of prior age gate selection
+- Trigger fires mid-conversation regardless of any earlier age answer, and where age was not asked
+
+- Trigger fires on the Safety from harm route (Safeguarding Contract v3.3)
 
 - Session terminates on trigger — no re-entry
 
@@ -281,5 +309,9 @@ To support the LA-aware routing above, the location gate was moved to immediatel
 v1.1 (4 March 2026): Original design document. Governance framing, trigger definition, confidence threshold, ambiguous signal handling, override mechanism, audit logging, scope lock, architectural position, test requirements, and change control.
 
 v1.2 (15 April 2026): Implementation record added (Section 14). Status updated to approved and implemented. LA-aware routing, generic fallback removal, and location gate change documented. PR \#16 reference added.
+
+v1.3 (11 November 2026): Status corrected to draft for trustee ratification, with the implementation sign-off via PR \#16 kept (technical lead, 4 October 2026: "draft pending trustee review"). Governed by Safeguarding Contract v3.3. Section 2 updated for the V4 question flow, where age is asked only on some routes and the quick route asks none. Two tests added: the trigger fires where age was not asked, and on the Safety from harm route. Trigger list, threshold and override mechanism unchanged.
+
+v1.3 (13 December 2026): Trigger widened, as approved by the board on 11 December 2026 (section 13): a word before the age, the age in words, “I’m a 14 year old”, “my age is 14” and “I’m under 16” now fire. What does not fire is listed in section 4 and tested (section 12). The update of 4 and 6 December 2026 on reading a typed age at the age question is carried in section 2. Implementation: `lib/stateMachine.ts`, `detectUnder16Age`; tests in `__tests__/safeguarding.test.ts`, “Widened triggers (v1.3)”.
 
 *This document is a governance record. It is version controlled and must not be superseded by informal agreement or developer judgement. Changes require the process set out in Section 13.*
