@@ -66,6 +66,13 @@ This log records Tier 2 and Tier 3 governance decisions for trustee visibility. 
 | Date | Change | Approval record | PR |
 |------|--------|----------------|----|
 | Mar 2026 | Mid-conversation age detection: new safeguarding capability using deterministic pattern matching to detect under-16 disclosures at any gate and route to Children's Services exit. AI influences safeguarding pathway — Tier 3 by nature. | Trustee-Accessible Safeguarding Boundary Summary (Mar 2026) produced and sent to trustees. Design Note v1.1 governs implementation. | PR #16 (implementation, Apr 2026) |
+| 11 Dec 2026 | Going live on Sunday evening, 13 December 2026, for both the West Midlands and the national builds. A full copy of the live site allows a roll-back until the editing pause is lifted. | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | Pipeline #267, #264 |
+| 11 Dec 2026 | Paper 1 approved, with the technical lead's name removed so it refers only to the role. Stands for about six months, or until a significant change, then reviewed. | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | Pipeline #263 |
+| 11 Dec 2026 | The 33 principles approved, with principles 2 and 25 as corrected in the addendum. | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | Pipeline #263 |
+| 11 Dec 2026 | Safeguarding Policy v2.3 approved with Option B for section 7.2: no interim power to suspend a listing; any action on a listing is for trustees. | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | Pipeline #263 |
+| 11 Dec 2026 | AI Policy v4, Data Protection Policy v4, Privacy Policy v4 and Terms and Conditions v3 approved. | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | VA #88; pipeline #253, #252 |
+| 11 Dec 2026 | Principle of widening the under-16 check agreed (principle 7). The forms are the Tier 2 entry of 13 December below. | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | VA #126 |
+| 11 Dec 2026 | Being listed on Street Support page approved (paper 9). | Board meeting, 11 December 2026 (draft minutes, for the Chair to confirm) | Website #457 |
 
 ### Tier 2 — Technical lead decisions (trustees notified at next meeting)
 
@@ -75,6 +82,7 @@ This log records Tier 2 and Tier 3 governance decisions for trustee visibility. 
 | Mar 2026 | Special category consent gate removed. Data minimisation by design (quick route architecture) replaces consent gate as the GDPR compliance mechanism. Governed by GDPR Implementation Map v1.0, Data Minimisation and Lawful Basis Note v1.1, Appropriate Policy Document v1.0. | James Cross | PR #9 |
 | Apr 2026 | Location gate moved immediately after GATE0 — LA known before profiling begins. Restores original WatsonX design. Tier 2 touching Tier 3 (affects crisis safeguarding path). | James Cross | PR #16 |
 | Apr 2026 | "Prefer not to say" removed from CRISIS_UNDER16_LOCATION. Location is routing-critical in a child safeguarding exit — PNTS not appropriate. Framed as a correction rather than a principle change. Note: removing an option from a safeguarding gate is Tier 3 by default under boundary rules — recorded here for Catherine's awareness. | James Cross | PR #16 |
+| 13 Dec 2026 | Under-16 check widened (Age Detection Note v1.4, section 4): a word before the age (only, just, aged, like, literally, about, around); nearly or almost an age up to 16; the age in words; 14yo, 14 y/o and no space; "I'm a 14 year old"; "my age is 14"; "I'm under 16". Not someone else's age, a past age, "nearly 17", or a number followed by a listed measure. Within the principle the board agreed on 11 December; flagged for trustees under principle 7. Independent review's fixes applied; 1,912 tests pass. | Managing Director, 13 December 2026; technical lead's sign-off on #126 to come | `feat/under16-widen-2026-12-13`, merged into #126 |
 
 ---
 
