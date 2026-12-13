@@ -78,9 +78,15 @@ Any explicit first-person statement of a numeric age below 16 triggers escalatio
 
 From v1.4 (board, 11 December 2026), the same explicit first-person statement also fires when it is written in other common ways:
 
-- With a word before the age: “I’m only 14”, “I’m just 15”, “I am aged 13”, “I’m like 14”, “I’m about 14”
+- With a word before the age: “I’m only 14”, “I’m just 15”, “I’m still 15”, “I am aged 13”, “I’m age 14”, “I’m like 14”, “I’m literally 13”, “I’m about 14”, “I’m around 15”
 
-- Nearly or almost an age up to 16: “I’m nearly 16”, “I’m almost fifteen”
+- Nearly, almost or turning an age up to 16, read as the age below it: “I’m nearly 16”, “I’m almost fifteen”, “I’m turning 16 next week”
+
+- Just turned: “I’ve just turned 14”, “I just turned 14”
+
+- At the start of a message, where the age can only be the writer’s: “age 14”, “aged 13, kicked out”, “14 year old here”, “15yo”; ages 10 to 15 only. Not at the questions about the person’s children (including the domestic abuse route’s), where “14 year old” or “aged 3” is the child’s age
+
+- Ages 1 to 9 only with “years old”: “I’m 9 years old”, “I’m a 7 year old”
 
 - With “yo” or “y/o”, or without a space: “I’m 14yo”, “I’m a 14 y/o”, “I’m14”
 
@@ -88,7 +94,7 @@ From v1.4 (board, 11 December 2026), the same explicit first-person statement al
 
 - As a description: “I’m a 14 year old”, “I’m a fifteen-year-old”
 
-- “My age is 14”
+- “My age is 14” / “my age’s 13”
 
 - “I’m under 16” / “I’m under sixteen” / “I’m under-16”
 
@@ -128,11 +134,11 @@ Years 7 to 10 trigger escalation unambiguously. Year 11 is excluded from the tri
 
 - Numeric age 16 or over
 
-- Someone else’s age: “my son is 14”, “she’s 15”
+- Someone else’s age: “my son is 14”, “she’s 15”, “I’m a 14 year old’s mum”
 
 - A past age: “I was 14 when I first left home”
 
-- A number followed by one of the listed measures in the code, such as “I’m 14 weeks pregnant”, “I’m ten minutes away”, “I’m 12 years older than my partner”, “I’m 15 years sober”, “I’m 10 out of 10”, “I’m 14:30” or “I’m 15 quid short”. A measure not on the list can still fire; a false trigger ends the session, which section 3 rates low harm
+- A number followed by one of the listed measures in the code, such as “I’m 14 weeks pregnant”, “I’m ten minutes away”, “I’m 12 years older than my partner”, “I’m 15 years sober”, “I’m 10 out of 10”, “I’m 14:30” or “I’m 15 quid short”; and an amount or place after the age, with or without a word before it: “I’m about 15 short for the rent”, “I’m like 12 in the queue”, “I’m about 12 floors up”, “I’m under 16 hours a week”, “I’m 12 hundred in arrears”. A measure not on the list can still fire; a false trigger ends the session, which section 3 rates low harm
 
 **5. Confidence Threshold**
 
@@ -238,9 +244,9 @@ The following tests must pass before James’s final sign-off:
 
 - Explicit numeric age 16 or over does not trigger
 
-- The v1.4 forms each trigger: a word before the age, nearly or almost an age up to 16, the age in words, “I’m a 14 year old”, “my age is 14”, “I’m under 16”
+- The v1.4 forms each trigger: a word before the age, nearly, almost or turning an age up to 16, just turned, the age in words, “I’m a 14 year old”, “my age is 14”, “I’m under 16”, the start-of-message forms, and ages 1 to 9 with “years old”
 
-- Someone else’s age, a past age and the listed measures do not trigger (“my son is 14”, “I was 14 when”, “I’m 14 weeks pregnant”, “I’m 15 years sober”)
+- Someone else’s age, a past age, the listed measures and an amount or place after the age do not trigger (“my son is 14”, “I was 14 when”, “I’m 14 weeks pregnant”, “I’m 15 years sober”, “I’m about 12 floors up”, “I’m under 16 hours a week”), nor do the start-of-message forms at the questions about children (“14 year old”)
 
 - School years 7, 8, 9, 10 each trigger escalation
 
@@ -314,6 +320,6 @@ v1.2 (15 April 2026): Implementation record added (Section 14). Status updated t
 
 v1.3 (11 November 2026): Status corrected to draft for trustee ratification, with the implementation sign-off via PR \#16 kept (technical lead, 4 October 2026: "draft pending trustee review"). Governed by Safeguarding Contract v3.3. Section 2 updated for the V4 question flow, where age is asked only on some routes and the quick route asks none. Two tests added: the trigger fires where age was not asked, and on the Safety from harm route. Trigger list, threshold and override mechanism unchanged.
 
-v1.4 (13 December 2026): Trigger widened. The board agreed the principle of widening on 11 December 2026, under principle 7. It was told the check missed “I’m only 14” and “I’m fourteen”. The explicit first-person forms in section 4 (“only”, “just”, “aged”, “like”, “about”, “nearly”, “almost”, the age in words, “yo”, “I’m a 14 year old”, “my age is 14”, “I’m under 16”) carry it out, recorded in the register with the technical lead’s sign-off. More measures are excluded (sober, clean, out of, times, money, nights, stops, percentages and times of day). “Nearly” or “almost” an age up to 16 is included, as the person’s own statement that they are under 16 (Managing Director, 13 December 2026). The update of 4 and 6 December 2026 on reading a typed age at the age question is carried in section 2. Implementation: `lib/stateMachine.ts`, `detectUnder16Age`; tests in `__tests__/safeguarding.test.ts`, “Widened triggers (v1.4)”. An independent review of the change was made on 13 December 2026 and its fixes applied.
+v1.4 (13 December 2026): Trigger widened. The board agreed the principle of widening on 11 December 2026, under principle 7. It was told the check missed “I’m only 14” and “I’m fourteen”. The explicit first-person forms in section 4 (“only”, “just”, “aged”, “like”, “about”, “nearly”, “almost”, the age in words, “yo”, “I’m a 14 year old”, “my age is 14”, “I’m under 16”) carry it out, recorded in the register with the technical lead’s sign-off. More measures are excluded (sober, clean, “out of” before a number, times, money, nights, stops, percentages, and times written as 14:30, o’clock or pm). “Nearly” or “almost” an age up to 16 is included, as the person’s own statement that they are under 16 (Managing Director, 13 December 2026). The update of 4 and 6 December 2026 on reading a typed age at the age question is carried in section 2. Implementation: `lib/stateMachine.ts`, `detectUnder16Age`; tests in `__tests__/safeguarding.test.ts`, “Widened triggers (v1.4)”. An independent review of the change was made on 13 December 2026 and its fixes applied. On the technical lead’s review the same day, the matcher of VA #140 (reviewed twice on 11 December 2026) replaced the first version, with “like”, “literally”, “about” and “around” added: it also reads “still”, “turning”, “just turned”, the start-of-message forms and ages 1 to 9 with “years old”; it excludes “out of” only before a number (“I’m 14 out of care” fires), and amounts and places after the age (“I’m about 12 floors up”, “I’m under 16 hours a week”), which the first version sent to the under-16 exit in place of the crisis and domestic abuse routes. “Nearly 16” is logged as AGE_NUMERIC_NEARLY_16. Tests also in `__tests__/under16WiderAgeCheck.test.ts`.
 
 *This document is a governance record. It is version controlled and must not be superseded by informal agreement or developer judgement. Changes require the process set out in Section 13.*
