@@ -215,7 +215,7 @@ Operational refinement within existing boundaries does not require trustee re-ap
 | **Non-Housing Pathway Endpoints**      | Contract        | Approved baseline |
 | **Data Minimisation and Lawful Basis** | Note            | Draft             |
 | **Appropriate Policy Document**        | Policy document | Draft             |
-| **AI Policy v4**                     | Policy          | Draft for trustee approval |
+| **AI Policy v4**                     | Policy          | Approved by the board of trustees, 11 December 2026 |
 | **Claude Use and Issue Reporting**     | Note            | Draft for technical lead review |
 
 **Update for trustees, November 2026**

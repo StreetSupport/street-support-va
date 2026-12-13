@@ -1,4 +1,4 @@
-> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_v4.docx` is derived from it. Replaces AI Policy v3 (last updated June 2026). Draft for trustee approval.
+> Source copy, drafted 12 November 2026 with the Managing Director. This Markdown file is the source under the repository's direction rule; `AI_policy_v4.docx` is derived from it. Replaces AI Policy v3 (last updated June 2026). Approved by the board of trustees, 11 December 2026.
 
 **Street Support Network**
 
