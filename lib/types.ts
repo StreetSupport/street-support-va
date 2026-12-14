@@ -33,6 +33,9 @@ export type GateType =
   | 'LOCATION_RESULT'
   | 'LOCATION_CONFIRM'
   | 'LOCATION_OUTSIDE_WMCA'
+  // Search for an organisation by name (Managing Director, 14 December 2026)
+  | 'ORG_SEARCH_NAME'
+  | 'ORG_SEARCH_RESULTS'
   // Early Flow
   | 'PREFERRED_NAME_ASK'
   | 'ACCESS_LOCATION_ASK'
@@ -136,6 +139,10 @@ export interface SessionState {
   // Route tracking
   routeType: 'FULL' | 'QUICK' | null;
   intentType: 'ADVICE' | 'SERVICES' | 'ORGANISATION' | null;
+  // The choice on the welcome screen, carried to "What are you looking for today?"
+  // after the crisis question, so the person isn't asked twice (Managing Director,
+  // 14 December 2026). Used once, then cleared.
+  starterIntent?: 'ADVICE' | 'SERVICES' | 'ORGANISATION' | null;
 
   // Early flow
   preferredName: string | null;

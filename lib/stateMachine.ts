@@ -7,6 +7,7 @@
 // - Trauma-informed language, Shelter as safety net
 
 import { parseStrictChoice } from './handlers/crisis';
+import { organisationPageUrl, organisationsPageUrl, type OrganisationSearch } from './data/organisationSearch';
 import { getPhrase } from './phrasebank';
 import { getPronouns } from './utils/pronouns';
 import { cleanPreferredName, withNameBeforeFullStop } from './utils/preferredName';
@@ -1474,6 +1475,56 @@ function buildServicesResults(session: SessionState): TerminalResult {
 }
 
 // ============================================================
+// SEARCH FOR AN ORGANISATION: the results screen
+// ============================================================
+
+/**
+ * The organisations found for a typed name, as cards (name, telephone, link to
+ * the organisation's page), then what to do next. The name itself is not kept.
+ */
+export function organisationSearchResult(session: SessionState, search: OrganisationSearch): RoutingResult {
+  const next = getPhrase('ORG_SEARCH_NEXT', session.isSupporter);
+  let body: string;
+  if (search.status === 'unavailable') {
+    body = `${getPhrase('ORG_SEARCH_UNAVAILABLE', session.isSupporter)?.text ?? ''}\n${organisationsPageUrl()}`;
+  } else if (search.found.length === 0) {
+    body = getPhrase('ORG_SEARCH_NONE', session.isSupporter)?.text ?? '';
+  } else {
+    const cards = search.found
+      .map(o => [o.name, o.telephone, organisationPageUrl(o.key)].filter(Boolean).join('\n'))
+      .join('\n\n');
+    body = `${getPhrase('ORG_SEARCH_FOUND', session.isSupporter)?.text ?? ''}\n\nORGANISATIONS\n${cards}`;
+    if (search.more) body += `\n\n${getPhrase('ORG_SEARCH_MORE', session.isSupporter)?.text ?? ''}`;
+  }
+  return {
+    text: `${body}\n\n${next?.text ?? ''}`,
+    options: next?.options,
+    stateUpdates: { currentGate: 'ORG_SEARCH_RESULTS', intentType: 'ORGANISATION' },
+    sessionEnded: false,
+  };
+}
+
+/**
+ * The welcome screen's choice, carried through: where a step leads to "What are
+ * you looking for today?", that choice is answered for the person, once
+ * (Managing Director, 14 December 2026). The crisis question always comes first.
+ */
+export function applyStarterIntent(session: SessionState, result: RoutingResult): RoutingResult {
+  const after: SessionState = { ...session, ...result.stateUpdates };
+  const starter = after.starterIntent;
+  if (!starter) return result;
+  // Answered by the person themselves: the choice is spent.
+  if (session.currentGate === 'GATE1_INTENT' && after.currentGate !== 'GATE1_INTENT') {
+    return { ...result, stateUpdates: { ...result.stateUpdates, starterIntent: null } };
+  }
+  if (after.currentGate !== 'GATE1_INTENT' || result.sessionEnded) return result;
+  const choice = starter === 'ADVICE' ? '1' : starter === 'SERVICES' ? '2' : starter === 'ORGANISATION' ? '3' : null;
+  if (!choice) return { ...result, stateUpdates: { ...result.stateUpdates, starterIntent: null } };
+  const carried = processInput({ ...after, starterIntent: null }, choice);
+  return { ...carried, stateUpdates: { ...result.stateUpdates, ...carried.stateUpdates, starterIntent: null } };
+}
+
+// ============================================================
 // FIRST MESSAGE
 // ============================================================
 
@@ -1944,15 +1995,38 @@ function processInputAtGate(session: SessionState, input: string): RoutingResult
             ...phrase('GATE2_ROUTE_SELECTION', session.isSupporter),
             stateUpdates: { currentGate: 'GATE2_ROUTE_SELECTION', intentType: 'SERVICES' }
           };
-        case 3: // Specific org
+        case 3: // Specific org: search by name (Managing Director, 14 December 2026)
           return {
-            ...phrase('PREFERRED_NAME_ASK', session.isSupporter),
-            stateUpdates: { currentGate: 'PREFERRED_NAME_ASK', intentType: 'ORGANISATION' }
+            ...phrase('ORG_SEARCH_NAME', session.isSupporter),
+            stateUpdates: { currentGate: 'ORG_SEARCH_NAME', intentType: 'ORGANISATION' }
           };
         default:
           return phrase('GATE1_INTENT', session.isSupporter);
       }
     
+    // ========================================
+    // SEARCH FOR AN ORGANISATION (lib/data/organisationSearch.ts)
+    // ========================================
+    // The typed name is read by the chat route, which searches and calls
+    // organisationSearchResult. Reached here only without a name: ask again.
+    case 'ORG_SEARCH_NAME':
+      return phrase('ORG_SEARCH_NAME', session.isSupporter);
+
+    case 'ORG_SEARCH_RESULTS':
+      switch (choice) {
+        case 1:
+          return phrase('ORG_SEARCH_NAME', session.isSupporter);
+        case 2:
+          return {
+            ...phrase('GATE2_ROUTE_SELECTION', session.isSupporter),
+            stateUpdates: { currentGate: 'GATE2_ROUTE_SELECTION', intentType: 'SERVICES' }
+          };
+        case 3:
+          return phrase('FEEDBACK_HELPFUL', session.isSupporter);
+        default:
+          return { ...phrase('ORG_SEARCH_NEXT', session.isSupporter), stateUpdates: { currentGate: 'ORG_SEARCH_RESULTS' } };
+      }
+
     // ========================================
     // ADVICE: the website's answers (lib/handlers/advice.ts)
     // ========================================
