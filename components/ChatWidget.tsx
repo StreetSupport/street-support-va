@@ -193,6 +193,21 @@ const SECTION_HEADERS: Record<string, string> = {
   // Where the West Midlands centres don't cover the area (crisis.ts).
   'SEXUAL ASSAULT REFERRAL CENTRES IN ENGLAND': 'Sexual Assault Referral Centres in England',
   'SEXUAL ASSAULT SERVICES IN SCOTLAND': 'Sexual Assault Services in Scotland',
+  // The Safety from harm exits (lib/handlers/safety.ts). Without these, the lines
+  // above Housing Options ran together as one paragraph, with no cards and no
+  // links (Managing Director, 14 December 2026, on the live modern slavery exit).
+  'MODERN SLAVERY REFERRAL HELPLINE': 'Modern Slavery Referral Helpline',
+  'MODERN SLAVERY AND EXPLOITATION': 'Modern Slavery and Exploitation',
+  'FORCED MARRIAGE': 'Forced Marriage',
+  'FEMALE GENITAL MUTILATION (FGM)': 'Female Genital Mutilation (FGM)',
+  'DOMESTIC ABUSE': 'Domestic Abuse',
+  'SEXUAL VIOLENCE': 'Sexual Violence',
+  // Also on the crisis question's help after two unclear answers (crisis.ts),
+  // so its last two lines are cards of their own (technical lead's review of #144).
+  "IF YOU'RE THINKING ABOUT HARMING YOURSELF": "If you're thinking about harming yourself",
+  "IF THEY'RE THINKING ABOUT HARMING THEMSELVES": "If they're thinking about harming themselves",
+  "IF YOU'RE UNDER 16": "If you're under 16",
+  "IF THEY'RE UNDER 16": "If they're under 16",
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -220,6 +235,8 @@ const CLOSING_LINE = [
   /^you don't have to work this out on your own\.?$/i,
   /^you'll know your next steps from here\.?$/i,
   /^if you need help with anything else/i,
+  // The crisis help's last line (technical lead's review of #144).
+  /^if none of these is what/i,
 ];
 
 // A line that introduces a section rather than naming a service. Read as a
@@ -1263,22 +1280,25 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
 
       {/* Header - SSN teal */}
       <div 
-        className="text-white px-4 py-3 flex items-center justify-between flex-shrink-0"
+        className={`text-white flex items-center justify-between flex-shrink-0 ${embedded ? 'pl-3 pr-1 py-1' : 'px-4 py-3'}`}
         style={{ backgroundColor: SSN_COLORS.primary }}
       >
-        <h2 className="font-bold text-lg">Street Support Assistant</h2>
-        <div className="flex items-center gap-2">
+        <h2 className={`font-bold ${embedded ? 'text-base' : 'text-lg'}`}>Street Support Assistant</h2>
+        <div className={`flex items-center ${embedded ? 'gap-1' : 'gap-2'}`}>
+          {/* In the website's panel, the exit is in the header on a desktop or laptop
+              (the panel is narrow, but it isn't a phone), and in the bar below on a
+              phone or tablet. Outside the panel, by screen width as before. */}
           <button
             type="button"
             onClick={exitNow}
-            className="hidden sm:inline-flex items-center min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg font-bold text-sm bg-white border-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400"
+            className={`${embedded ? 'hidden desk:inline-flex px-2.5' : 'hidden sm:inline-flex px-3'} items-center min-h-[44px] min-w-[44px] py-1.5 rounded-lg font-bold text-sm bg-white border-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400`}
             style={{ color: '#b10e1e', borderColor: '#0b0c0c' }}
           >
             Exit this page
           </button>
           <button
             onClick={handleRestart}
-            className={`p-3 hover:bg-white/20 rounded-lg transition-colors ${FOCUS_RING_ON_PRIMARY}`}
+            className={`${embedded ? 'p-2.5' : 'p-3'} hover:bg-white/20 rounded-lg transition-colors ${FOCUS_RING_ON_PRIMARY}`}
             title="Start new conversation"
             aria-label="Start new conversation"
           >
@@ -1288,7 +1308,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
           </button>
           <button
             onClick={handleClose}
-            className={`p-3 hover:bg-white/20 rounded-lg transition-colors ${FOCUS_RING_ON_PRIMARY}`}
+            className={`${embedded ? 'p-2.5' : 'p-3'} hover:bg-white/20 rounded-lg transition-colors ${FOCUS_RING_ON_PRIMARY}`}
             title="Close"
             aria-label="Close assistant"
           >
@@ -1304,22 +1324,24 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
         ref={messagesContainerRef}
         role="log"
         aria-live="polite"
-        className="flex-1 overflow-y-auto p-4"
+        className={`flex-1 overflow-y-auto ${embedded ? 'p-3' : 'p-4'}`}
         style={{ backgroundColor: SSN_COLORS.grayLight }}
       >
         {/* Welcome Screen */}
         {!conversationStarted && (
-          <div className="flex flex-col items-center justify-center h-full px-4">
-            <p className="text-2xl font-bold text-center mb-8 leading-relaxed" style={{ color: SSN_COLORS.text }}>
+          // min-h-full, not h-full: centred content taller than a short panel would
+          // otherwise be cut off at the top, out of reach of the scroll.
+          <div className={`flex flex-col items-center justify-center min-h-full ${embedded ? 'px-1 py-2' : 'px-4'}`}>
+            <p className={`font-bold text-center leading-relaxed ${embedded ? 'text-lg mb-4' : 'text-2xl mb-8'}`} style={{ color: SSN_COLORS.text }}>
               Hello, I'm Street Support Network's assistant! How can I help you today?
             </p>
-            <div className="flex flex-col gap-3 w-full max-w-sm">
+            <div className={`flex flex-col w-full ${embedded ? 'gap-2' : 'gap-3 max-w-sm'}`}>
               {conversationStarters.map((label, index) => (
                 <button
                   key={index}
                   onClick={handleStarterClick}
                   disabled={isLoading}
-                  className={`px-5 py-4 text-base font-semibold rounded-lg bg-white text-left disabled:opacity-50 shadow-sm hover:shadow-md transition-all ${FOCUS_RING}`}
+                  className={`${embedded ? 'px-4 py-3' : 'px-5 py-4'} text-base font-semibold rounded-lg bg-white text-left disabled:opacity-50 shadow-sm hover:shadow-md transition-all ${FOCUS_RING}`}
                   style={{ 
                     color: SSN_COLORS.text, 
                     border: `1px solid ${SSN_COLORS.grayBorder}`,
@@ -1334,7 +1356,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
 
         {/* Messages */}
         {conversationStarted && (
-          <div className="space-y-4">
+          <div className={embedded ? 'space-y-3' : 'space-y-4'}>
             {messages.map((message, index) => {
               const isLastMessage = index === messages.length - 1;
               
@@ -1345,7 +1367,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
                 >
                   <div className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                     <div 
-                      className={`max-w-[95%] rounded-xl px-4 py-3 ${
+                      className={`rounded-xl ${embedded ? 'max-w-full px-3 py-2.5' : 'max-w-[95%] px-4 py-3'} ${
                         message.role === 'user' ? 'text-white' : ''
                       }`}
                       style={{
@@ -1494,7 +1516,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
 
       {/* Input */}
       {conversationStarted && (
-        <form onSubmit={handleSubmit} className="p-3 bg-white border-t flex-shrink-0" style={{ borderColor: SSN_COLORS.grayBorder }}>
+        <form onSubmit={handleSubmit} className={`${embedded ? 'px-2.5 py-2' : 'p-3'} bg-white border-t flex-shrink-0`} style={{ borderColor: SSN_COLORS.grayBorder }}>
           {awaitingPostcode && !sessionEnded && (
             <p id="ssn-va-postcode-hint" className="text-sm font-medium mb-2" style={{ color: '#555555' }}>
               Enter your postcode, for example WV1 1AA
@@ -1514,7 +1536,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
               onChange={(e) => setInputValue(e.target.value)}
               placeholder={sessionEnded ? 'Conversation ended' : awaitingPostcode ? 'Postcode' : 'Type a message...'}
               disabled={isLoading || sessionEnded}
-              className={`flex-1 px-4 py-2.5 rounded-lg disabled:bg-gray-50 disabled:text-gray-400 font-medium ${FOCUS_RING}`}
+              className={`flex-1 ${embedded ? 'px-3 py-2' : 'px-4 py-2.5'} min-w-0 rounded-lg disabled:bg-gray-50 disabled:text-gray-400 font-medium ${FOCUS_RING}`}
               style={{ 
                 color: SSN_COLORS.text, 
                 border: `1px solid ${SSN_COLORS.inputBorder}`,
@@ -1526,7 +1548,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
               type="submit"
               disabled={!inputValue?.trim() || isLoading || sessionEnded}
               aria-label="Send message"
-              className={`p-3 text-white rounded-lg disabled:bg-gray-300 transition-colors ${FOCUS_RING}`}
+              className={`${embedded ? 'p-2.5' : 'p-3'} text-white rounded-lg disabled:bg-gray-300 transition-colors ${FOCUS_RING}`}
               style={{ backgroundColor: SSN_COLORS.primary }}
             >
               <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1539,7 +1561,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
 
       {/* Exit this page on phones: a bar along the bottom (GOV.UK found the top
           too prominent on small screens), kept clear of the message box. */}
-      <div className="sm:hidden px-3 pb-3 pt-2 bg-white flex-shrink-0 border-t" style={{ borderColor: SSN_COLORS.grayBorder }}>
+      <div className={`${embedded ? 'desk:hidden' : 'sm:hidden'} px-3 pb-3 pt-2 bg-white flex-shrink-0 border-t`} style={{ borderColor: SSN_COLORS.grayBorder }}>
         <button
           type="button"
           onClick={exitNow}

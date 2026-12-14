@@ -20,6 +20,11 @@ module.exports = {
       height: {
         'widget': '640px',
       },
+      screens: {
+        // A device with a mouse or trackpad: a desktop or laptop. The website's panel is
+        // 480px wide there, so width alone would give the phone layout inside the frame.
+        'desk': { raw: '(hover: hover) and (pointer: fine)' },
+      },
     },
   },
   plugins: [],

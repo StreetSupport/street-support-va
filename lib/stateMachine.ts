@@ -1479,10 +1479,13 @@ function buildServicesResults(session: SessionState): TerminalResult {
 
 export function getFirstMessage(_session: SessionState): RoutingResult {
   const opening = getPhrase('OPENING_LINE', false);
-  const lang = getPhrase('LANG_HINT_LINE', false);
   const crisis = getPhrase('GATE0_CRISIS_DANGER', false);
-  
-  const text = `${opening?.text}\n\n${lang?.text}\n\n${crisis?.text}`;
+
+  // No offer to continue in another language for now: translations are parked
+  // until January 2027, to be worked through and done properly (Managing Director,
+  // 13 December 2026), so the line is held back (14 December 2026). LANG_HINT_LINE
+  // stays in the phrasebank for when they return.
+  const text = `${opening?.text}\n\n${crisis?.text}`;
   
   return {
     text,
