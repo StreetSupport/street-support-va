@@ -6,6 +6,7 @@
 import { parseServiceContent } from '../components/ChatWidget';
 import { createSession } from '../lib/stateMachine';
 import { buildSARCInfo } from '../lib/handlers/crisis';
+import { generalSafetyExit } from '../lib/handlers/safety';
 import safeguardingEndpoints from '../lib/data/safeguarding-endpoints.json';
 
 describe('Safety route local listings as cards', () => {
@@ -49,5 +50,41 @@ describe('sexual assault centres: working links', () => {
     const young = cards.find(c => c.category === 'UNDER 18 SEXUAL ASSAULT SERVICE');
     expect(adult?.website).toBe(safeguardingEndpoints.sarc.adult.url);
     expect(young?.website).toBe(safeguardingEndpoints.sarc.under_18.url);
+  });
+});
+
+describe('Safety from harm exits: every national line is its own card', () => {
+  // On the live assistant the modern slavery lines ran together as one paragraph,
+  // with no cards and no links (Managing Director, 14 December 2026).
+
+  it('the general exit shows each heading as cards, with nothing run into the opening text', () => {
+    const session = createSession('t');
+    const parsed = parseServiceContent(generalSafetyExit(session).text);
+    const categories = new Set(parsed.services.map(c => c.category));
+    for (const heading of [
+      'DOMESTIC ABUSE',
+      'SEXUAL VIOLENCE',
+      'MODERN SLAVERY REFERRAL HELPLINE',
+      'MODERN SLAVERY AND EXPLOITATION',
+      'FORCED MARRIAGE',
+      'FEMALE GENITAL MUTILATION (FGM)',
+      'HOUSING OPTIONS',
+    ]) {
+      expect(categories).toContain(heading);
+    }
+    expect(parsed.intro).not.toMatch(/MODERN SLAVERY|FORCED MARRIAGE|0800/);
+    // 999 stays first, above the cards.
+    expect(parsed.intro.trim().startsWith('If you are in immediate danger, call 999.')).toBe(true);
+  });
+
+  it('the modern slavery lines keep their own phone numbers and links', () => {
+    const session = createSession('t');
+    const cards = parseServiceContent(generalSafetyExit(session).text).services;
+    const referral = cards.find(c => c.category === 'MODERN SLAVERY REFERRAL HELPLINE');
+    const unseen = cards.find(c => c.category === 'MODERN SLAVERY AND EXPLOITATION');
+    expect(referral?.phone).toMatch(/0800/);
+    expect(referral?.website).toMatch(/^https:\/\//);
+    expect(unseen?.phone).toMatch(/0800/);
+    expect(unseen?.website).toMatch(/^https:\/\//);
   });
 });

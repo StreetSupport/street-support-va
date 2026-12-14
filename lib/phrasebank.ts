@@ -34,6 +34,8 @@ export const phrasebank: Record<string, PhraseEntry> = {
     text: `Hello. I'm here to help you find support in your area. I use AI to help understand what you type. Nothing that could identify you is kept, and we count answers anonymously to help improve local services. Privacy info: https://streetsupport.net/about/privacy-and-data/`
   },
 
+  // Not shown for now: translations are parked until January 2027 (Managing Director,
+  // 13 and 14 December 2026). See getFirstMessage.
   LANG_HINT_LINE: {
     text: `If you'd prefer to use a different language, just reply in that language and I'll do my best to continue.`
   },
