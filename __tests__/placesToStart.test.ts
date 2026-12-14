@@ -18,7 +18,8 @@ import {
   mapPlaces, runWithPlacesPool, placeToStartPage, PLACE_TO_START_RESTRICTIONS, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
 } from '../lib/data/placesToStart';
 import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
-import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard } from '../lib/placeToStart';
+import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard, placesText } from '../lib/placeToStart';
+import { parseServiceContent } from '../components/ChatWidget';
 import type { SessionState } from '../lib/types';
 
 // A made-up point in central Wolverhampton.
@@ -83,6 +84,18 @@ describe('the read: which places to start are shown', () => {
       { Location: { coordinates: [HERE.longitude, HERE.latitude + 0.005] } },
     ] });
     expect(mapPlaces([a, b], orgs, HERE.latitude, HERE.longitude).map(p => p.id)).toEqual(['b', 'a']);
+  });
+
+  // Managing Director, 14 December 2026: a family hub came first for someone
+  // who hadn't mentioned children. Nothing is hidden; the order changes.
+  test('places open to everyone come first, then places for particular groups, each nearest first', () => {
+    const near = { Location: { coordinates: [HERE.longitude, HERE.latitude + 0.003] } };
+    const mid = { Location: { coordinates: [HERE.longitude, HERE.latitude + 0.01] } };
+    const far = { Location: { coordinates: [HERE.longitude, HERE.latitude + 0.02] } };
+    const forFamilies = doc({ _id: 'families', Addresses: [near], Restriction: { group: 'families', groupName: 'Families', label: 'For parents and families' } });
+    const openFar = doc({ _id: 'open-far', Addresses: [far] });
+    const openMid = doc({ _id: 'open-mid', Addresses: [mid] });
+    expect(mapPlaces([forFamilies, openFar, openMid], orgs, HERE.latitude, HERE.longitude).map(p => p.id)).toEqual(['open-mid', 'open-far', 'families']);
   });
 
   test('a restricted place carries the same line as the website', () => {
@@ -288,6 +301,34 @@ describe('when the read runs', () => {
   test('the services read is unchanged at the first question', () => {
     expect(readsLiveAt(at(), firstNumber('not-sure'))).toBe(true);
     expect(placesReadThisTurn(at(), firstNumber('not-sure'))).toBe(false);
+  });
+});
+
+// They showed as one block of plain text (Managing Director, 14 December 2026).
+describe('places to start as cards in the chat', () => {
+  const place = (id: string, over: Record<string, unknown> = {}) => ({
+    id, title: `Title ${id}`, orgName: `Organisation ${id}`, restriction: null, text: `What ${id} does.`,
+    address: `1 Street, Wolverhampton WV1 1AA`, distanceKm: 1.2, phone: null, hours: null, ...over,
+  }) as unknown as Parameters<typeof placeCard>[0];
+
+  test('each place is its own card, with its number and page, whatever its title', () => {
+    const text = placesText([
+      place('a', { title: 'Wolverhampton Best Start Family Hubs: information, advice and support', phone: '01902 000001', hours: 'Monday to Friday, 9am to 4.30pm' }),
+      place('b', { title: 'A welcoming community charity for all ages', phone: '01902 000002' }),
+      place('c', { title: 'Support for anyone who needs it' }),
+    ], 'no-topic', false);
+    const cards = parseServiceContent(text).services;
+    expect(cards.map(c => c.name)).toEqual([
+      'Wolverhampton Best Start Family Hubs: information, advice and support',
+      'A welcoming community charity for all ages',
+      'Support for anyone who needs it',
+    ]);
+    expect(cards.every(c => c.category === 'PLACES TO START')).toBe(true);
+    expect(cards[0].phone).toContain('01902 000001');
+    expect(cards[0].extraPhones ?? []).toEqual([]);
+    expect(cards[0].description).toContain('Monday to Friday');
+    expect(cards[1].phone).toContain('01902 000002');
+    expect(cards.map(c => c.website)).toEqual(['a', 'b', 'c'].map(id => expect.stringMatching(new RegExp(`/place-to-start/${id}$`))));
   });
 });
 

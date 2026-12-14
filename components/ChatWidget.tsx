@@ -208,6 +208,8 @@ const SECTION_HEADERS: Record<string, string> = {
   "IF THEY'RE THINKING ABOUT HARMING THEMSELVES": "If they're thinking about harming themselves",
   "IF YOU'RE UNDER 16": "If you're under 16",
   "IF THEY'RE UNDER 16": "If they're under 16",
+  // Places to start (lib/placeToStart.ts, placesText).
+  'PLACES TO START': 'Place to start',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -503,7 +505,13 @@ export function parseServiceContent(text: string): ParsedContent {
       } else {
         currentService.phone = trimmed;
       }
-    } else if (looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())) {
+    } else if (
+      // Each place to start is its own block after a blank line, whatever its
+      // title, and a line inside it (its opening times, say) never starts another.
+      currentCategory === 'PLACES TO START'
+        ? !lines[i - 1]?.trim()
+        : looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())
+    ) {
       services.push(currentService as ServiceCard);
       currentService = { 
         name: trimmed, 
