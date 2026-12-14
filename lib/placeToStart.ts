@@ -99,5 +99,7 @@ export function youthProvisionText(entries: YouthEntry[], session: SessionState)
 
 export function placesText(places: PlaceToStart[], reason: PlaceToStartReason, supporter: boolean): string {
   const shown = places.slice(0, MAX_SHOWN);
-  return `${placeToStartLead(reason, supporter)}\n\n${shown.map(placeCard).join('')}`;
+  // Under a heading, so the chat shows each place as a card (Managing
+  // Director, 14 December 2026: they showed as one block of plain text).
+  return `${placeToStartLead(reason, supporter)}\n\nPLACES TO START\n${shown.map(placeCard).join('')}`;
 }

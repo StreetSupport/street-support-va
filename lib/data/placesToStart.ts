@@ -198,7 +198,11 @@ export function mapPlaces(
       hours: text(near[0].a.Hours),
     });
   }
-  return places.sort((a, b) => a.distanceKm - b.distanceKm);
+  // Places open to everyone first, then places for particular groups, each
+  // nearest first. Nothing is hidden: someone sees the places sure to fit them
+  // before those that may not (Managing Director, 14 December 2026, after a
+  // family hub came first for someone who hadn't mentioned children).
+  return places.sort((a, b) => Number(!!a.restriction) - Number(!!b.restriction) || a.distanceKm - b.distanceKm);
 }
 
 const cache = new TtlCache<PlacesPool>();
