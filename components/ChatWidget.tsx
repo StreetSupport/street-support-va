@@ -202,6 +202,12 @@ const SECTION_HEADERS: Record<string, string> = {
   'FEMALE GENITAL MUTILATION (FGM)': 'Female Genital Mutilation (FGM)',
   'DOMESTIC ABUSE': 'Domestic Abuse',
   'SEXUAL VIOLENCE': 'Sexual Violence',
+  // Also on the crisis question's help after two unclear answers (crisis.ts),
+  // so its last two lines are cards of their own (technical lead's review of #144).
+  "IF YOU'RE THINKING ABOUT HARMING YOURSELF": "If you're thinking about harming yourself",
+  "IF THEY'RE THINKING ABOUT HARMING THEMSELVES": "If they're thinking about harming themselves",
+  "IF YOU'RE UNDER 16": "If you're under 16",
+  "IF THEY'RE UNDER 16": "If they're under 16",
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -229,6 +235,8 @@ const CLOSING_LINE = [
   /^you don't have to work this out on your own\.?$/i,
   /^you'll know your next steps from here\.?$/i,
   /^if you need help with anything else/i,
+  // The crisis help's last line (technical lead's review of #144).
+  /^if none of these is what/i,
 ];
 
 // A line that introduces a section rather than naming a service. Read as a

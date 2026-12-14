@@ -5,7 +5,8 @@
 
 import { parseServiceContent } from '../components/ChatWidget';
 import { createSession } from '../lib/stateMachine';
-import { buildSARCInfo } from '../lib/handlers/crisis';
+import { buildSARCInfo, crisisQuestionFallback } from '../lib/handlers/crisis';
+import type { GateType, SessionState } from '../lib/types';
 import { generalSafetyExit } from '../lib/handlers/safety';
 import safeguardingEndpoints from '../lib/data/safeguarding-endpoints.json';
 
@@ -86,5 +87,33 @@ describe('Safety from harm exits: every national line is its own card', () => {
     expect(referral?.website).toMatch(/^https:\/\//);
     expect(unseen?.phone).toMatch(/0800/);
     expect(unseen?.website).toMatch(/^https:\/\//);
+  });
+});
+
+// The crisis question's help after two unclear answers (crisisUnclearHelp):
+// each heading starts its own card and the last line sits below the cards
+// (technical lead's review of #144, 14 December 2026).
+describe('crisis help after two unclear answers, as cards', () => {
+  const at = (extra: Partial<SessionState>) =>
+    ({ ...createSession('t'), currentGate: 'GATE0_CRISIS_DANGER' as GateType, ...extra }) as SessionState;
+
+  it.each([
+    ['for themselves', {}, "IF YOU'RE THINKING ABOUT HARMING YOURSELF", "IF YOU'RE UNDER 16"],
+    ['for someone else', { isSupporter: true, userType: 'SUPPORTER' as const }, "IF THEY'RE THINKING ABOUT HARMING THEMSELVES", "IF THEY'RE UNDER 16"],
+  ])('%s', (_label, extra, harm, under16) => {
+    const parsed = parseServiceContent(crisisQuestionFallback(at(extra)).text);
+    const samaritans = parsed.services.find(c => c.name === 'Samaritans');
+    const childline = parsed.services.find(c => c.name === 'Childline');
+    expect(samaritans?.category).toBe(harm);
+    expect(samaritans?.phone).toMatch(/116 123/);
+    expect(childline?.category).toBe(under16);
+    expect(childline?.phone).toMatch(/0800 1111/);
+    // Nothing from the later headings or the closing line lands on another card.
+    for (const card of parsed.services) {
+      expect(card.description ?? '').not.toMatch(/HARMING|UNDER 16|if none of these/i);
+    }
+    expect(parsed.outro).toMatch(/^if none of these is what/i);
+    // 999 stays first, above the cards.
+    expect(parsed.intro.trim()).toMatch(/^If (you're|they're) in immediate danger, call 999\./);
   });
 });
