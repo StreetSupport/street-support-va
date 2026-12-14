@@ -377,7 +377,7 @@ export async function POST(request: NextRequest) {
         const m = atResults ? `I didn't quite catch that. Please choose one of the options.\n\n${ask?.text ?? ''}` : ask?.text ?? '';
         return reply({ s: encodeState(session), m, o: ask?.options, e: false });
       }
-      const result = organisationSearchResult(session, await searchOrganisations(term));
+      const result = organisationSearchResult(session, await searchOrganisations(term, areaSlug(session.localAuthority)));
       session = { ...session, ...result.stateUpdates, aiReading: null, aiScopeReading: null };
       return reply({ s: encodeState(session), m: result.text, o: result.options, e: false });
     }

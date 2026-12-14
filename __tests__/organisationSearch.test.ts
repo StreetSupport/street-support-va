@@ -8,7 +8,7 @@ import {
   organisationSearchResult,
   processInput,
 } from '../lib/stateMachine';
-import { namePattern, organisationPageUrl, organisationsPageUrl, searchTerm, searchWords } from '../lib/data/organisationSearch';
+import { matchOrganisations, namePattern, organisationPageUrl, organisationsPageUrl, searchTerm, searchWords } from '../lib/data/organisationSearch';
 import type { SessionState } from '../lib/types';
 
 const atIntent = (extra: Partial<SessionState> = {}): SessionState => ({
@@ -67,6 +67,43 @@ describe('the search term', () => {
   it('has nothing to search for in "the" or punctuation alone', () => {
     expect(searchTerm('the')).toBeNull();
     expect(searchTerm('- -')).toBeNull();
+  });
+});
+
+describe('matching in code, closest first', () => {
+  const org = (key: string, name: string, areas: string[] = []) => ({ key, name, telephone: null, areas });
+  const all = [
+    org('sa-hunslet', 'The Salvation Army - Hunslet', ['leeds']),
+    org('sa-bury', 'The Salvation Army - Bury', ['bury']),
+    org('sa-oldbury', 'The Salvation Army - Oldbury', ['sandwell']),
+    org('sa-sale', 'The Salvation Army - Sale', ['trafford']),
+    org('sa-steps', 'Salvation Army Steps', ['leeds']),
+    org('sa-oldham', 'The Salvation Army - Oldham', ['oldham']),
+    org('sa-leeds', 'The Salvation Army - Leeds Central', ['leeds']),
+    org('sa', 'Salvation Army', []),
+    org('other', 'Another Charity', ['sandwell']),
+  ];
+
+  it("puts an exact name first, then the person's own area, then the shortest", () => {
+    const { found } = matchOrganisations(all, 'salvation army', 'sandwell');
+    expect(found.map(o => o.key).slice(0, 2)).toEqual(['sa', 'sa-oldbury']);
+  });
+
+  it('without an area, the shortest names first', () => {
+    const { found } = matchOrganisations(all, 'salvation army oldbury', null);
+    expect(found.map(o => o.key)).toEqual(['sa-oldbury']);
+  });
+
+  it('keeps six, and says there were more', () => {
+    const r = matchOrganisations(all, 'salvation army', 'sandwell');
+    expect(r.found).toHaveLength(6);
+    expect(r.more).toBe(true);
+    expect(matchOrganisations(all, 'another charity').more).toBe(false);
+  });
+
+  it('gives no areas or other fields to the cards', () => {
+    const { found } = matchOrganisations(all, 'another', 'sandwell');
+    expect(found).toEqual([{ key: 'other', name: 'Another Charity', telephone: null }]);
   });
 });
 
@@ -136,14 +173,19 @@ describe('the results screen', () => {
     expect(parseServiceContent(r.text).services).toHaveLength(1);
   });
 
-  it('says so honestly when nothing matches', () => {
+  it('says so honestly when nothing matches, with the help lines first and 999 at the top', () => {
     const r = organisationSearchResult(session, { status: 'ready', found: [] });
+    expect(r.text.startsWith("If you're in immediate danger, call 999.")).toBe(true);
+    expect(r.text).toContain('116 123');
+    const forSomeoneElse = organisationSearchResult({ ...session, isSupporter: true }, { status: 'ready', found: [] });
+    expect(forSomeoneElse.text.startsWith("If they're in immediate danger, call 999.")).toBe(true);
     expect(r.text).toMatch(/couldn't find an organisation with that name/i);
     expect(parseServiceContent(r.text).services).toHaveLength(0);
   });
 
   it('points to the website when the search is unavailable', () => {
     const r = organisationSearchResult(session, { status: 'unavailable' });
+    expect(r.text.startsWith("If you're in immediate danger, call 999.")).toBe(true);
     expect(r.text).toMatch(/can't search for organisations right now/i);
     expect(r.text).toContain(organisationsPageUrl());
   });

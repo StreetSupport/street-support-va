@@ -104,12 +104,31 @@ Which of these fits their situation best?
     text: `There are more organisations with that name. Adding the town, or more of the name, will help narrow it down.`
   },
 
+  // Help lines first, 999 at the top: what's typed at the search may not be a
+  // name, and the under-16 and safety checks don't catch everything (technical
+  // lead's review of #145, as the feedback question on #127).
   ORG_SEARCH_NONE: {
-    text: `I couldn't find an organisation with that name on Street Support. You could check the spelling or try part of the name.`
+    text: `If you're in immediate danger, call 999. If you need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or call 111, option 2, for the NHS mental health crisis line.
+
+I couldn't find an organisation with that name on Street Support. You could check the spelling or try part of the name.`
+  },
+
+  ORG_SEARCH_NONE__SUPPORTER: {
+    text: `If they're in immediate danger, call 999. If they need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or they can call 111, option 2, for the NHS mental health crisis line.
+
+I couldn't find an organisation with that name on Street Support. You could check the spelling or try part of the name.`
   },
 
   ORG_SEARCH_UNAVAILABLE: {
-    text: `Sorry, I can't search for organisations right now. You can search for one on the Street Support website instead:`
+    text: `If you're in immediate danger, call 999. If you need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or call 111, option 2, for the NHS mental health crisis line.
+
+Sorry, I can't search for organisations right now. You can search for one on the Street Support website instead:`
+  },
+
+  ORG_SEARCH_UNAVAILABLE__SUPPORTER: {
+    text: `If they're in immediate danger, call 999. If they need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or they can call 111, option 2, for the NHS mental health crisis line.
+
+Sorry, I can't search for organisations right now. You can search for one on the Street Support website instead:`
   },
 
   ORG_SEARCH_RETRY: {

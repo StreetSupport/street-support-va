@@ -68,7 +68,7 @@ const neverLeaks = (body: Body) => {
 describe('typing a name', () => {
   test('is searched by code alone: not sent to the AI, not logged, not kept', async () => {
     const body = await send(NAME, at('ORG_SEARCH_NAME'));
-    expect(search).toHaveBeenCalledWith(NAME);
+    expect(search).toHaveBeenCalledWith(NAME, 'walsall');
     expect(body.m).toContain('Made Up Trust');
     expect(decode(body.s).currentGate).toBe('ORG_SEARCH_RESULTS');
     neverLeaks(body);
@@ -76,7 +76,7 @@ describe('typing a name', () => {
 
   test('a new name typed at the results is a new search, also never sent to the AI', async () => {
     const body = await send(NAME, at('ORG_SEARCH_RESULTS'));
-    expect(search).toHaveBeenCalledWith(NAME);
+    expect(search).toHaveBeenCalledWith(NAME, 'walsall');
     expect(decode(body.s).currentGate).toBe('ORG_SEARCH_RESULTS');
     neverLeaks(body);
   });
@@ -96,6 +96,18 @@ describe('typing a name', () => {
       expect(decode(body.s).currentGate).toBe('SAFETY_DISCLOSURE_CHECK');
     } finally {
       if (prev === undefined) delete process.env.VA_SAFETY_ROUTE; else process.env.VA_SAFETY_ROUTE = prev;
+    }
+  });
+
+  // What the under-16 and safety checks don't catch still gets the help lines
+  // first, with 999 at the top (technical lead's review of #145).
+  test.each(['ORG_SEARCH_NAME', 'ORG_SEARCH_RESULTS'] as const)('a crisis message at %s gets 999 first', async gate => {
+    search.mockResolvedValue({ status: 'ready', found: [] });
+    for (const said of ['I want to kill myself', "I'm going to end my life tonight", 'someone is hurting me']) {
+      const body = await send(said, at(gate));
+      expect(body.m!.startsWith("If you're in immediate danger, call 999.")).toBe(true);
+      expect(body.m).toContain('116 123');
+      expect(create).not.toHaveBeenCalled();
     }
   });
 
