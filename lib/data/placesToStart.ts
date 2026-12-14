@@ -127,7 +127,7 @@ export interface RawPlaceToStart {
   Publish?: string;
   Addresses?: RawAddress[];
   // Written by the admin's place to start editor: who it is for (null where open to everyone), and who saved it.
-  Restriction?: { label?: unknown } | null;
+  Restriction?: { group?: unknown; groupName?: unknown; label?: unknown } | null;
   ModifiedBy?: unknown;
 }
 
@@ -137,7 +137,10 @@ export interface RawPlaceToStart {
  * Otherwise the list above, as before. The same rule as the website (restrictionForDocument).
  */
 export function restrictionFor(doc: RawPlaceToStart): string | null {
-  const label = doc.Restriction && typeof doc.Restriction === 'object' ? text(doc.Restriction.label) : null;
+  // Only a whole Restriction (group, groupName and label), as the website's
+  // restrictionForDocument, so the two can't drift (technical lead's review of #142).
+  const r = doc.Restriction;
+  const label = r && typeof r === 'object' && typeof r.group === 'string' && typeof r.groupName === 'string' ? text(r.label) : null;
   if (label) return label;
   if (typeof doc.ModifiedBy === 'string' && doc.ModifiedBy !== '') return null;
   return PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null;

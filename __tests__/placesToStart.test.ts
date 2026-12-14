@@ -107,7 +107,7 @@ describe('the read: which places to start are shown', () => {
 
   test('the record says who it is for first, once the admin has written it', () => {
     const fwt = 'fwt-a-centre-for-women#PTS-organisation';
-    const [own] = mapPlaces([doc({ ListingId: fwt, Restriction: { label: 'For women' } })], orgs, HERE.latitude, HERE.longitude);
+    const [own] = mapPlaces([doc({ ListingId: fwt, Restriction: { group: 'women', groupName: 'Women', label: 'For women' } })], orgs, HERE.latitude, HERE.longitude);
     expect(own.restriction).toBe('For women');
     // Saved in the admin as open to everyone: the list no longer applies.
     const [open] = mapPlaces([doc({ ListingId: fwt, Restriction: null, ModifiedBy: 'user-1' })], orgs, HERE.latitude, HERE.longitude);
@@ -115,6 +115,10 @@ describe('the read: which places to start are shown', () => {
     // Not yet saved in the admin: the list, as before.
     const [listed] = mapPlaces([doc({ ListingId: fwt })], orgs, HERE.latitude, HERE.longitude);
     expect(listed.restriction).toBe('For women only');
+    // A label on its own (a hand edit, say) is not a whole Restriction: the
+    // list applies, as on the website (technical lead's review of #142).
+    const [partial] = mapPlaces([doc({ ListingId: fwt, Restriction: { label: 'For women' } })], orgs, HERE.latitude, HERE.longitude);
+    expect(partial.restriction).toBe('For women only');
   });
 });
 
