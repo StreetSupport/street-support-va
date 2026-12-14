@@ -65,7 +65,8 @@ export type PlacesPool = { status: 'ready'; places: PlaceToStart[] } | { status:
 //   Men's Wellbeing Group is for men only, as its row in the record (technical
 //   lead's review of pipeline #267, 6 December 2026).
 // A label only: it is shown on the card and filters nothing. Temporary until
-// the rebuild writes a restriction field onto PlacesToStart.
+// every document carries Restriction (the admin's place to start editor, and
+// the one-off API script place-to-start-restrictions.ts): see restrictionFor.
 const WOMEN_ONLY = 'For women only';
 const MEN_ONLY = 'For men only';
 const WOMEN = 'For women';
@@ -125,6 +126,21 @@ export interface RawPlaceToStart {
   Text?: string;
   Publish?: string;
   Addresses?: RawAddress[];
+  // Written by the admin's place to start editor: who it is for (null where open to everyone), and who saved it.
+  Restriction?: { label?: unknown } | null;
+  ModifiedBy?: unknown;
+}
+
+/**
+ * Who a place to start is for: the document's own Restriction label first. Once a place to start has been
+ * saved in the admin (ModifiedBy is set), the document is the answer even where it is open to everyone.
+ * Otherwise the list above, as before. The same rule as the website (restrictionForDocument).
+ */
+export function restrictionFor(doc: RawPlaceToStart): string | null {
+  const label = doc.Restriction && typeof doc.Restriction === 'object' ? text(doc.Restriction.label) : null;
+  if (label) return label;
+  if (typeof doc.ModifiedBy === 'string' && doc.ModifiedBy !== '') return null;
+  return PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null;
 }
 
 function addressLine(a: RawAddress): string {
@@ -170,7 +186,7 @@ export function mapPlaces(
       title: (doc.Title ?? '').trim() || orgName,
       text: doc.Text && doc.Text.trim() ? doc.Text.trim() : null,
       orgName,
-      restriction: PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null,
+      restriction: restrictionFor(doc),
       address: addressLine(near[0].a),
       distanceKm: near[0].km,
       // From the address shown only, so the number and times always belong
@@ -217,7 +233,7 @@ async function readNear(latitude: number, longitude: number, radiusKm: number): 
         Publish: 'show at the switch',
         'Addresses.Location': { $geoWithin: { $centerSphere: [[longitude, latitude], radiusKm / EARTH_RADIUS_KM] } },
       },
-      { projection: { _id: 1, OrganisationKey: 1, ListingId: 1, Title: 1, Text: 1, Publish: 1, Addresses: 1 } },
+      { projection: { _id: 1, OrganisationKey: 1, ListingId: 1, Title: 1, Text: 1, Publish: 1, Addresses: 1, Restriction: 1, ModifiedBy: 1 } },
     )
     .toArray()) as RawPlaceToStart[];
   const keys = Array.from(new Set(docs.map(d => d.OrganisationKey).filter((k): k is string => !!k)));
