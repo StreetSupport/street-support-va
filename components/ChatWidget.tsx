@@ -208,6 +208,8 @@ const SECTION_HEADERS: Record<string, string> = {
   "IF THEY'RE THINKING ABOUT HARMING THEMSELVES": "If they're thinking about harming themselves",
   "IF YOU'RE UNDER 16": "If you're under 16",
   "IF THEY'RE UNDER 16": "If they're under 16",
+  // Search for an organisation by name (lib/data/organisationSearch.ts).
+  'ORGANISATIONS': 'Organisations',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -237,6 +239,9 @@ const CLOSING_LINE = [
   /^if you need help with anything else/i,
   // The crisis help's last line (technical lead's review of #144).
   /^if none of these is what/i,
+  /^what would you like to do next\?/i,
+  // The organisation search's note when there are more (technical lead's review of #144).
+  /^there are more organisations/i,
 ];
 
 // A line that introduces a section rather than naming a service. Read as a
@@ -503,7 +508,12 @@ export function parseServiceContent(text: string): ParsedContent {
       } else {
         currentService.phone = trimmed;
       }
-    } else if (looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())) {
+    } else if (
+      (looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())) ||
+      // In the organisation search's results, every block after a blank line
+      // is a new organisation, whatever its name (technical lead's review of #144).
+      (currentCategory === 'ORGANISATIONS' && !lines[i - 1]?.trim())
+    ) {
       services.push(currentService as ServiceCard);
       currentService = { 
         name: trimmed, 
@@ -645,11 +655,14 @@ function ServiceCardComponent({ service }: { service: ServiceCard }) {
 // CONVERSATION STARTERS
 // ============================================================
 
+// Each choice is carried to after the crisis question, so the person isn't
+// asked again what they're looking for (Managing Director, 14 December 2026).
 const conversationStarters = [
-  'Advice and Guidance',
-  'Help connecting to support',
-  'Search for a specific organisation',
-];
+  { label: 'Advice and Guidance', starter: 'ADVICE' },
+  { label: 'Help connecting to support', starter: 'SERVICES' },
+  { label: 'Search for a specific organisation', starter: 'ORGANISATION' },
+] as const;
+type Starter = (typeof conversationStarters)[number]['starter'];
 
 // ============================================================
 // CHAT WIDGET
@@ -951,13 +964,13 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
   // API CALLS
   // ============================================================
 
-  const callApi = async (text: string) => {
+  const callApi = async (text: string, starter?: Starter) => {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
         signal: abortRef.current.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ s: sessionState, message: text }),
+        body: JSON.stringify({ s: sessionState, message: text, ...(starter ? { starter } : {}) }),
       });
       if (!response.ok) throw new Error('Failed');
       return await response.json();
@@ -1010,7 +1023,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
     }]);
   };
 
-  const sendMessage = async (text: string, hideUserMessage: boolean = false) => {
+  const sendMessage = async (text: string, hideUserMessage: boolean = false, starter?: Starter) => {
     if (!text?.trim() || isLoading || sessionEnded) return;
 
     if (!conversationStarted) setConversationStarted(true);
@@ -1023,7 +1036,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
     setIsLoading(true);
 
     const epoch = epochRef.current;
-    const data = await callApi(text);
+    const data = await callApi(text, starter);
     if (epoch !== epochRef.current) return;
     
     if (data) {
@@ -1090,7 +1103,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
     setIsLoading(false);
   };
 
-  const handleStarterClick = () => { void sendMessage('hi', true); };
+  const handleStarterClick = (starter: Starter) => { void sendMessage('hi', true, starter); };
 
   // Several answers: tick or untick one, then send them together with
   // Continue as "1, 3", which the noticing step already reads.
@@ -1336,10 +1349,10 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
               Hello, I'm Street Support Network's assistant! How can I help you today?
             </p>
             <div className={`flex flex-col w-full ${embedded ? 'gap-2' : 'gap-3 max-w-sm'}`}>
-              {conversationStarters.map((label, index) => (
+              {conversationStarters.map(({ label, starter }, index) => (
                 <button
                   key={index}
-                  onClick={handleStarterClick}
+                  onClick={() => handleStarterClick(starter)}
                   disabled={isLoading}
                   className={`${embedded ? 'px-4 py-3' : 'px-5 py-4'} text-base font-semibold rounded-lg bg-white text-left disabled:opacity-50 shadow-sm hover:shadow-md transition-all ${FOCUS_RING}`}
                   style={{ 

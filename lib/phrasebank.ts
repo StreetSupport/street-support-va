@@ -89,6 +89,62 @@ Which of these fits their situation best?
   },
 
   // ============================================================
+  // SEARCH FOR AN ORGANISATION (Managing Director, 14 December 2026)
+  // ============================================================
+
+  ORG_SEARCH_NAME: {
+    text: `Which organisation are you looking for? Just type its name.`
+  },
+
+  ORG_SEARCH_FOUND: {
+    text: `Here's what I found on Street Support. Each one links to its page, where you can see what it offers.`
+  },
+
+  ORG_SEARCH_MORE: {
+    text: `There are more organisations with that name. Adding the town, or more of the name, will help narrow it down.`
+  },
+
+  // Help lines first, 999 at the top: what's typed at the search may not be a
+  // name, and the under-16 and safety checks don't catch everything (technical
+  // lead's review of #145, as the feedback question on #127).
+  ORG_SEARCH_NONE: {
+    text: `If you're in immediate danger, call 999. If you need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or call 111, option 2, for the NHS mental health crisis line.
+
+I couldn't find an organisation with that name on Street Support. You could check the spelling or try part of the name.`
+  },
+
+  ORG_SEARCH_NONE__SUPPORTER: {
+    text: `If they're in immediate danger, call 999. If they need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or they can call 111, option 2, for the NHS mental health crisis line.
+
+I couldn't find an organisation with that name on Street Support. You could check the spelling or try part of the name.`
+  },
+
+  ORG_SEARCH_UNAVAILABLE: {
+    text: `If you're in immediate danger, call 999. If you need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or call 111, option 2, for the NHS mental health crisis line.
+
+Sorry, I can't search for organisations right now. You can search for one on the Street Support website instead:`
+  },
+
+  ORG_SEARCH_UNAVAILABLE__SUPPORTER: {
+    text: `If they're in immediate danger, call 999. If they need to talk to someone now, Samaritans are there 24 hours on 116 123 (free), or they can call 111, option 2, for the NHS mental health crisis line.
+
+Sorry, I can't search for organisations right now. You can search for one on the Street Support website instead:`
+  },
+
+  ORG_SEARCH_RETRY: {
+    text: `I didn't quite catch that. Please type the organisation's name.`
+  },
+
+  ORG_SEARCH_NEXT: {
+    text: `What would you like to do next?
+
+1. Search for another organisation
+2. Help connecting to support
+3. That's all, thanks`,
+    options: ["Search for another organisation", "Help connecting to support", "That's all, thanks"]
+  },
+
+  // ============================================================
   // EARLY FLOW: NAME, ACCESS LOCATION, RETURN USER
   // ============================================================
 

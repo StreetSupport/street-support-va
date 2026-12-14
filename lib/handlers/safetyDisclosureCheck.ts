@@ -98,6 +98,10 @@ export function questionAgain(session: SessionState, gate: GateType): RoutingRes
       if (r) return { ...r, stateUpdates: { ...r.stateUpdates, currentGate: gate } };
       return phrase(gate, s);
     }
+    // After a search for an organisation, the next-step question; the results
+    // aren't kept, so they aren't shown again (Managing Director, 14 December 2026).
+    case 'ORG_SEARCH_RESULTS':
+      return { ...phrase('ORG_SEARCH_NEXT', s), stateUpdates: { currentGate: 'ORG_SEARCH_RESULTS' } };
     case 'B5_SECOND_SCREEN': {
       const r = phrase(secondScreenPhraseKey(session.v4Option), s);
       return { ...r, stateUpdates: { currentGate: 'B5_SECOND_SCREEN' } };
