@@ -106,6 +106,16 @@ function LinkifiedText({ text }: { text: string }) {
   return parts.length === 0 ? <>{text}</> : <>{parts}</>;
 }
 
+// The lines under the cards. Through LinkifiedText, as everywhere else, so
+// their web addresses and phone numbers are links and wrap (issue #147).
+export function ServiceOutro({ text }: { text: string }) {
+  return (
+    <p className="text-sm leading-relaxed mt-4 pt-3 whitespace-pre-line" style={{ color: '#555555', borderTop: `1px solid ${SSN_COLORS.grayBorder}` }}>
+      <LinkifiedText text={text} />
+    </p>
+  );
+}
+
 // ============================================================
 // TEXT PROCESSING
 // ============================================================
@@ -1233,9 +1243,7 @@ export default function ChatWidget({ isOpen, onClose, embedded = false }: ChatWi
           
           {parsed.outro && (
             // One line each: how to leave quickly, a sign-off, the closing 999 line.
-            <p className="text-sm leading-relaxed mt-4 pt-3 whitespace-pre-line" style={{ color: '#555555', borderTop: `1px solid ${SSN_COLORS.grayBorder}` }}>
-              {parsed.outro}
-            </p>
+            <ServiceOutro text={parsed.outro} />
           )}
         </div>
       );
