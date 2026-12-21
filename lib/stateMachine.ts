@@ -607,7 +607,7 @@ function placeToStartOffer(session: SessionState, reason: PlaceToStartReason): R
   }
   const pool = getPlacesPool();
   const places = pool?.status === 'ready' ? pool.places : [];
-  if (places.length > 0) return ending(placesText(places, reason, session.isSupporter));
+  if (places.length > 0) return ending(placesText(places, reason, session.isSupporter, session));
   const menu = firstQuestionWithoutNotSure(session);
   return { ...menu, text: `${noPlaceToStart(session.isSupporter)}\n\n${menu.text}`, stateUpdates: { ...menu.stateUpdates, ...cleared, notSureInPersonShown: true } };
 }

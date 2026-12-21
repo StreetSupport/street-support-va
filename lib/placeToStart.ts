@@ -81,7 +81,9 @@ export function placeCard(place: PlaceToStart): string {
   let s = `${place.title}\n`;
   if (place.title !== place.orgName) s += `${place.orgName}\n`;
   if (place.restriction) s += `${place.restriction}\n`;
-  if (place.text) s += `${place.text}\n`;
+  // One block: a blank line inside the text would start a new card in the chat
+  // (technical lead's review of #146).
+  if (place.text) s += `${place.text.replace(/\n\s*\n/g, '\n')}\n`;
   if (place.address) s += `${place.address}\n`;
   s += `${km(place.distanceKm)}\n`;
   // The lead says "walk in or ring", so the number and hours go on the card
@@ -97,7 +99,33 @@ export function youthProvisionText(entries: YouthEntry[], session: SessionState)
   return `${youthProvisionLead(session.isSupporter)}\n\n${shown.map(e => youthCard(e, session)).join('')}`;
 }
 
-export function placesText(places: PlaceToStart[], reason: PlaceToStartReason, supporter: boolean): string {
-  const shown = places.slice(0, MAX_SHOWN);
-  return `${placeToStartLead(reason, supporter)}\n\n${shown.map(placeCard).join('')}`;
+/** What the person has told us that a place to start's group depends on. */
+export type PersonForPlaces = Partial<Pick<SessionState, 'gender' | 'detailedGender' | 'hasChildren' | 'pregnant'>>;
+
+/** Whether the person has told us they're in this group. Only a plain answer counts. */
+export function knownToBeIn(group: string | null | undefined, person: PersonForPlaces): boolean {
+  const gender = (person.detailedGender || person.gender || '').trim().toLowerCase();
+  if (group === 'women') return gender === 'female';
+  if (group === 'men') return gender === 'male';
+  if (group === 'families') return person.hasChildren === true || person.pregnant === true;
+  return false;
+}
+
+/**
+ * Open-to-everyone places first, then places for particular groups, each nearest
+ * first, as the read orders them. A place for a group the person has told us
+ * they're in counts as open to them, so it keeps its place by distance
+ * (Managing Director, 21 December 2026, on the technical lead's question in
+ * the review of #146: a woman's nearest women-only place shouldn't come last).
+ */
+export function orderForPerson(places: PlaceToStart[], person: PersonForPlaces): PlaceToStart[] {
+  const later = (p: PlaceToStart) => Number(!!p.restriction && !knownToBeIn(p.restrictionGroup, person));
+  return [...places].sort((a, b) => later(a) - later(b) || a.distanceKm - b.distanceKm);
+}
+
+export function placesText(places: PlaceToStart[], reason: PlaceToStartReason, supporter: boolean, person: PersonForPlaces = {}): string {
+  const shown = orderForPerson(places, person).slice(0, MAX_SHOWN);
+  // Under a heading, so the chat shows each place as a card (Managing
+  // Director, 14 December 2026: they showed as one block of plain text).
+  return `${placeToStartLead(reason, supporter)}\n\nPLACES TO START\n${shown.map(placeCard).join('')}`;
 }

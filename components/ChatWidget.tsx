@@ -208,6 +208,8 @@ const SECTION_HEADERS: Record<string, string> = {
   "IF THEY'RE THINKING ABOUT HARMING THEMSELVES": "If they're thinking about harming themselves",
   "IF YOU'RE UNDER 16": "If you're under 16",
   "IF THEY'RE UNDER 16": "If they're under 16",
+  // Places to start (lib/placeToStart.ts, placesText).
+  'PLACES TO START': 'Place to start',
 };
 
 const sectionHeaderKeys = Object.keys(SECTION_HEADERS);
@@ -231,6 +233,9 @@ const CLOSING_LINE = [
   // The offer of Children's Services on the first domestic abuse screen, said to
   // the person, below the cards (technical lead's review of #104, 6 December 2026).
   /^do (you|they) have dependent children\?/i,
+  // The question after the places to start, so it sits below the cards rather
+  // than showing as a card of its own (technical lead's review of #146).
+  /^is there anything else\b/i,
   /^if (you're|you are|they're|they are) in immediate danger, call 999\.?$/i,
   /^you don't have to work this out on your own\.?$/i,
   /^you'll know your next steps from here\.?$/i,
@@ -503,7 +508,13 @@ export function parseServiceContent(text: string): ParsedContent {
       } else {
         currentService.phone = trimmed;
       }
-    } else if (looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())) {
+    } else if (
+      // Each place to start is its own block after a blank line, whatever its
+      // title, and a line inside it (its opening times, say) never starts another.
+      currentCategory === 'PLACES TO START'
+        ? !lines[i - 1]?.trim()
+        : looksLikeOrgName && ((currentService.phone && contactFollows(i)) || !lines[i - 1]?.trim())
+    ) {
       services.push(currentService as ServiceCard);
       currentService = { 
         name: trimmed, 

@@ -42,6 +42,9 @@ export interface PlaceToStart {
   orgName: string;
   // Who it is only for, where it is restricted ("For women only").
   restriction: string | null;
+  // The group behind that label ("women", "men", "families"...), so the order
+  // can tell when someone has told us they're in it. Null where open to everyone.
+  restrictionGroup?: string | null;
   address: string;
   distanceKm: number;
   // From the address shown (the nearest within the radius), where it has one.
@@ -95,6 +98,19 @@ export const PLACE_TO_START_RESTRICTIONS: Record<string, string> = {
   'bardsley-youth-project#PTS-LD-bardsley-youth-project-02': 'For young people aged 16 to 25',
 };
 
+// The group behind each label in the list above, as the website's entries
+// (src/data/placeToStartRestrictions.ts).
+const GROUP_FOR_LABEL: Record<string, string> = {
+  [WOMEN_ONLY]: 'women',
+  [WOMEN]: 'women',
+  'For women and young people': 'women',
+  [MEN_ONLY]: 'men',
+  [VETERANS]: 'veterans',
+  [FAMILIES]: 'families',
+  'For families with at least one child under 5': 'families',
+  'For young people aged 16 to 25': 'young-people',
+};
+
 export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLng = (lng2 - lng1) * Math.PI / 180;
@@ -146,6 +162,16 @@ export function restrictionFor(doc: RawPlaceToStart): string | null {
   return PLACE_TO_START_RESTRICTIONS[doc.ListingId ?? ''] ?? null;
 }
 
+/** The group a place to start is for: the document's own Restriction first, then the list above. */
+export function restrictionGroupFor(doc: RawPlaceToStart): string | null {
+  const r = doc.Restriction;
+  if (r && typeof r === 'object' && typeof r.group === 'string' && typeof r.groupName === 'string' && text(r.label)) {
+    return r.group;
+  }
+  const label = restrictionFor(doc);
+  return label ? GROUP_FOR_LABEL[label] ?? null : null;
+}
+
 function addressLine(a: RawAddress): string {
   const street = [a.StreetLine1, a.StreetLine2, a.StreetLine3, a.StreetLine4]
     .filter((l): l is string => typeof l === 'string' && l.trim() !== '')
@@ -190,6 +216,7 @@ export function mapPlaces(
       text: doc.Text && doc.Text.trim() ? doc.Text.trim() : null,
       orgName,
       restriction: restrictionFor(doc),
+      restrictionGroup: restrictionGroupFor(doc),
       address: addressLine(near[0].a),
       distanceKm: near[0].km,
       // From the address shown only, so the number and times always belong
@@ -198,7 +225,14 @@ export function mapPlaces(
       hours: text(near[0].a.Hours),
     });
   }
-  return places.sort((a, b) => a.distanceKm - b.distanceKm);
+  // Places open to everyone first, then places for particular groups, each
+  // nearest first: someone sees the places sure to fit them before those that
+  // may not (Managing Director, 14 December 2026, after a family hub came first
+  // for someone who hadn't mentioned children). Only the first five are shown,
+  // so where more than five are nearby, places for particular groups are the
+  // ones left off (technical lead's review of #146). placesText then lifts a
+  // place whose group the person has told us they're in (orderForPerson).
+  return places.sort((a, b) => Number(!!a.restriction) - Number(!!b.restriction) || a.distanceKm - b.distanceKm);
 }
 
 const cache = new TtlCache<PlacesPool>();
