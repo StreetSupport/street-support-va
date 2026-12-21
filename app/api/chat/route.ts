@@ -4,11 +4,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SAFETY_DISCLOSURE_GATE, SAFETY_LINK_GATE, SAFETY_LINK_MESSAGE, handleSafetyDisclosureAnswer, handleSafetyLinkAnswer, interceptSafetyDisclosure, openSafetyLink, safetyLinkAvailable } from '@/lib/handlers/safetyDisclosureCheck';
 import { checkScope, detectAdviceQuestion, interpretWithClaude } from '@/lib/claudeClassifiers';
+import { searchOrganisations, searchTerm } from '@/lib/data/organisationSearch';
 import type { SessionState, RoutingResult } from '@/lib/types';
 import { crisisQuestionFallback, isStrictCrisisGate, parseStrictChoice } from '@/lib/handlers/crisis';
 import {
   createSession,
   processInput,
+  applyStarterIntent,
+  organisationSearchResult,
   getFirstMessage,
   parseUserInput,
   parseHousingSituationInput,
@@ -152,7 +155,10 @@ export async function POST(request: NextRequest) {
     // INIT -> return first message (crisis gate)
     if (session.currentGate === 'INIT') {
       const result = getFirstMessage(session);
-      session = { ...session, ...result.stateUpdates };
+      // The welcome screen's choice, carried to after the crisis question
+      // (Managing Director, 14 December 2026). Only these three values count.
+      const starter = body.starter === 'ADVICE' || body.starter === 'SERVICES' || body.starter === 'ORGANISATION' ? body.starter : null;
+      session = { ...session, ...result.stateUpdates, starterIntent: starter };
       
       return reply({
         s: encodeState(session),
@@ -191,7 +197,7 @@ export async function POST(request: NextRequest) {
         inWMCA: locationData.isWMCA ?? null,
       }));
       
-      const result = processLocationInput(session, locationData);
+      const result = applyStarterIntent(session, processLocationInput(session, locationData));
       // A reading waiting to be confirmed belongs to the question before, so
       // it is cleared once the conversation moves on (independent review).
       session = { ...session, ...result.stateUpdates, aiReading: null, aiScopeReading: null };
@@ -350,6 +356,30 @@ export async function POST(request: NextRequest) {
           e: false
         });
       }
+    }
+
+    // Search for an organisation by name (Managing Director, 14 December 2026).
+    // The typed name is used only for the search: never sent to the AI, never
+    // logged and not kept. The under-16 and safety checks above have read it.
+    // At the results, the three choices are read by code alone; anything else
+    // typed there is taken as a new name to search for, so it never reaches the
+    // AI either (independent review, 14 December 2026).
+    if (session.currentGate === 'ORG_SEARCH_RESULTS') {
+      const next = getPhrase('ORG_SEARCH_NEXT', session.isSupporter);
+      const choice = parseStrictChoice(message, next?.options);
+      if (choice !== null) return respond(session, processInput(session, String(choice)));
+    }
+    if (session.currentGate === 'ORG_SEARCH_NAME' || session.currentGate === 'ORG_SEARCH_RESULTS') {
+      const term = searchTerm(message);
+      if (!term) {
+        const atResults = session.currentGate === 'ORG_SEARCH_RESULTS';
+        const ask = getPhrase(atResults ? 'ORG_SEARCH_NEXT' : 'ORG_SEARCH_RETRY', session.isSupporter);
+        const m = atResults ? `I didn't quite catch that. Please choose one of the options.\n\n${ask?.text ?? ''}` : ask?.text ?? '';
+        return reply({ s: encodeState(session), m, o: ask?.options, e: false });
+      }
+      const result = organisationSearchResult(session, await searchOrganisations(term, areaSlug(session.localAuthority)));
+      session = { ...session, ...result.stateUpdates, aiReading: null, aiScopeReading: null };
+      return reply({ s: encodeState(session), m: result.text, o: result.options, e: false });
     }
 
     // Check for out-of-scope requests at early gates. Never at the crisis
@@ -629,7 +659,8 @@ export async function POST(request: NextRequest) {
   }
 }
 
-function respond(before: SessionState, result: RoutingResult) {
+function respond(before: SessionState, given: RoutingResult) {
+    const result = applyStarterIntent(before, given);
     const session: SessionState = { ...before, ...result.stateUpdates };
     
     console.log(`[VA] -> Next gate: ${session.currentGate}, Ended: ${result.sessionEnded}`);
