@@ -15,10 +15,10 @@ import {
   NO_PLACE_TO_START, notSureOptions, placeToStartLead, youthProvisionLead,
 } from '../lib/noticing';
 import {
-  mapPlaces, runWithPlacesPool, placeToStartPage, PLACE_TO_START_RESTRICTIONS, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
+  mapPlaces, runWithPlacesPool, placeToStartPage, PLACE_TO_START_RESTRICTIONS, restrictionGroupFor, type PlacesPool, type PlaceToStart, type RawPlaceToStart,
 } from '../lib/data/placesToStart';
 import { placesReadThisTurn, readsLiveAt } from '../lib/data/liveReadGates';
-import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard, placesText } from '../lib/placeToStart';
+import { youthProvisionFor, youthCard, MAX_SHOWN, placeCard, placesText, orderForPerson } from '../lib/placeToStart';
 import { parseServiceContent } from '../components/ChatWidget';
 import type { SessionState } from '../lib/types';
 
@@ -306,16 +306,16 @@ describe('when the read runs', () => {
 
 // They showed as one block of plain text (Managing Director, 14 December 2026).
 describe('places to start as cards in the chat', () => {
-  const place = (id: string, over: Record<string, unknown> = {}) => ({
+  const cardPlace = (id: string, over: Record<string, unknown> = {}) => ({
     id, title: `Title ${id}`, orgName: `Organisation ${id}`, restriction: null, text: `What ${id} does.`,
     address: `1 Street, Wolverhampton WV1 1AA`, distanceKm: 1.2, phone: null, hours: null, ...over,
   }) as unknown as Parameters<typeof placeCard>[0];
 
   test('each place is its own card, with its number and page, whatever its title', () => {
     const text = placesText([
-      place('a', { title: 'Wolverhampton Best Start Family Hubs: information, advice and support', phone: '01902 000001', hours: 'Monday to Friday, 9am to 4.30pm' }),
-      place('b', { title: 'A welcoming community charity for all ages', phone: '01902 000002' }),
-      place('c', { title: 'Support for anyone who needs it' }),
+      cardPlace('a', { title: 'Wolverhampton Best Start Family Hubs: information, advice and support', phone: '01902 000001', hours: 'Monday to Friday, 9am to 4.30pm' }),
+      cardPlace('b', { title: 'A welcoming community charity for all ages', phone: '01902 000002' }),
+      cardPlace('c', { title: 'Support for anyone who needs it' }),
     ], 'no-topic', false);
     const cards = parseServiceContent(text).services;
     expect(cards.map(c => c.name)).toEqual([
@@ -411,5 +411,88 @@ describe('the place to start link follows VA_WEBSITE_URL (technical lead, review
   test('set: the preview it names, trailing slash or not', () => {
     process.env.VA_WEBSITE_URL = 'https://preview.example.test/';
     expect(placeToStartPage()).toBe('https://preview.example.test/find-help/place-to-start/');
+  });
+});
+
+// Technical lead's review of #146, 20 December 2026: on real records a place
+// whose text has two paragraphs split into two cards, and the question after
+// the places showed as a card.
+describe('places to start cards on real-shaped records', () => {
+  const twoParagraphs = (supporter: boolean) => {
+    const closing = getPhrase('TERMINAL_ADDITIONAL_NEEDS', supporter)!.text;
+    const text = placesText([
+      place(1, { title: 'Family hub drop-in', text: 'First paragraph about the hub.\n\nSecond paragraph. It says more.', phone: '01902 000001' }),
+      place(2, { title: 'Community drop-in', phone: '01902 000002' }),
+    ], 'no-topic', supporter);
+    return parseServiceContent(`${text}${closing}`);
+  };
+
+  test.each([false, true])('a two-paragraph place stays one card, with its number and page (supporter: %s)', supporter => {
+    const parsed = twoParagraphs(supporter);
+    expect(parsed.services.map(c => c.name)).toEqual(['Family hub drop-in', 'Community drop-in']);
+    expect(parsed.services[0].description).toContain('Second paragraph');
+    expect(parsed.services[0].phone).toContain('01902 000001');
+    expect(parsed.services[0].website).toMatch(/\/place-to-start\/aaaaaaaaaaaaaaaaaaaaaaa1$/);
+  });
+
+  test.each([false, true])('the closing question sits below the cards, not as a card (supporter: %s)', supporter => {
+    const parsed = twoParagraphs(supporter);
+    expect(parsed.services).toHaveLength(2);
+    expect(parsed.services.some(c => /anything else/i.test(c.name))).toBe(false);
+    expect(JSON.stringify(parsed)).toMatch(/anything else/i);
+  });
+});
+
+// Managing Director, 21 December 2026: a place for a group the person has told
+// us they're in keeps its place by distance.
+describe('the order when we know who someone is', () => {
+  const womenOnly = place(1, { title: 'Women only', restriction: 'For women only', restrictionGroup: 'women', distanceKm: 0.3 });
+  const families = place(2, { title: 'Family hub', restriction: 'For parents and families', restrictionGroup: 'families', distanceKm: 0.4 });
+  const menOnly = place(3, { title: 'Men only', restriction: 'For men only', restrictionGroup: 'men', distanceKm: 0.5 });
+  const veterans = place(4, { title: 'Veterans', restriction: 'For veterans', restrictionGroup: 'veterans', distanceKm: 0.6 });
+  const open = place(5, { title: 'Open', distanceKm: 2 });
+  const all = [womenOnly, families, menOnly, veterans, open];
+  const titles = (person: Parameters<typeof orderForPerson>[1]) => orderForPerson(all, person).map(p => p.title);
+
+  test('knowing nothing, open places come first', () => {
+    expect(titles({})).toEqual(['Open', 'Women only', 'Family hub', 'Men only', 'Veterans']);
+  });
+
+  test('a woman: women-only places keep their place by distance', () => {
+    expect(titles({ gender: 'Female' })).toEqual(['Women only', 'Open', 'Family hub', 'Men only', 'Veterans']);
+  });
+
+  test('a man: men-only places keep their place by distance', () => {
+    expect(titles({ gender: 'Male' })).toEqual(['Men only', 'Open', 'Women only', 'Family hub', 'Veterans']);
+  });
+
+  test('someone with children, or pregnant: family places keep their place', () => {
+    expect(titles({ hasChildren: true })).toEqual(['Family hub', 'Open', 'Women only', 'Men only', 'Veterans']);
+    expect(titles({ pregnant: true })[0]).toBe('Family hub');
+  });
+
+  test('an answer that is not a plain yes changes nothing', () => {
+    for (const person of [{ gender: 'Prefer not to say' }, { gender: 'Non-binary or other' }, { hasChildren: false }]) {
+      expect(titles(person)).toEqual(titles({}));
+    }
+  });
+
+  test('the detailed answer counts where there is one', () => {
+    expect(titles({ gender: null, detailedGender: 'Female' })[0]).toBe('Women only');
+  });
+
+  test('the read carries the group, from the document or the list', () => {
+    expect(restrictionGroupFor({ _id: 'x', ListingId: 'the-women-and-families-resource-centre-wfrc#PTS-LD-the-women-and-families-resource-centre-wfrc-03' })).toBe('women');
+    expect(restrictionGroupFor({ _id: 'x', ListingId: 'walsall-family-hubs#PTS-organisation' })).toBe('families');
+    expect(restrictionGroupFor({ _id: 'x', Restriction: { group: 'men', groupName: 'Men', label: 'For men only' } })).toBe('men');
+    expect(restrictionGroupFor({ _id: 'x', ListingId: 'none#L1' })).toBeNull();
+  });
+
+  test('through the route: a woman sees her nearest women-only place first', () => {
+    const { r } = step(toAge("I'm not sure", { gender: 'Female' }), AGE.adult, ready([open, womenOnly]));
+    expect(r.text.indexOf('Women only')).toBeGreaterThan(-1);
+    expect(r.text.indexOf('Women only')).toBeLessThan(r.text.indexOf('\nOpen\n'));
+    const { r: unknown } = step(toAge("I'm not sure"), AGE.adult, ready([open, womenOnly]));
+    expect(unknown.text.indexOf('\nOpen\n')).toBeLessThan(unknown.text.indexOf('Women only'));
   });
 });

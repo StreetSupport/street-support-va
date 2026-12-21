@@ -233,6 +233,9 @@ const CLOSING_LINE = [
   // The offer of Children's Services on the first domestic abuse screen, said to
   // the person, below the cards (technical lead's review of #104, 6 December 2026).
   /^do (you|they) have dependent children\?/i,
+  // The question after the places to start, so it sits below the cards rather
+  // than showing as a card of its own (technical lead's review of #146).
+  /^is there anything else\b/i,
   /^if (you're|you are|they're|they are) in immediate danger, call 999\.?$/i,
   /^you don't have to work this out on your own\.?$/i,
   /^you'll know your next steps from here\.?$/i,
