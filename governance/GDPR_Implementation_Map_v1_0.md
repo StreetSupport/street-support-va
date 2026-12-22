@@ -120,7 +120,7 @@ A reasonable shape for this might be a config object keyed by B5 category, with 
 | Domestic abuse                         | hasChildren, lgbtq                                                                             |
 | Sexual assault                         | lgbtq                                                                                          |
 | Health                                 | lgbtq                                                                                          |
-| Advice Services                        | subcategory                                                                                    |
+| Advice Services                        | (none beyond core: the advice subcategory question was retired, Managing Director, 1 December 2026) |
 | Financial Help                         | (none beyond core)                                                                             |
 | Work                                   | (none beyond core)                                                                             |
 | Training                               | (none beyond core)                                                                             |
